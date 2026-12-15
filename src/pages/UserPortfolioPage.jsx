@@ -1,14 +1,15 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect } from 'react'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip as ChartTooltip } from 'recharts'
-import { api } from '../lib/api'
+import { bulkPricesQuery } from '../hooks/useMarketQueries'
 import { fetchThbRate, fmtCurrency as fmt } from '../lib/formatters'
 import { CHART_COLORS as COLORS } from '../lib/constants'
 import { Avatar } from '../components/Avatar'
 import { AssetRow, PieLegend, GrowthChart, DividendChart } from './PortfolioView'
 
+const NO_PRICES = {}
+
 export function UserPortfolioPage({ user, feed, feedHoldings, onBack }) {
-  const [livePrices, setLivePrices] = useState({})
-  const [loading, setLoading] = useState(true)
   const [currency, setCurrency] = useState('USD')
   const [thbRate, setThbRate] = useState(34.5)
 
@@ -16,24 +17,14 @@ export function UserPortfolioPage({ user, feed, feedHoldings, onBack }) {
   const holdings = feedHoldings.filter((h) => folders.some((f) => f.id === h.folder_id))
   const tickersKey = [...new Set(holdings.map((h) => h.ticker))].join(',')
 
-  const fetchPrices = useCallback(async () => {
-    if (!tickersKey) {
-      setLoading(false)
-      return
-    }
-    setLoading(true)
-    try {
-      const data = await api.bulkPrices(tickersKey)
-      setLivePrices(data)
-    } finally {
-      setLoading(false)
-    }
-  }, [tickersKey])
+  const prices = useQuery({
+    ...bulkPricesQuery(tickersKey),
+    enabled: tickersKey !== '',
+    placeholderData: keepPreviousData,
+  })
+  const livePrices = prices.data ?? NO_PRICES
+  const loading = tickersKey !== '' && prices.isPending
 
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    fetchPrices()
-  }, [fetchPrices])
   useEffect(() => {
     fetchThbRate().then(setThbRate)
   }, [])
