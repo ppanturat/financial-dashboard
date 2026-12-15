@@ -1,0 +1,32 @@
+name: Database tests
+
+on:
+  pull_request:
+    paths:
+      - 'supabase/**'
+      - 'scripts/**'
+      - '.github/workflows/db-tests.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/**'
+      - 'scripts/**'
+      - '.github/workflows/db-tests.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  rls:
+    name: Migrations + RLS (pgTAP)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 3.6.0
+      - name: Start local Postgres and apply migrations
+        run: supabase db start
+      - name: Run pgTAP tests
+        run: supabase test db
