@@ -48,7 +48,9 @@ const show = (props = {}) =>
   )
 
 describe('UserPortfolioPage prices', () => {
-  beforeEach(() => api.bulkPrices.mockReset())
+  beforeEach(() => {
+    api.bulkPrices.mockReset()
+  })
   afterEach(cleanup)
 
   it("prices only this investor's tickers, once each", async () => {
