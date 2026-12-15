@@ -7,19 +7,8 @@
    - Font sizes bumped to WCAG-friendly baseline
    ========================================================================== */
 
-/* ── Design token overrides (font scale) ──────────── */
+/* ── Sidebar tokens ──────────── */
 :root {
-  /* Bump base font size: industry standard is 16px body */
-  --font-base: 15px;
-  --font-sm: 13px;
-  --font-xs: 12px;
-  --font-lg: 17px;
-  --font-xl: 20px;
-  --font-2xl: 24px;
-  --font-3xl: 30px;
-  --font-mono: 14px;
-  --font-mono-sm: 12px;
-
   --sidebar-w: 240px;
   --sidebar-w-collapsed: 64px;
   --sidebar-transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
@@ -69,7 +58,7 @@
 }
 
 .brand-name {
-  font-size: var(--font-xs);
+  font-size: var(--fs-sm);
   font-weight: 700;
   color: #fff;
   letter-spacing: 0.1em;
@@ -168,7 +157,7 @@
   padding: 10px 10px;
   color: rgba(255, 255, 255, 0.45);
   font-family: var(--font-body);
-  font-size: var(--font-sm);
+  font-size: var(--fs-md);
   font-weight: 600;
   text-align: left;
   transition:
@@ -233,7 +222,7 @@
 }
 
 .sidebar-nav-label {
-  font-size: var(--font-sm);
+  font-size: var(--fs-md);
   white-space: nowrap;
   overflow: hidden;
   opacity: 1;
@@ -257,7 +246,7 @@
   border: 1px solid rgba(255, 255, 255, 0.15);
   color: rgba(255, 255, 255, 0.9);
   font-family: var(--font-body);
-  font-size: var(--font-sm);
+  font-size: var(--fs-md);
   font-weight: 600;
   white-space: nowrap;
   padding: 6px 12px;
@@ -324,7 +313,7 @@
   text-align: left;
   color: rgba(255, 255, 255, 0.6);
   font-family: var(--font-body);
-  font-size: var(--font-sm);
+  font-size: var(--fs-md);
   font-weight: 500;
   transition:
     background 0.12s,
@@ -369,7 +358,7 @@
 
 .sidebar-loading {
   padding: 8px 18px;
-  font-size: var(--font-sm);
+  font-size: var(--fs-md);
   color: rgba(255, 255, 255, 0.3);
   transition: opacity var(--sidebar-transition);
 }
@@ -421,7 +410,7 @@
   border: none;
   color: rgba(255, 255, 255, 0.5);
   font-family: var(--font-body);
-  font-size: var(--font-sm);
+  font-size: var(--fs-md);
   font-weight: 500;
   padding: 8px 10px;
   text-align: left;
@@ -448,7 +437,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   color: rgba(255, 255, 255, 0.7);
-  font-size: var(--font-sm);
+  font-size: var(--fs-md);
 }
 .vault-actions {
   display: flex;
@@ -485,7 +474,7 @@
   border-radius: 6px;
   color: #fff;
   font-family: var(--font-body);
-  font-size: var(--font-sm);
+  font-size: var(--fs-md);
   padding: 6px 10px;
   margin: 3px 6px;
   outline: none;
@@ -499,7 +488,7 @@
   border-radius: 7px;
   color: rgba(255, 255, 255, 0.55);
   font-family: var(--font-body);
-  font-size: var(--font-sm);
+  font-size: var(--fs-md);
   font-weight: 600;
   padding: 8px 10px;
   cursor: pointer;
@@ -530,7 +519,7 @@
 }
 
 .user-email {
-  font-size: var(--font-xs);
+  font-size: var(--fs-sm);
   color: rgba(255, 255, 255, 0.45);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -563,7 +552,7 @@
   border: none;
 }
 .sidebar-footer-links a {
-  font-size: var(--font-xs);
+  font-size: var(--fs-sm);
   color: rgba(255, 255, 255, 0.25);
   text-decoration: none;
   transition: color 0.15s;
@@ -588,7 +577,7 @@
   border-radius: 8px;
   color: rgba(200, 50, 50, 0.8);
   font-family: var(--font-body);
-  font-size: var(--font-sm);
+  font-size: var(--fs-md);
   font-weight: 600;
   padding: 8px 12px;
   cursor: pointer;
@@ -623,103 +612,103 @@ html {
 
 /* Content area text */
 .content {
-  font-size: var(--font-base);
+  font-size: var(--fs-lg);
 }
 
 /* Metric cards */
 .metric-label {
-  font-size: var(--font-sm) !important;
+  font-size: var(--fs-md) !important;
 }
 .metric-value {
-  font-size: var(--font-2xl) !important;
+  font-size: var(--fs-2xl) !important;
 }
 .metric-info-btn {
-  font-size: var(--font-sm) !important;
+  font-size: var(--fs-md) !important;
 }
 .metric-tooltip p {
-  font-size: var(--font-sm) !important;
+  font-size: var(--fs-md) !important;
 }
 
 /* Section titles */
 .section-title {
-  font-size: var(--font-lg) !important;
+  font-size: var(--fs-lg) !important;
 }
 .desc-title {
-  font-size: var(--font-base) !important;
+  font-size: var(--fs-lg) !important;
   font-weight: 700;
 }
 .desc-text {
-  font-size: var(--font-base) !important;
+  font-size: var(--fs-lg) !important;
   line-height: 1.7;
 }
 
 /* Price row */
 .price-value {
-  font-size: var(--font-3xl) !important;
+  font-size: var(--fs-3xl) !important;
 }
 .price-delta {
-  font-size: var(--font-base) !important;
+  font-size: var(--fs-lg) !important;
 }
 .ticker-name {
-  font-size: var(--font-xl) !important;
+  font-size: var(--fs-xl) !important;
 }
 
 /* Assessment cards */
 .sweep-title {
-  font-size: var(--font-base) !important;
+  font-size: var(--fs-lg) !important;
 }
 .sweep-text {
-  font-size: var(--font-base) !important;
+  font-size: var(--fs-lg) !important;
   line-height: 1.7;
 }
 
 /* Header */
 .header-vault-name {
-  font-size: var(--font-lg) !important;
+  font-size: var(--fs-lg) !important;
   font-weight: 700;
 }
 
 /* Search */
 .search-input {
-  font-size: var(--font-base) !important;
+  font-size: var(--fs-lg) !important;
 }
 
 /* Buttons globally */
 .btn-primary {
-  font-size: var(--font-base) !important;
+  font-size: var(--fs-lg) !important;
 }
 .btn-text {
-  font-size: var(--font-base) !important;
+  font-size: var(--fs-lg) !important;
 }
 
 /* Empty state */
 .empty-state h3 {
-  font-size: var(--font-xl) !important;
+  font-size: var(--fs-xl) !important;
 }
 .empty-state p {
-  font-size: var(--font-base) !important;
+  font-size: var(--fs-lg) !important;
 }
 
 /* Auth */
 .auth-card h2 {
-  font-size: var(--font-2xl) !important;
+  font-size: var(--fs-2xl) !important;
 }
 .auth-sub {
-  font-size: var(--font-base) !important;
+  font-size: var(--fs-lg) !important;
 }
 
 /* Ticker chips */
 .chip-ticker {
-  font-size: var(--font-sm) !important;
+  font-size: var(--fs-md) !important;
   font-weight: 700;
 }
 
 /* news feed */
 article a {
-  font-size: var(--font-base) !important;
+  font-size: var(--fs-lg) !important;
 }
 article p {
-  font-size: var(--font-base) !important;
+  font-size: var(--fs-lg) !important;
 }
 
 /* ==========================================================================
