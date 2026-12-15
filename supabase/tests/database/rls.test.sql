@@ -115,9 +115,8 @@ select pg_temp.logout();
 select is((select count(*)::int from public.global_metrics where ticker = 'ZZZZ'), 1,
   'clients cannot update or delete global_metrics rows');
 
--- ---------------------------------------------------------------- known gaps (todo: fixed in a later migration)
+-- ---------------------------------------------------------------- follow requests can't be self-accepted
 select pg_temp.login('00000000-0000-0000-0000-0000000000c3');
-select todo('requester can currently self-accept a follow request', 2);
 update public.follow_requests set status = 'accepted' where requester_user_id = '00000000-0000-0000-0000-0000000000c3';
 select is_empty('select * from public.portfolio_holdings',
   'a requester cannot accept their own follow request');

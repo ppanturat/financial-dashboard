@@ -126,6 +126,12 @@ function ErrorBanner({ message }) {
   )
 }
 
+// shared demo login (created by scripts/seed_demo.py). The button only shows
+// when both are set, so deployments without a demo account are unchanged.
+const DEMO_EMAIL = import.meta.env.VITE_DEMO_EMAIL
+const DEMO_PASSWORD = import.meta.env.VITE_DEMO_PASSWORD
+const DEMO_ENABLED = Boolean(DEMO_EMAIL && DEMO_PASSWORD)
+
 // ─────────────────────────────────────────────────────────────────────────────
 export function AuthPage({ onSignIn, onSignUp, onResetPassword }) {
   const [view, setView] = useState('login')
@@ -161,6 +167,19 @@ export function AuthPage({ onSignIn, onSignUp, onResetPassword }) {
     setView((v) => (v === 'login' ? 'register' : 'login'))
     setLoginErrors({})
     setRegErrors({})
+  }
+
+  const handleDemoSignIn = async () => {
+    setLoginErrors({})
+    setLoading(true)
+    try {
+      const result = await onSignIn(DEMO_EMAIL, DEMO_PASSWORD)
+      if (result?.error) {
+        setLoginErrors({ general: 'The demo is unavailable right now. Please try again later.' })
+      }
+    } finally {
+      setLoading(false)
+    }
   }
 
   // wrapped in try/finally so the button never gets stuck on "Signing in..."
@@ -501,6 +520,29 @@ export function AuthPage({ onSignIn, onSignUp, onResetPassword }) {
             >
               {loading ? 'Signing in…' : 'Sign in'}
             </button>
+
+            {DEMO_ENABLED && (
+              <button
+                type="button"
+                onClick={handleDemoSignIn}
+                disabled={loading}
+                style={{
+                  width: '100%',
+                  background: 'transparent',
+                  color: 'var(--text)',
+                  border: '1px solid var(--border-md)',
+                  borderRadius: 8,
+                  fontFamily: 'var(--font-body), sans-serif',
+                  fontSize: 15,
+                  fontWeight: 600,
+                  padding: 11,
+                  cursor: loading ? 'not-allowed' : 'pointer',
+                  opacity: loading ? 0.5 : 1,
+                }}
+              >
+                Try the demo
+              </button>
+            )}
           </form>
         )}
 

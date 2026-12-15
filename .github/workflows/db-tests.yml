@@ -32,3 +32,5 @@ jobs:
         run: supabase test db
       - name: Sign-up needs an invite code (end-to-end through Auth)
         run: bash supabase/tests/auth/signup_requires_invite.sh
+      - name: Demo account seed, reset and restrictions (end-to-end)
+        run: bash supabase/tests/auth/demo_account.sh

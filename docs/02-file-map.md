@@ -115,6 +115,8 @@ See [API Reference](./06-api-reference.md) for what each endpoint returns.
 | `supabase/migrations/` | the database schema as ordered SQL migrations: tables, RLS policies, triggers, indexes. The source of truth for the schema (see [Database Schema](./03-database-schema.md)). Replaces the old root-level `local.sql`. |
 | `supabase/tests/database/` | pgTAP tests for RLS, run with `supabase test db` locally and by `.github/workflows/db-tests.yml` in CI |
 | `supabase/config.jsonc` | Supabase CLI config for the local stack (`supabase start`) |
+| `scripts/seed_demo.py` | creates or resets the demo login and sample investors with the service-role key (see README, "Demo account") |
+| `.github/workflows/reset-demo.yml` | nightly run of `seed_demo.py` to undo visitors' changes |
 | `vercel.json` | routing config, see [Architecture](./01-architecture.md) |
 | `requirements.txt` | Python dependencies |
 | `package.json` | Node dependencies + npm scripts |

@@ -18,7 +18,9 @@ This project is a personal side project, **not a financial product**, and nothin
 
 ## Getting an Account
 
-Open the app and click "Create Account". Registration requires a name, a username, an email address, and a password. After registering, check the inbox for a confirmation link before signing in.
+Just looking? Click **Try the demo** on the sign-in page to look around as a shared demo user with sample watchlists, portfolios and people to follow. No sign-up needed. Demo data resets every night.
+
+Sign-up is invite-only. Ask the owner for an invite code, then click "Register". Registration requires a name, a username, an email address, a password and the invite code. After registering, check the inbox for a confirmation link before signing in.
 
 Forgot your password? Use the "Forgot password?" link on the sign-in form — a reset link is emailed to you, with a 60-second cooldown before it can be resent.
 
@@ -112,6 +114,10 @@ Create a `.env` file in the project root:
 ```
 VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_ANON_KEY=your-anon-key
+
+# optional: shows the "Try the demo" button (see "Demo account" below)
+VITE_DEMO_EMAIL=demo@example.com
+VITE_DEMO_PASSWORD=the-shared-demo-password
 ```
 
 ### Install and start the frontend
@@ -166,6 +172,23 @@ insert into public.invite_codes (code, uses_left, note)
 values ('FRIEND-' || upper(substr(md5(random()::text), 1, 8)), 1, 'for Mint')
 returning code;
 ```
+
+### Demo account
+
+[`scripts/seed_demo.py`](./scripts/seed_demo.py) creates a shared demo login plus three sample investors (`maya_growth`, `ken_dividends`, `lena_index`) with watchlists, a public and a private portfolio, trades and follow relationships, so every tab has something in it. Each run deletes all seeded users and builds them again, so the same script is the reset. It uses only the Python standard library.
+
+```bash
+export SUPABASE_URL=https://your-project.supabase.co
+export SUPABASE_SERVICE_ROLE_KEY=your-service-role-key   # never in the frontend or in git
+export DEMO_PASSWORD=pick-a-demo-password
+python scripts/seed_demo.py
+```
+
+Then set `VITE_DEMO_EMAIL` (default `demo@example.com`) and `VITE_DEMO_PASSWORD` in Vercel to show the **Try the demo** button. The demo password is public by design: anyone can press the button.
+
+The nightly reset is [`.github/workflows/reset-demo.yml`](./.github/workflows/reset-demo.yml) (03:00 Bangkok time, or run it by hand from the Actions tab). It needs the repository secrets `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and `DEMO_PASSWORD`, and skips with a notice until they exist.
+
+What the demo user can't do (enforced in the database, see [Database Schema](./docs/03-database-schema.md#demo-and-seed-users)): change its email, phone, password, name, username or avatar, delete its profile, upload files, or see or follow real users. Real users don't see the demo users either.
 
 ### Backend endpoints
 
