@@ -73,8 +73,15 @@
   .header-left {
     overflow: visible;
   }
-  .header-vault-name {
+  /* the ticker dropdown replaces the folder name on Market; other tabs keep it */
+  .header-left:has(.mobile-ticker-dropdown) .header-vault-name {
     display: none;
+  }
+  .header-vault-name {
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .search-wrap {
     width: auto;
@@ -157,14 +164,6 @@
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
   }
-  .portfolio-header {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .port-header-actions {
-    width: 100%;
-    justify-content: space-between;
-  }
 }
 
 /* small phones */
@@ -210,6 +209,16 @@
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
+}
+/* phones: balance on top, currency + add button in one row below */
+@media (max-width: 600px) {
+  .portfolio-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .port-header-actions {
+    justify-content: space-between;
+  }
 }
 .portfolio-grid {
   display: grid;
@@ -612,4 +621,21 @@
 .hmodal-btn-save:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+/* currency / range toggles in the top-right of a chart card */
+.card-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+@media (max-width: 600px) {
+  .card-controls {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    width: 100%;
+  }
 }

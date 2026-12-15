@@ -412,15 +412,7 @@ export function GrowthChart({ costBasis, currentValue, defaultCurrency, thbRate 
             </span>
           </div>
         </div>
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 6,
-            alignItems: 'flex-end',
-            flexShrink: 0,
-          }}
-        >
+        <div className="card-controls">
           <div className="currency-toggle">
             <button
               className={currency === 'USD' ? 'active' : ''}
@@ -591,15 +583,7 @@ export function DividendChart({ holdings, defaultCurrency, thbRate }) {
             </span>
           </div>
         </div>
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 6,
-            alignItems: 'flex-end',
-            flexShrink: 0,
-          }}
-        >
+        <div className="card-controls">
           <div className="currency-toggle">
             <button
               className={currency === 'USD' ? 'active' : ''}

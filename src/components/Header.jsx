@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { SearchBar } from './SearchBar'
 import { InvestorSearchBar } from './InvestorSearchBar'
 import { Menu, X } from 'lucide-react'
+import { NAV } from '../lib/nav'
 
 const CLEAN_TABS = new Set(['social', 'intelligence'])
 
@@ -86,7 +87,9 @@ export function Header({
           </>
         ) : !isClean ? (
           <span className="header-vault-name">{folderName ?? 'No Portfolio Selected'}</span>
-        ) : null}
+        ) : (
+          <span className="header-page-title">{NAV.find((t) => t.id === activeTab)?.label}</span>
+        )}
       </div>
 
       {activeTab === 'social' ? (
