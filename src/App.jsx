@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
+import { Navigate, useLocation, useNavigate } from 'react-router'
 import { supabase } from './lib/supabaseClient'
 import { useAuth } from './hooks/useAuth'
 import { useFolders } from './hooks/useFolders'
@@ -18,6 +19,7 @@ import { Sidebar } from './components/Sidebar'
 import { Header } from './components/Header'
 import { ConfirmModal } from './components/ConfirmModal'
 
+import { parseRoute, stockPath, tabPath } from './lib/routes'
 import './App.css'
 
 export default function App() {
@@ -66,9 +68,27 @@ export default function App() {
       supabase.from('portfolio_folders').update({ is_public: isPublic }).eq('id', folderId)
     })
 
-  const [activeTab, setActiveTab] = useState('market')
+  // the active tab and market ticker live in the URL (see lib/routes.ts) so
+  // they can be linked to and work with the browser's back/forward buttons
+  const location = useLocation()
+  const navigate = useNavigate()
+  const route = parseRoute(location.pathname)
+  const activeTab = route.tab
+
+  // the market ticker is remembered while another tab is open, so returning
+  // to Market View shows the same stock (as before URLs existed)
+  const [lastTicker, setLastTicker] = useState(route.ticker ?? '')
+  if (route.ticker && route.ticker !== lastTicker) setLastTicker(route.ticker)
+  const activeTicker = activeTab === 'market' ? (route.ticker ?? '') : lastTicker
+
+  const setActiveTab = (tab) => navigate(tabPath(tab, lastTicker))
+  // updates the remembered ticker; only changes the URL on the market tab
+  const setActiveTicker = (ticker, { replace = false, showMarket = false } = {}) => {
+    setLastTicker(ticker)
+    if (activeTab === 'market' || showMarket) navigate(stockPath(ticker), { replace })
+  }
+
   const [activeFolderId, setActiveFolderId] = useState(null)
-  const [activeTicker, setActiveTicker] = useState('')
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
     try {
@@ -91,7 +111,8 @@ export default function App() {
     if (!foldersLoading && folders.length > 0 && !activeFolderId) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setActiveFolderId(folders[0].id)
-      setActiveTicker(folders[0].tickers[0] ?? '')
+      // a deep link like /stock/NVDA keeps its ticker
+      if (!route.ticker) setActiveTicker(folders[0].tickers[0] ?? '', { replace: true })
     }
   }, [folders, foldersLoading])
 
@@ -156,6 +177,7 @@ export default function App() {
     return <AuthPage onSignIn={signIn} onSignUp={signUp} onResetPassword={resetPassword} />
   if (passwordRecovery)
     return <SetNewPasswordPage onUpdatePassword={updatePassword} onSignOut={signOut} />
+  if (!route.known) return <Navigate to="/" replace />
 
   // which folder list + active id to show in the sidebar
   const isMarket = activeTab === 'market'
@@ -201,7 +223,9 @@ export default function App() {
     })
 
   const handleAddTicker = async (symbol) => {
-    if (activeTab === 'portfolio') setActiveTab('market')
+    // adding from the portfolio tab switches to Market View, as before
+    const showMarket = activeTab === 'portfolio'
+    if (showMarket) setActiveTab('market')
     let fid = activeFolderId
     if (!fid && folders.length === 0) {
       const f = await createFolder('My Folder')
@@ -213,7 +237,7 @@ export default function App() {
     }
     if (!fid) return
     const ticker = await addTicker(fid, symbol, session.user.id)
-    setActiveTicker(ticker)
+    setActiveTicker(ticker, { showMarket })
   }
 
   return (
