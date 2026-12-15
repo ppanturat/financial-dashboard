@@ -37,6 +37,13 @@ export const getMetricColor = (
   if (type === 'warChest') return n < 0.5 ? 'red' : n < 1.0 ? 'yellow' : 'green'
   if (type === 'fcf' || type === 'margin') return n > 0 ? 'green' : 'red'
   if (type === 'pe') return n > 40 ? 'red' : n < 15 ? 'green' : ''
+  // each of these follows the scale text on its tile (src/lib/constants.js)
+  if (type === 'leverage')
+    return n < 0 ? '' : n > 3 ? 'red' : n > 1.5 ? 'yellow' : n < 0.5 ? 'green' : ''
+  if (type === 'currentRatio') return n < 1 ? 'red' : n < 1.5 ? 'yellow' : 'green'
+  if (type === 'ps') return n > 20 ? 'red' : n < 2 ? 'green' : ''
+  if (type === 'shortRatio') return n > 10 ? 'red' : ''
+  if (type === 'insider') return n >= 0.05 ? 'green' : ''
   if (type === 'runway') {
     // same 1.5yr / 3yr thresholds runTerminalRedFlagSweep uses for
     // danger/caution/pass, expressed here in years to match the raw value

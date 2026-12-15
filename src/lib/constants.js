@@ -45,7 +45,7 @@ export const METRIC_DEFS = [
     meaning:
       "Stock price ÷ next 12-month estimated earnings per share. Tells you how much the market is paying for each dollar of future profit. A low P/E can signal undervaluation or low expected growth. A high P/E reflects growth expectations — but also high risk if those expectations aren't met.",
     scale:
-      '< 12 = Potentially Cheap (Green) · 12–25 = Fair · 25–40 = Growth Premium · > 40 = Speculative / Expensive (Red)',
+      '< 15 = Potentially Cheap (Green) · 15–25 = Fair · 25–40 = Growth Premium · > 40 = Speculative / Expensive (Red)',
   },
   {
     key: 'revenue_yoy',
@@ -88,13 +88,13 @@ export const METRIC_DEFS = [
     category: 'Valuation',
     meaning:
       'Stock price ÷ actual earnings per share over the last 12 months. Unlike forward P/E, this uses real reported earnings rather than estimates — less optimistic but more reliable. Useful for comparing against the forward P/E to gauge market expectations.',
-    scale: '< 12 = Value Range (Green) · 12–25 = Normal · 25–40 = Premium · > 40 = Expensive (Red)',
+    scale: '< 15 = Value Range (Green) · 15–25 = Normal · 25–40 = Premium · > 40 = Expensive (Red)',
   },
   {
     key: 'ps_ratio',
     label: 'P/S Ratio',
     type: 'raw',
-    colorType: 'pe',
+    colorType: 'ps',
     category: 'Valuation',
     meaning:
       'Price ÷ Sales (Revenue) per share. Most useful for companies without profits yet. Tells you how much the market values each dollar of revenue. Common for early-stage tech companies where earnings are negative. A low P/S means the market undervalues the revenue base.',
@@ -105,7 +105,7 @@ export const METRIC_DEFS = [
     key: 'pb_ratio',
     label: 'P/B Ratio',
     type: 'raw',
-    colorType: 'pe',
+    colorType: 'none',
     category: 'Valuation',
     meaning:
       'Price ÷ Book Value per share. Book value is total assets minus total liabilities — what shareholders would theoretically receive if the company liquidated. A P/B above 1 means the market values the company above its accounting assets, typically because of brand, IP, or growth potential.',
@@ -127,23 +127,23 @@ export const METRIC_DEFS = [
     key: 'debt_to_equity',
     label: 'Debt / Equity',
     type: 'raw',
-    colorType: 'warChest',
+    colorType: 'leverage',
     category: 'Financial Health',
     meaning:
       "Total Debt ÷ Total Shareholders' Equity. Measures financial leverage. A high D/E ratio means the company is financed heavily by debt, which amplifies both gains and losses. Capital-intensive industries (utilities, telecom) naturally carry higher D/E ratios.",
     scale:
-      '< 0.5 = Conservative (Green) · 0.5–1.5 = Normal · 1.5–3.0 = Elevated · > 3.0 = High Leverage (Red)',
+      '< 0.5 = Conservative (Green) · 0.5–1.5 = Normal · 1.5–3.0 = Elevated (Yellow) · > 3.0 = High Leverage (Red)',
   },
   {
     key: 'current_ratio',
     label: 'Current Ratio',
     type: 'raw',
-    colorType: 'warChest',
+    colorType: 'currentRatio',
     category: 'Financial Health',
     meaning:
       'Current Assets ÷ Current Liabilities. Measures short-term liquidity — can the company pay its bills due within 12 months? A ratio above 1.5 means comfortable short-term financial health. Below 1 can signal cash flow stress.',
     scale:
-      '< 1.0 = Short-Term Stress (Red) · 1.0–1.5 = Tight · 1.5–3.0 = Healthy (Green) · > 3.0 = Excess Cash (may be inefficient)',
+      '< 1.0 = Short-Term Stress (Red) · 1.0–1.5 = Tight (Yellow) · 1.5–3.0 = Healthy (Green) · > 3.0 = Excess Cash (may be inefficient)',
   },
   {
     key: 'cash_runway',
@@ -182,7 +182,7 @@ export const METRIC_DEFS = [
     key: 'short_ratio',
     label: 'Short Ratio',
     type: 'raw',
-    colorType: 'pe',
+    colorType: 'shortRatio',
     category: 'Ownership & Sentiment',
     meaning:
       'Shares sold short ÷ average daily trading volume. Tells you how many days it would take all short sellers to cover their positions. High short interest can signal bearish institutional sentiment — but can also fuel a "short squeeze" if positive news arrives.',
@@ -193,7 +193,7 @@ export const METRIC_DEFS = [
     key: 'insider_pct',
     label: 'Insider Ownership',
     type: 'pct',
-    colorType: 'margin',
+    colorType: 'insider',
     category: 'Ownership & Sentiment',
     meaning:
       "Percentage of shares owned by company executives, directors, and major insiders. High insider ownership aligns management incentives with shareholders. When insiders own a large stake, they are motivated to grow the company's long-term value.",
@@ -204,7 +204,7 @@ export const METRIC_DEFS = [
     key: 'institution_pct',
     label: 'Institutional Ownership',
     type: 'pct',
-    colorType: 'margin',
+    colorType: 'none',
     category: 'Ownership & Sentiment',
     meaning:
       "Percentage of shares owned by hedge funds, mutual funds, pension funds, and other institutions. Very high institutional ownership means the stock is well-covered but also more vulnerable to coordinated selling. Very low means institutions haven't discovered it yet.",
