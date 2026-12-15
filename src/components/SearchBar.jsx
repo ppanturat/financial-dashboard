@@ -1,3 +1,4 @@
+import { Search, X } from 'lucide-react'
 export function SearchBar({
   query,
   results,
@@ -13,7 +14,9 @@ export function SearchBar({
   return (
     <div className="search-wrap" ref={searchRef}>
       <div className="search-box">
-        <span className="search-icon">⌕</span>
+        <span className="search-icon">
+          <Search size={15} aria-hidden="true" />
+        </span>
         <input
           type="text"
           placeholder="Search Ticker..."
@@ -24,7 +27,7 @@ export function SearchBar({
         />
         {query && (
           <button className="search-clear" onClick={onClear}>
-            ✕
+            <X size={14} aria-hidden="true" />
           </button>
         )}
       </div>

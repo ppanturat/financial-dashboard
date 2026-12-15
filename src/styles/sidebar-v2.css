@@ -209,6 +209,9 @@
 }
 
 .sidebar-nav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-size: var(--fs-xl);
   flex-shrink: 0;
   line-height: 1;

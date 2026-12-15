@@ -21,6 +21,7 @@ import { EmptyState } from '../components/EmptyState'
 import { api } from '../lib/api'
 import { fetchThbRate, fmtCurrency as fmt } from '../lib/formatters'
 import { CHART_COLORS as COLORS } from '../lib/constants'
+import { ArrowLeftRight, Pencil, X } from 'lucide-react'
 
 function fmtK(val, symb) {
   if (Math.abs(val) >= 1000) return symb + (val / 1000).toFixed(1) + 'k'
@@ -37,6 +38,9 @@ const ROW_BTN_STYLE = {
   fontSize: 'var(--fs-sm)',
   fontWeight: 600,
   fontFamily: 'var(--font-body), sans-serif',
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: 5,
 }
 
 export function AssetRow({ holding: h, color, currency, thbRate, onTrade, onEdit, onDelete }) {
@@ -187,17 +191,17 @@ export function AssetRow({ holding: h, color, currency, thbRate, onTrade, onEdit
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               {onTrade && (
                 <button className="trade-btn buy" onClick={onTrade}>
-                  ⇄ Trade
+                  <ArrowLeftRight size={13} aria-hidden="true" /> Trade
                 </button>
               )}
               {onEdit && (
                 <button onClick={onEdit} title="Edit" style={ROW_BTN_STYLE}>
-                  ✎ Edit
+                  <Pencil size={13} aria-hidden="true" /> Edit
                 </button>
               )}
               {onDelete && (
                 <button onClick={onDelete} title="Remove" style={ROW_BTN_STYLE}>
-                  ✕ Remove
+                  <X size={13} aria-hidden="true" /> Remove
                 </button>
               )}
             </div>
@@ -714,7 +718,7 @@ export function DividendChart({ holdings, defaultCurrency, thbRate }) {
                 type="category"
                 dataKey="ticker"
                 tick={{
-                  fontSize: 'var(--fs-md)',
+                  fontSize: 13,
                   fill: 'var(--muted)',
                   fontFamily: 'var(--font-body)',
                   fontWeight: 600,

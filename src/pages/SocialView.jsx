@@ -5,6 +5,7 @@ import { NetworkFeed } from './NetworkFeed'
 import { UserPortfolioPage } from './UserPortfolioPage'
 import { matchesProfile, parseRoute, profilePath } from '../lib/routes'
 import { Avatar } from '../components/Avatar'
+import { Eye, Lock, Pencil, X } from 'lucide-react'
 
 // shared primitives
 
@@ -141,11 +142,11 @@ function AvatarUploader({ name, currentUrl, userId, onUploaded }) {
           }}
           title="Change photo"
         >
-          {uploading ? '…' : '✎'}
+          {uploading ? '…' : <Pencil size={12} aria-hidden="true" />}
         </button>
       </div>
       <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--faint)' }}>
-        {uploading ? 'Uploading…' : 'Click ✎ to change photo'}
+        {uploading ? 'Uploading…' : 'Click the pencil to change photo'}
       </span>
       <input
         ref={fileRef}
@@ -239,7 +240,7 @@ function EditProfileModal({ profile, userId, onSave, onClose }) {
               cursor: 'pointer',
             }}
           >
-            ✕
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
         <AvatarUploader
@@ -295,7 +296,7 @@ function EditProfileModal({ profile, userId, onSave, onClose }) {
                   transform: 'translateY(-50%)',
                   color: 'var(--faint)',
                   fontSize: 'var(--fs-base)',
-                  fontFamily: 'var(--font-body)',
+                  fontFamily: 'var(--font-body), monospace',
                   pointerEvents: 'none',
                 }}
               >
@@ -313,7 +314,7 @@ function EditProfileModal({ profile, userId, onSave, onClose }) {
                 style={{
                   ...inputStyle,
                   paddingLeft: 28,
-                  fontFamily: 'var(--font-body)',
+                  fontFamily: 'var(--font-body), monospace',
                 }}
                 onFocus={(e) => (e.target.style.borderColor = 'var(--accent)')}
                 onBlur={(e) => (e.target.style.borderColor = 'var(--border-md)')}
@@ -386,7 +387,7 @@ function PrivacyToggle({ isPublic, onClick }) {
         outline: isPublic ? '1px solid #bbf7d0' : '1px solid var(--border-md)',
       }}
     >
-      <span style={{ fontSize: 'var(--fs-md)' }}>{isPublic ? '👁' : '🔒'}</span>
+      {isPublic ? <Eye size={13} aria-hidden="true" /> : <Lock size={13} aria-hidden="true" />}
       {isPublic ? 'Public' : 'Private'}
     </button>
   )
@@ -425,7 +426,7 @@ function UserRow({ user, right, sub, pinnedAction }) {
           {user.username && (
             <div
               style={{
-                fontFamily: 'var(--font-body)',
+                fontFamily: 'var(--font-body), monospace',
                 fontSize: 'var(--fs-xs)',
                 color: 'var(--faint)',
                 marginTop: 1,
@@ -532,7 +533,7 @@ function ListModal({ title, count, onClose, children }) {
               cursor: 'pointer',
             }}
           >
-            ✕
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
         <div style={{ overflowY: 'auto', display: 'grid', gap: 10 }}>{children}</div>
@@ -578,7 +579,7 @@ export function SocialView({ social, portfolioFolders, session, togglePortfolioP
     fontSize: 'var(--fs-base)',
     fontWeight: 800,
     color: 'var(--text)',
-    fontFamily: 'var(--font-body)',
+    fontFamily: 'var(--font-body), monospace',
   }
   const statLabelStyle = {
     fontSize: 'var(--fs-2xs)',
@@ -620,7 +621,7 @@ export function SocialView({ social, portfolioFolders, session, togglePortfolioP
             </div>
             <div
               style={{
-                fontFamily: 'var(--font-body)',
+                fontFamily: 'var(--font-body), monospace',
                 fontSize: 'var(--fs-sm)',
                 color: 'var(--faint)',
                 marginTop: 2,
@@ -733,7 +734,7 @@ export function SocialView({ social, portfolioFolders, session, togglePortfolioP
                         style={{
                           fontSize: 'var(--fs-xs)',
                           color: 'var(--faint)',
-                          fontFamily: 'var(--font-body)',
+                          fontFamily: 'var(--font-body), monospace',
                           marginTop: 1,
                         }}
                       >

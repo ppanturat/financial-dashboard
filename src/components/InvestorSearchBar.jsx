@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
+import { Search, X } from 'lucide-react'
 
 export function InvestorSearchBar({ social }) {
   const [query, setQuery] = useState('')
@@ -22,7 +23,9 @@ export function InvestorSearchBar({ social }) {
   return (
     <div className="search-wrap" ref={wrapRef}>
       <div className="search-box">
-        <span className="search-icon">⌕</span>
+        <span className="search-icon">
+          <Search size={15} aria-hidden="true" />
+        </span>
         <input
           type="text"
           placeholder="Search investors..."
@@ -35,7 +38,7 @@ export function InvestorSearchBar({ social }) {
         />
         {query && (
           <button className="search-clear" onClick={clear}>
-            ✕
+            <X size={14} aria-hidden="true" />
           </button>
         )}
       </div>

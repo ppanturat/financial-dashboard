@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react'
 import { api } from '../lib/api'
 import { Avatar } from '../components/Avatar'
+import { Folder, Users } from 'lucide-react'
 
 function fmtUSD(val) {
   const n = parseFloat(val) || 0
@@ -135,7 +136,7 @@ function TradeCard({ item }) {
           </span>
           <span
             style={{
-              fontFamily: 'var(--font-body)',
+              fontFamily: 'var(--font-body),monospace',
               fontWeight: 700,
               background: 'var(--surface-2)',
               border: '1px solid var(--border-md)',
@@ -167,7 +168,7 @@ function TradeCard({ item }) {
               </span>
               <span
                 style={{
-                  fontFamily: 'var(--font-body)',
+                  fontFamily: 'var(--font-body),monospace',
                   fontSize: 'var(--fs-sm)',
                   fontWeight: 700,
                 }}
@@ -191,7 +192,7 @@ function TradeCard({ item }) {
               </span>
               <span
                 style={{
-                  fontFamily: 'var(--font-body)',
+                  fontFamily: 'var(--font-body),monospace',
                   fontSize: 'var(--fs-sm)',
                   fontWeight: 700,
                 }}
@@ -216,7 +217,7 @@ function TradeCard({ item }) {
                 </span>
                 <span
                   style={{
-                    fontFamily: 'var(--font-body)',
+                    fontFamily: 'var(--font-body),monospace',
                     fontSize: 'var(--fs-sm)',
                     fontWeight: 700,
                   }}
@@ -238,7 +239,7 @@ function TradeCard({ item }) {
                 </span>
                 <span
                   style={{
-                    fontFamily: 'var(--font-body)',
+                    fontFamily: 'var(--font-body),monospace',
                     fontSize: 'var(--fs-sm)',
                     fontWeight: 700,
                     color: isPnlPos ? '#16a34a' : '#dc2626',
@@ -261,7 +262,13 @@ function TradeCard({ item }) {
 
       {/* price at time of trade */}
       <div style={{ textAlign: 'right', flexShrink: 0 }}>
-        <div style={{ fontFamily: 'var(--font-body)', fontSize: 'var(--fs-md)', fontWeight: 700 }}>
+        <div
+          style={{
+            fontFamily: 'var(--font-body),monospace',
+            fontSize: 'var(--fs-md)',
+            fontWeight: 700,
+          }}
+        >
           {fmtUSD(item.avgCost)}
         </div>
         <div style={{ fontSize: 'var(--fs-2xs)', color: 'var(--faint)', marginTop: 2 }}>
@@ -325,7 +332,7 @@ function PortfolioCard({ item }) {
           {timeAgo(item.createdAt)}
         </div>
       </div>
-      <span style={{ fontSize: 'var(--fs-xl)', flexShrink: 0 }}>📁</span>
+      <Folder size={20} color="var(--muted)" style={{ flexShrink: 0 }} aria-hidden="true" />
     </div>
   )
 }
@@ -333,7 +340,9 @@ function PortfolioCard({ item }) {
 function EmptyFeed({ followedCount }) {
   return (
     <div style={{ textAlign: 'center', padding: '56px 20px', color: 'var(--faint)' }}>
-      <div style={{ fontSize: 'var(--fs-5xl)', marginBottom: 14 }}>👥</div>
+      <div style={{ marginBottom: 14 }}>
+        <Users size={40} strokeWidth={1.5} aria-hidden="true" />
+      </div>
       {followedCount === 0 ? (
         <>
           <div

@@ -4,6 +4,7 @@
  * and keeps avg cost unchanged.
  */
 import { useState, useEffect } from 'react'
+import { X } from 'lucide-react'
 
 function fmt(v) {
   return (
@@ -167,7 +168,7 @@ export function TradeModal({ isOpen, holding, livePrice, onClose, onSave }) {
               cursor: 'pointer',
             }}
           >
-            ✕
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
 

@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useTickerSearch } from '../hooks/useTickerSearch'
+import { X } from 'lucide-react'
 
 export function HoldingModal({ isOpen, holding, marketFolders, onClose, onSave }) {
   const [ticker, setTicker] = useState('')
@@ -56,7 +57,7 @@ export function HoldingModal({ isOpen, holding, marketFolders, onClose, onSave }
         <div className="hmodal-header">
           <h3 className="hmodal-title">{holding ? 'Edit Holding' : 'Add Holding'}</h3>
           <button className="hmodal-close" onClick={onClose}>
-            ✕
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
 

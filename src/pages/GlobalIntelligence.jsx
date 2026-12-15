@@ -7,6 +7,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import { api } from '../lib/api'
 import { FearGreedBanner } from '../components/FearGreedBanner'
+import { Star } from 'lucide-react'
 
 // ── Source classification ─────────────────────────────────────────────────────
 const TIER1 = new Set(['Reuters', 'AP News', 'AP', 'Bloomberg', 'WSJ', 'Financial Times', 'FT'])
@@ -95,7 +96,9 @@ function SourceBadge({ source }) {
           flexShrink: 0,
         }}
       >
-        {TIER1.has(source) && '★ '}
+        {TIER1.has(source) && (
+          <Star size={9} fill="currentColor" style={{ marginRight: 3 }} aria-hidden="true" />
+        )}
         {source}
       </span>
       {TIER1.has(source) && (
