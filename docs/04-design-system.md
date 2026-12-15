@@ -82,7 +82,7 @@ New components get a CSS Module next to them (`Name.module.css`) that uses the t
 - **Tooltips/info buttons**: a small circular "i" button (`18–24px`, `border-radius: 50%`) that toggles a floating explanation box on click (not hover — better for touch). Every tooltip closes on outside click via a `mousedown` listener on a wrapper `ref`. Used by `MetricsGrid` (metric explanations) and `TechnicalSignalCard` (RSI/SMA/volume explanations) — same pattern, reused independently in each file rather than extracted into a shared component (a reasonable future refactor if a third use case shows up).
 - **Category/segment pills**: `border-radius: 999px`, active state = solid `var(--accent)` background with white text, inactive = `var(--surface-2)` background with a `var(--border-md)` outline.
 - **Expandable rows**: click the whole row (not just a chevron icon) to expand; chevron (`▲`/`▼`) is a visual indicator, not the only click target. Used throughout Portfolio's asset rows and Network's user rows.
-- **Modals**: fixed-position overlay, `rgba(245,244,241,0.88)` background with `backdrop-filter: blur(8px)`, centered card with `box-shadow: 0 8px 40px rgba(0,0,0,0.10)`. See `ListModal` in `SocialView.jsx` for the canonical implementation.
+- **Modals**: fixed-position overlay, `rgba(245,244,241,0.88)` background with `backdrop-filter: blur(8px)`, centered card with `box-shadow: 0 8px 40px rgba(0,0,0,0.10)`. See `ListModal` in `SocialView.tsx` for the canonical implementation.
 
 ## What to avoid
 

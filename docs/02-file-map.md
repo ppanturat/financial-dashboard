@@ -20,7 +20,7 @@ One file per tab/screen.
 | `SetNewPasswordPage.jsx` | a password-recovery session is active (user clicked the reset-password email link) | `useAuth` (updatePassword) |
 | `MarketView.tsx` | "Market View" tab | `useStockData`, `api.js` (chart/metrics/valuation/technicals), `assessmentEngine.js`, `metricsSummary.js` |
 | `PortfolioView.tsx` | "Portfolio" tab | `usePortfolio`, `api.js` (bulk_prices, dividends) |
-| `SocialView.jsx` | "Network" tab | `useSocial`, `usePortfolio` (for the Portfolios stat/privacy toggle), embeds `NetworkFeed` |
+| `SocialView.tsx` | "Network" tab | `useSocial`, `usePortfolio` (for the Portfolios stat/privacy toggle), embeds `NetworkFeed` |
 | `NetworkFeed.tsx` | rendered inside `SocialView`, not a standalone tab | `useSocial`'s `feed`/`feedHoldings` |
 | `GlobalIntelligence.tsx` | "News Feed" tab | `api.js` (market-news) |
 
@@ -34,7 +34,7 @@ One file per tab/screen.
 | `InvestorSearchBar.tsx` | investor search dropdown (used by `Header` on Network) — searches `social.profiles` client-side, no debounce needed since the list is already loaded |
 | `MetricsGrid.tsx` | the Key Metrics section — category-pill selector + metric tiles with info tooltips |
 | `MetricsSummaryCard.tsx` | weighted 0–100 score card, one of the two "verdict" cards (see `metricsSummary.js`) |
-| `RuleBasedAssessmentCard.jsx` | narrative sweep + Bear/Bull probability text, the other "verdict" card — shares its score/verdict with `MetricsSummaryCard` via `metricsSummary.js` so they can't disagree |
+| `RuleBasedAssessmentCard.tsx` | narrative sweep + Bear/Bull probability text, the other "verdict" card — shares its score/verdict with `MetricsSummaryCard` via `metricsSummary.js` so they can't disagree |
 | `AdoptionRedFlagCards.tsx` | Adoption Reality Check + Terminal Red Flag Sweep cards, rendered side-by-side via `AssessmentModulesAB` |
 | `TechnicalSignalCard.tsx` | RSI/SMA/volume breakout signal, each criterion with an info tooltip |
 | `ValuationBadge.tsx` | small valuation context strip (fetches `/api/valuation/{ticker}`) |

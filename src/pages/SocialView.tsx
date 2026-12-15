@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, type ChangeEvent, type CSSProperties, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { supabase } from '../lib/supabaseClient'
 import { NetworkFeed } from './NetworkFeed'
@@ -6,10 +6,13 @@ import { UserPortfolioPage } from './UserPortfolioPage'
 import { matchesProfile, parseRoute, profilePath } from '../lib/routes'
 import { Avatar } from '../components/Avatar'
 import { Eye, Lock, Pencil, X } from 'lucide-react'
+import type { Session } from '@supabase/supabase-js'
+import type { useSocial } from '../hooks/useSocial'
+import type { PortfolioFolder, Profile } from '../types/db'
 
 // shared primitives
 
-function Card({ children, style = {} }) {
+function Card({ children, style = {} }: { children: ReactNode; style?: CSSProperties }) {
   return (
     <div
       style={{
@@ -25,7 +28,7 @@ function Card({ children, style = {} }) {
   )
 }
 
-function SectionLabel({ children, count }) {
+function SectionLabel({ children, count }: { children: ReactNode; count?: number }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
       <span
@@ -58,7 +61,14 @@ function SectionLabel({ children, count }) {
   )
 }
 
-function Badge({ color = '#16a34a', bg = '#f0fdf4', border = '#bbf7d0', children }) {
+interface BadgeProps {
+  color?: string
+  bg?: string
+  border?: string
+  children: ReactNode
+}
+
+function Badge({ color = '#16a34a', bg = '#f0fdf4', border = '#bbf7d0', children }: BadgeProps) {
   return (
     <span
       style={{
@@ -78,12 +88,19 @@ function Badge({ color = '#16a34a', bg = '#f0fdf4', border = '#bbf7d0', children
 }
 
 // avatar uploader
-function AvatarUploader({ name, currentUrl, userId, onUploaded }) {
-  const fileRef = useRef()
-  const [uploading, setUploading] = useState(false)
-  const [preview, setPreview] = useState(currentUrl || null)
+interface AvatarUploaderProps {
+  name: string
+  currentUrl: string
+  userId: string | undefined
+  onUploaded: (url: string) => void
+}
 
-  const handleFile = async (e) => {
+function AvatarUploader({ name, currentUrl, userId, onUploaded }: AvatarUploaderProps) {
+  const fileRef = useRef<HTMLInputElement>(null)
+  const [uploading, setUploading] = useState(false)
+  const [preview, setPreview] = useState<string | null>(currentUrl || null)
+
+  const handleFile = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
     if (file.size > 3 * 1024 * 1024) {
@@ -103,7 +120,7 @@ function AvatarUploader({ name, currentUrl, userId, onUploaded }) {
       onUploaded(data.publicUrl + '?t=' + Date.now())
     } catch (err) {
       setPreview(currentUrl || null)
-      alert('Upload failed: ' + (err.message || 'unknown error'))
+      alert('Upload failed: ' + ((err as Error).message || 'unknown error'))
     } finally {
       setUploading(false)
     }
@@ -160,7 +177,14 @@ function AvatarUploader({ name, currentUrl, userId, onUploaded }) {
 }
 
 // edit profile modal
-function EditProfileModal({ profile, userId, onSave, onClose }) {
+interface EditProfileModalProps {
+  profile: Profile | null
+  userId: string | undefined
+  onSave: (payload: Partial<Profile>) => Promise<unknown>
+  onClose: () => void
+}
+
+function EditProfileModal({ profile, userId, onSave, onClose }: EditProfileModalProps) {
   const [form, setForm] = useState({
     name: profile?.name || '',
     username: profile?.username || '',
@@ -168,7 +192,7 @@ function EditProfileModal({ profile, userId, onSave, onClose }) {
   })
   const [saving, setSaving] = useState(false)
 
-  const inputStyle = {
+  const inputStyle: CSSProperties = {
     width: '100%',
     padding: '10px 13px',
     background: 'var(--surface-2)',
@@ -365,7 +389,7 @@ function EditProfileModal({ profile, userId, onSave, onClose }) {
   )
 }
 
-function PrivacyToggle({ isPublic, onClick }) {
+function PrivacyToggle({ isPublic, onClick }: { isPublic: boolean | null; onClick: () => void }) {
   return (
     <button
       onClick={onClick}
@@ -394,7 +418,14 @@ function PrivacyToggle({ isPublic, onClick }) {
 }
 
 // user row
-function UserRow({ user, right, sub, pinnedAction }) {
+interface UserRowProps {
+  user: Partial<Profile>
+  right?: ReactNode
+  sub?: ReactNode
+  pinnedAction?: ReactNode
+}
+
+function UserRow({ user, right, sub, pinnedAction }: UserRowProps) {
   return (
     <div
       style={{
@@ -461,7 +492,14 @@ function UserRow({ user, right, sub, pinnedAction }) {
 }
 
 // generic list modal (following/followers/portfolios stat clicks)
-function ListModal({ title, count, onClose, children }) {
+interface ListModalProps {
+  title: string
+  count: number
+  onClose: () => void
+  children: ReactNode
+}
+
+function ListModal({ title, count, onClose, children }: ListModalProps) {
   return (
     <div
       style={{
@@ -544,28 +582,42 @@ function ListModal({ title, count, onClose, children }) {
 
 // main SocialView
 
-export function SocialView({ social, portfolioFolders, session, togglePortfolioPrivacy }) {
+interface SocialViewProps {
+  social: ReturnType<typeof useSocial>
+  portfolioFolders: PortfolioFolder[]
+  session: Session | null
+  togglePortfolioPrivacy: (folderId: number, isPublic: boolean) => void
+}
+
+type ListModalKind = 'following' | 'followers' | 'portfolios'
+
+export function SocialView({
+  social,
+  portfolioFolders,
+  session,
+  togglePortfolioPrivacy,
+}: SocialViewProps) {
   const [editing, setEditing] = useState(false)
   // a followed investor's portfolio lives at /u/:username, so it can be linked to
   const navigate = useNavigate()
   const { profile: profileSlug } = parseRoute(useLocation().pathname)
   const viewingUser =
     (profileSlug && social.followedUsers?.find((u) => matchesProfile(u, profileSlug))) || null
-  const setViewingUser = (u) => navigate(u ? profilePath(u) : '/network')
-  const [listModal, setListModal] = useState(null) // 'following' | 'followers' | 'portfolios' | null
+  const setViewingUser = (u: Profile | null) => navigate(u ? profilePath(u) : '/network')
+  const [listModal, setListModal] = useState<ListModalKind | null>(null)
 
   const profile = social.profile
   const displayName = profile?.name || 'Investor'
   const username = profile?.username || 'user'
   const avatarUrl = profile?.avatar_url || null
-  const getStatus = (id) => social.getSentRequestStatus(id)
+  const getStatus = (id: string) => social.getSentRequestStatus(id)
 
   const myFollowing = social.followedUsers?.length || 0
   const myFollowers = social.followers?.length || 0
   const myPortfolios = portfolioFolders?.length || 0
   const myPublic = portfolioFolders?.filter((f) => f.is_public)?.length || 0
 
-  const statTileStyle = {
+  const statTileStyle: CSSProperties = {
     display: 'flex',
     flexDirection: 'column',
     gap: 0,
@@ -575,13 +627,13 @@ export function SocialView({ social, portfolioFolders, session, togglePortfolioP
     textAlign: 'left',
     font: 'inherit',
   }
-  const statValueStyle = {
+  const statValueStyle: CSSProperties = {
     fontSize: 'var(--fs-base)',
     fontWeight: 800,
     color: 'var(--text)',
     fontFamily: 'var(--font-body)',
   }
-  const statLabelStyle = {
+  const statLabelStyle: CSSProperties = {
     fontSize: 'var(--fs-2xs)',
     color: 'var(--faint)',
     fontWeight: 600,
@@ -703,7 +755,9 @@ export function SocialView({ social, portfolioFolders, session, togglePortfolioP
           <SectionLabel count={social.requests.length}>Follow Requests</SectionLabel>
           <div style={{ display: 'grid', gap: 8 }}>
             {social.requests.map((req) => {
-              const reqProfile = social.profiles?.find((p) => p.id === req.requester_user_id) || {}
+              const reqProfile =
+                social.profiles?.find((p) => p.id === req.requester_user_id) ||
+                ({} as Partial<Profile>)
               return (
                 <div
                   key={req.id}

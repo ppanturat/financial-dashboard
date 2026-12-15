@@ -33,7 +33,7 @@ State lives in `usePortfolio`. Each portfolio folder holds tickers with `amount`
 
 ## Network View
 
-One merged tab — this used to be two separate tabs ("Network" for the activity feed, "Profile" for follow lists + settings), combined into one page (`SocialView.jsx`) because they were really the same feature split across two clicks.
+One merged tab — this used to be two separate tabs ("Network" for the activity feed, "Profile" for follow lists + settings), combined into one page (`SocialView.tsx`) because they were really the same feature split across two clicks.
 
 **Profile header** — avatar, name, username, Edit Profile button, and 4 stats. Following/Followers/Portfolios are all click-to-reveal — clicking any of them opens a `ListModal` with that specific list, rather than showing all three lists inline at all times (which was the original, much longer layout). Portfolios opens the same privacy-toggle UI that used to be its own always-visible card.
 

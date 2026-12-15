@@ -34,7 +34,7 @@ A round of fixes specifically targeted horizontal-scroll-on-mobile, which had cr
 
 ## Network + Profile merge
 
-The app used to have separate "Network" (activity feed) and "Profile" (follow lists, settings) tabs. They were merged into one `SocialView.jsx` page, with the Following/Followers/Portfolios lists moved behind click-to-reveal modals (rather than always being visible inline) to keep the page from being too long, and investor search moved out of an inline card into the top header bar to match the ticker-search pattern used on Market View.
+The app used to have separate "Network" (activity feed) and "Profile" (follow lists, settings) tabs. They were merged into one `SocialView.tsx` page, with the Following/Followers/Portfolios lists moved behind click-to-reveal modals (rather than always being visible inline) to keep the page from being too long, and investor search moved out of an inline card into the top header bar to match the ticker-search pattern used on Market View.
 
 ## Password reset flow
 
