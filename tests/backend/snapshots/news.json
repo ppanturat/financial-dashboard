@@ -1,0 +1,19 @@
+{
+  "news": [
+    {
+      "publishedAt": "2026-12-14T10:00:00Z",
+      "source": "Wire",
+      "summary": "Shares rose.",
+      "title": "Widgets & gadgets rally",
+      "url": "https://example.com/a"
+    },
+    {
+      "publishedAt": 1765000000,
+      "source": "Desk",
+      "summary": "",
+      "title": "Older style item",
+      "url": "https://example.com/b"
+    }
+  ],
+  "ticker": "AAPL"
+}

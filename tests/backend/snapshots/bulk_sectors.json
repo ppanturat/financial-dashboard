@@ -1,0 +1,14 @@
+{
+  "AAPL": {
+    "quoteType": "EQUITY",
+    "sector": "tech"
+  },
+  "BROKEN": {
+    "quoteType": "EQUITY",
+    "sector": null
+  },
+  "VOO": {
+    "quoteType": "ETF",
+    "sector": null
+  }
+}

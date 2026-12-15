@@ -1,0 +1,14 @@
+{
+  "results": [
+    {
+      "quoteType": "EQUITY",
+      "shortname": "Apple",
+      "symbol": "AAPL"
+    },
+    {
+      "quoteType": "ETF",
+      "shortname": "Vanguard S&P 500",
+      "symbol": "VOO"
+    }
+  ]
+}
