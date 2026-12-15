@@ -85,12 +85,12 @@ export function SetNewPasswordPage({ onUpdatePassword, onSignOut }) {
           {error && (
             <div
               style={{
-                background: '#fef2f2',
-                border: '1px solid #fecaca',
+                background: 'var(--red-bg)',
+                border: '1px solid var(--red-border)',
                 borderRadius: 8,
                 padding: '10px 13px',
                 fontSize: 'var(--fs-md)',
-                color: '#dc2626',
+                color: 'var(--red)',
                 fontWeight: 500,
               }}
             >

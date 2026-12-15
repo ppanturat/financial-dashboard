@@ -4,30 +4,30 @@ import type { CheckResult, RedFlagResult } from '../lib/assessmentEngine'
 // border-top accent only — border-left floats visibly in flex gaps between cards
 const SEVERITY = {
   danger: {
-    color: '#dc2626',
-    bg: '#fef2f2',
-    border: '#fca5a5',
+    color: 'var(--red)',
+    bg: 'var(--red-bg)',
+    border: 'var(--red-border-strong)',
     icon: OctagonAlert,
     badgeLabel: 'Critical Flag',
   },
   warning: {
-    color: '#ea580c',
-    bg: '#fff7ed',
-    border: '#fdba74',
+    color: 'var(--orange)',
+    bg: 'var(--orange-bg)',
+    border: 'var(--orange-border)',
     icon: TriangleAlert,
     badgeLabel: 'Warning',
   },
   caution: {
-    color: '#ca8a04',
-    bg: '#fefce8',
-    border: '#fde68a',
+    color: 'var(--yellow)',
+    bg: 'var(--yellow-bg)',
+    border: 'var(--yellow-border-strong)',
     icon: CircleAlert,
     badgeLabel: 'Caution',
   },
   pass: {
-    color: '#16a34a',
-    bg: '#f0fdf4',
-    border: '#86efac',
+    color: 'var(--green)',
+    bg: 'var(--green-bg)',
+    border: 'var(--green-border-strong)',
     icon: CircleCheck,
     badgeLabel: 'Pass',
   },
@@ -73,13 +73,18 @@ function AlertCard({ severity, title, text, children }: AlertCardProps) {
             {cfg.badgeLabel}
           </span>
           <div
-            style={{ fontSize: 'var(--fs-md)', fontWeight: 700, color: '#111', lineHeight: 1.3 }}
+            style={{
+              fontSize: 'var(--fs-md)',
+              fontWeight: 700,
+              color: 'var(--ink)',
+              lineHeight: 1.3,
+            }}
           >
             {title}
           </div>
         </div>
       </div>
-      <p style={{ margin: 0, fontSize: 'var(--fs-md)', color: '#374151', lineHeight: 1.65 }}>
+      <p style={{ margin: 0, fontSize: 'var(--fs-md)', color: 'var(--text-2)', lineHeight: 1.65 }}>
         {text}
       </p>
       {children}
@@ -108,8 +113,8 @@ export function TerminalRedFlagCard({ result }: { result: RedFlagResult | null }
             display: 'inline-flex',
             alignItems: 'center',
             gap: 8,
-            background: 'rgba(0,0,0,0.05)',
-            border: '1px solid rgba(0,0,0,0.08)',
+            background: 'var(--shade-5)',
+            border: '1px solid var(--shade-8)',
             borderRadius: 6,
             padding: '5px 10px',
           }}
@@ -117,7 +122,7 @@ export function TerminalRedFlagCard({ result }: { result: RedFlagResult | null }
           <span
             style={{
               fontSize: 'var(--fs-2xs)',
-              color: '#6b6a65',
+              color: 'var(--text-3)',
               fontWeight: 600,
               textTransform: 'uppercase',
               letterSpacing: '0.06em',
@@ -130,7 +135,7 @@ export function TerminalRedFlagCard({ result }: { result: RedFlagResult | null }
               fontFamily: 'var(--font-body)',
               fontSize: 'var(--fs-sm)',
               fontWeight: 700,
-              color: result.severity === 'danger' ? '#dc2626' : '#ca8a04',
+              color: result.severity === 'danger' ? 'var(--red)' : 'var(--yellow)',
             }}
           >
             {runwayStr}

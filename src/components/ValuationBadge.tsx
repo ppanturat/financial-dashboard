@@ -1,28 +1,29 @@
 // border-top accent only — border-left bleeds as a visible line in flex gaps
 import { useValuation } from '../hooks/useMarketQueries'
+import { alpha } from '../lib/theme'
 
 const FLAG_CONFIG = {
   'Deep Discount': {
-    color: '#16a34a',
-    bg: '#f0fdf4',
-    border: '#86efac',
+    color: 'var(--green)',
+    bg: 'var(--green-bg)',
+    border: 'var(--green-border-strong)',
     icon: '↓',
     label: 'Deep Discount',
     detail: 'Trading significantly below its historical P/E median — potential value opportunity.',
   },
   'Heavy Premium': {
-    color: '#dc2626',
-    bg: '#fef2f2',
-    border: '#fca5a5',
+    color: 'var(--red)',
+    bg: 'var(--red-bg)',
+    border: 'var(--red-border-strong)',
     icon: '↑',
     label: 'Heavy Premium',
     detail:
       'Trading well above its historical P/E median — elevated expectations embedded in price.',
   },
   'Fair Value': {
-    color: '#ca8a04',
-    bg: '#fefce8',
-    border: '#fde68a',
+    color: 'var(--yellow)',
+    bg: 'var(--yellow-bg)',
+    border: 'var(--yellow-border-strong)',
     icon: '≈',
     label: 'Fair Value',
     detail: 'Current P/E is broadly in line with its historical median — balanced risk/reward.',
@@ -64,8 +65,8 @@ export function ValuationBadge({ ticker }: { ticker: string }) {
             width: 22,
             height: 22,
             borderRadius: '50%',
-            background: cfg.color + '18',
-            border: `1px solid ${cfg.color}44`,
+            background: alpha(cfg.color, '18'),
+            border: `1px solid ${alpha(cfg.color, '44')}`,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -87,7 +88,7 @@ export function ValuationBadge({ ticker }: { ticker: string }) {
           <div
             style={{
               fontSize: 'var(--fs-2xs)',
-              color: '#6b6a65',
+              color: 'var(--text-3)',
               fontWeight: 600,
               textTransform: 'uppercase',
               letterSpacing: '0.06em',
@@ -106,12 +107,12 @@ export function ValuationBadge({ ticker }: { ticker: string }) {
             {currentPE ?? '—'}×
           </div>
         </div>
-        <div style={{ width: 1, background: 'rgba(0,0,0,0.08)', alignSelf: 'stretch' }} />
+        <div style={{ width: 1, background: 'var(--shade-8)', alignSelf: 'stretch' }} />
         <div>
           <div
             style={{
               fontSize: 'var(--fs-2xs)',
-              color: '#6b6a65',
+              color: 'var(--text-3)',
               fontWeight: 600,
               textTransform: 'uppercase',
               letterSpacing: '0.06em',
@@ -124,7 +125,7 @@ export function ValuationBadge({ ticker }: { ticker: string }) {
               fontFamily: 'var(--font-body)',
               fontSize: 'var(--fs-md)',
               fontWeight: 700,
-              color: '#111',
+              color: 'var(--ink)',
             }}
           >
             {medianPE ?? '—'}×
@@ -132,12 +133,12 @@ export function ValuationBadge({ ticker }: { ticker: string }) {
         </div>
         {discountPct && (
           <>
-            <div style={{ width: 1, background: 'rgba(0,0,0,0.08)', alignSelf: 'stretch' }} />
+            <div style={{ width: 1, background: 'var(--shade-8)', alignSelf: 'stretch' }} />
             <div>
               <div
                 style={{
                   fontSize: 'var(--fs-2xs)',
-                  color: '#6b6a65',
+                  color: 'var(--text-3)',
                   fontWeight: 600,
                   textTransform: 'uppercase',
                   letterSpacing: '0.06em',
@@ -160,7 +161,7 @@ export function ValuationBadge({ ticker }: { ticker: string }) {
         )}
       </div>
 
-      <p style={{ margin: 0, fontSize: 'var(--fs-sm)', color: '#6b6a65', lineHeight: 1.5 }}>
+      <p style={{ margin: 0, fontSize: 'var(--fs-sm)', color: 'var(--text-3)', lineHeight: 1.5 }}>
         {cfg.detail}
       </p>
     </div>

@@ -14,6 +14,7 @@ import {
 import { Check, X } from 'lucide-react'
 import type { PiotroskiTest } from '../lib/assessmentEngine'
 import type { AltmanInputs, BeneishInputs, PiotroskiInputs } from '../types/api'
+import { alpha, themeColor } from '../lib/theme'
 
 interface QuantCardProps {
   badge: string
@@ -25,12 +26,21 @@ interface QuantCardProps {
   footnote: string
 }
 
-function QuantCard({ badge, title, color, mainValue, mainLabel, text, footnote }: QuantCardProps) {
+function QuantCard({
+  badge,
+  title,
+  color: rawColor,
+  mainValue,
+  mainLabel,
+  text,
+  footnote,
+}: QuantCardProps) {
+  const color = themeColor(rawColor)
   return (
     <div
       style={{
-        background: color + '0d',
-        border: `1px solid ${color}33`,
+        background: alpha(color, '0d'),
+        border: `1px solid ${alpha(color, '33')}`,
         borderTop: `3px solid ${color}`,
         borderRadius: 8,
         padding: '14px 16px',
@@ -57,7 +67,7 @@ function QuantCard({ badge, title, color, mainValue, mainLabel, text, footnote }
           style={{
             fontSize: 'var(--fs-md)',
             fontWeight: 700,
-            color: '#111',
+            color: 'var(--ink)',
             lineHeight: 1.3,
             marginTop: 2,
           }}
@@ -82,8 +92,8 @@ function QuantCard({ badge, title, color, mainValue, mainLabel, text, footnote }
             fontSize: 'var(--fs-xs)',
             fontWeight: 700,
             color,
-            background: color + '18',
-            border: `1px solid ${color}44`,
+            background: alpha(color, '18'),
+            border: `1px solid ${alpha(color, '44')}`,
             borderRadius: 24,
             padding: '3px 10px',
           }}
@@ -92,7 +102,7 @@ function QuantCard({ badge, title, color, mainValue, mainLabel, text, footnote }
         </span>
       </div>
 
-      <p style={{ margin: 0, fontSize: 'var(--fs-sm)', color: '#374151', lineHeight: 1.6 }}>
+      <p style={{ margin: 0, fontSize: 'var(--fs-sm)', color: 'var(--text-2)', lineHeight: 1.6 }}>
         {text}
       </p>
       {footnote && (
@@ -100,7 +110,7 @@ function QuantCard({ badge, title, color, mainValue, mainLabel, text, footnote }
           style={{
             margin: 0,
             fontSize: 'var(--fs-xs)',
-            color: '#6b6a65',
+            color: 'var(--text-3)',
             fontStyle: 'italic',
             lineHeight: 1.5,
           }}
@@ -130,7 +140,7 @@ function PiotroskiTestList({ tests }: { tests: PiotroskiTest[] }) {
             alignItems: 'center',
             gap: 5,
             fontSize: 'var(--fs-xs)',
-            color: t.pass ? '#15803d' : '#9ca3af',
+            color: t.pass ? 'var(--green-text)' : 'var(--gray-light)',
           }}
         >
           <span style={{ display: 'inline-flex' }}>
@@ -228,8 +238,8 @@ export function QuantModelsCards({
         <div
           style={{
             marginTop: 10,
-            background: f.color + '0d',
-            border: `1px solid ${f.color}33`,
+            background: alpha(f.color, '0d'),
+            border: `1px solid ${alpha(f.color, '33')}`,
             borderRadius: 8,
             padding: '12px 16px',
           }}
@@ -238,7 +248,7 @@ export function QuantModelsCards({
             style={{
               fontSize: 'var(--fs-2xs)',
               fontWeight: 700,
-              color: f.color,
+              color: themeColor(f.color),
               textTransform: 'uppercase',
               letterSpacing: '0.07em',
               marginBottom: 8,

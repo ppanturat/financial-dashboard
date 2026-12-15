@@ -7,6 +7,7 @@ import { useState, useEffect, type CSSProperties } from 'react'
 import { X } from 'lucide-react'
 import type { Holding } from '../types/db'
 import { applyTrade } from '../lib/portfolioHistory'
+import { alpha } from '../lib/theme'
 
 function fmt(v: string | number | null | undefined) {
   return (
@@ -90,7 +91,7 @@ export function TradeModal({ isOpen, holding, livePrice, onClose, onSave }: Trad
   }
 
   const isBuy = side === 'buy'
-  const accent = isBuy ? '#16a34a' : '#dc2626'
+  const accent = isBuy ? 'var(--green)' : 'var(--red)'
   const inputStyle: CSSProperties = {
     width: '100%',
     padding: '10px 13px',
@@ -110,7 +111,7 @@ export function TradeModal({ isOpen, holding, livePrice, onClose, onSave }: Trad
         position: 'fixed',
         inset: 0,
         zIndex: 300,
-        background: 'rgba(245,244,241,0.85)',
+        background: 'var(--backdrop)',
         backdropFilter: 'blur(8px)',
         display: 'flex',
         alignItems: 'center',
@@ -129,7 +130,7 @@ export function TradeModal({ isOpen, holding, livePrice, onClose, onSave }: Trad
           padding: '22px 22px 18px',
           width: '100%',
           maxWidth: 420,
-          boxShadow: '0 8px 40px rgba(0,0,0,0.12)',
+          boxShadow: '0 8px 40px var(--shade-12)',
         }}
       >
         {/* Header */}
@@ -207,7 +208,8 @@ export function TradeModal({ isOpen, holding, livePrice, onClose, onSave }: Trad
                 fontWeight: 700,
                 fontFamily: 'var(--font-body),sans-serif',
                 transition: 'all .15s',
-                background: side === s ? (s === 'buy' ? '#16a34a' : '#dc2626') : 'transparent',
+                background:
+                  side === s ? (s === 'buy' ? 'var(--green)' : 'var(--red)') : 'transparent',
                 color: side === s ? '#fff' : 'var(--muted)',
               }}
             >
@@ -350,7 +352,7 @@ export function TradeModal({ isOpen, holding, livePrice, onClose, onSave }: Trad
           <div
             style={{
               background: 'var(--surface-2)',
-              border: `1px solid ${accent}22`,
+              border: `1px solid ${alpha(accent, '22')}`,
               borderRadius: 10,
               padding: '10px 13px',
               marginBottom: 14,
@@ -391,7 +393,7 @@ export function TradeModal({ isOpen, holding, livePrice, onClose, onSave }: Trad
                     fontFamily: 'var(--font-body)',
                     fontSize: 'var(--fs-md)',
                     fontWeight: 700,
-                    color: newShares < 0 ? '#dc2626' : 'var(--text)',
+                    color: newShares < 0 ? 'var(--red)' : 'var(--text)',
                   }}
                 >
                   {newShares.toFixed(4)}
@@ -439,12 +441,12 @@ export function TradeModal({ isOpen, holding, livePrice, onClose, onSave }: Trad
           <div
             style={{
               fontSize: 'var(--fs-sm)',
-              color: '#dc2626',
+              color: 'var(--red)',
               marginBottom: 12,
               padding: '8px 12px',
-              background: '#fef2f2',
+              background: 'var(--red-bg)',
               borderRadius: 8,
-              border: '1px solid #fca5a5',
+              border: '1px solid var(--red-border-strong)',
             }}
           >
             {error}

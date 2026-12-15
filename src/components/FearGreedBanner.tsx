@@ -76,7 +76,7 @@ function Gauge({ score, accent, label }: { score: number; accent: string; label:
         <path
           d={ARC_PATH}
           fill="none"
-          stroke="#eee9e0"
+          style={{ stroke: 'var(--gauge-track)' }}
           strokeWidth={STROKE}
           strokeLinecap="round"
         />
@@ -96,13 +96,15 @@ function Gauge({ score, accent, label }: { score: number; accent: string; label:
           y1={CY}
           x2={tipX}
           y2={tipY}
-          stroke="#1a1916"
           strokeWidth={3}
           strokeLinecap="round"
-          style={{ transition: 'all 1s cubic-bezier(0.34,1.3,0.64,1)' }}
+          style={{
+            stroke: 'var(--gauge-needle)',
+            transition: 'all 1s cubic-bezier(0.34,1.3,0.64,1)',
+          }}
         />
-        <circle cx={CX} cy={CY} r={7} fill="#1a1916" />
-        <circle cx={CX} cy={CY} r={3} fill="#fff" />
+        <circle cx={CX} cy={CY} r={7} style={{ fill: 'var(--gauge-needle)' }} />
+        <circle cx={CX} cy={CY} r={3} style={{ fill: 'var(--surface)' }} />
 
         {/* Edge labels — positioned below/outside the arc ends with room to breathe */}
         <text
@@ -167,16 +169,16 @@ function StatPill({ label, value, accent }: { label: string; value: string; acce
         flexDirection: 'column',
         gap: 3,
         padding: '7px 12px',
-        background: 'var(--surface-2, #f0ede8)',
+        background: 'var(--surface-2)',
         borderRadius: 9,
-        border: '1px solid var(--border, #e5e1da)',
+        border: '1px solid var(--border)',
         minWidth: 80,
       }}
     >
       <span
         style={{
           fontSize: 'var(--fs-2xs)',
-          color: 'var(--faint, #9e9890)',
+          color: 'var(--faint)',
           fontWeight: 700,
           textTransform: 'uppercase',
           letterSpacing: '0.07em',
@@ -189,7 +191,7 @@ function StatPill({ label, value, accent }: { label: string; value: string; acce
           fontFamily: 'var(--font-body)',
           fontSize: 'var(--fs-base)',
           fontWeight: 700,
-          color: accent ?? 'var(--text, #1a1916)',
+          color: accent ?? 'var(--text)',
         }}
       >
         {value}

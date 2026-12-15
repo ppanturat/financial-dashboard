@@ -87,9 +87,9 @@ function SourceBadge({ source }: { source: string }) {
         fontWeight: 700,
         textTransform: 'uppercase',
         letterSpacing: '0.06em',
-        color: isCredible ? '#1d4ed8' : '#6b6a65',
-        background: isCredible ? '#eff6ff' : 'rgba(0,0,0,0.04)',
-        border: `1px solid ${isCredible ? '#bfdbfe' : 'rgba(0,0,0,0.08)'}`,
+        color: isCredible ? 'var(--blue-strong)' : 'var(--text-3)',
+        background: isCredible ? 'var(--blue-bg)' : 'var(--shade-4)',
+        border: `1px solid ${isCredible ? 'var(--blue-border)' : 'var(--shade-8)'}`,
         borderRadius: 4,
         padding: '2px 6px',
       }}
@@ -152,7 +152,7 @@ function NewsCard({ item, isLast }: { item: NewsItem; isLast: boolean }) {
           style={{
             margin: 0,
             fontSize: 'var(--fs-md)',
-            color: '#6b6a65',
+            color: 'var(--text-3)',
             lineHeight: 1.6,
           }}
         >
@@ -253,11 +253,11 @@ export function StockNewsFeed({ ticker }: { ticker: string }) {
         <div
           style={{
             padding: '12px 16px',
-            background: '#fef2f2',
-            border: '1px solid #fca5a5',
+            background: 'var(--red-bg)',
+            border: '1px solid var(--red-border-strong)',
             borderRadius: 6,
             fontSize: 'var(--fs-md)',
-            color: '#dc2626',
+            color: 'var(--red)',
           }}
         >
           {error}

@@ -23,7 +23,7 @@ function Field({ error, hint, children }) {
       {children}
       {error ? (
         <span
-          style={{ fontSize: 'var(--fs-sm)', color: '#ef4444', fontWeight: 500, paddingLeft: 2 }}
+          style={{ fontSize: 'var(--fs-sm)', color: 'var(--red)', fontWeight: 500, paddingLeft: 2 }}
         >
           {error}
         </span>
@@ -59,7 +59,7 @@ function PasswordField({ value, onChange, placeholder, autoComplete, error, onFo
         style={{
           ...inputStyle,
           paddingRight: 42,
-          borderColor: error ? '#fca5a5' : undefined,
+          borderColor: error ? 'var(--red-border-strong)' : undefined,
         }}
         onFocus={onFocus}
         onBlur={onBlur}
@@ -129,12 +129,12 @@ function ErrorBanner({ message }) {
   return (
     <div
       style={{
-        background: '#fef2f2',
-        border: '1px solid #fecaca',
+        background: 'var(--red-bg)',
+        border: '1px solid var(--red-border)',
         borderRadius: 8,
         padding: '10px 13px',
         fontSize: 'var(--fs-md)',
-        color: '#dc2626',
+        color: 'var(--red)',
         fontWeight: 500,
       }}
     >
@@ -410,10 +410,15 @@ export function AuthPage({ onSignIn, onSignUp, onResetPassword }) {
                 autoComplete="email"
                 value={resetEmail}
                 onChange={(e) => setResetEmail(e.target.value)}
-                style={{ ...inputStyle, borderColor: resetError ? '#fca5a5' : undefined }}
+                style={{
+                  ...inputStyle,
+                  borderColor: resetError ? 'var(--red-border-strong)' : undefined,
+                }}
                 onFocus={(e) => (e.target.style.borderColor = 'var(--accent)')}
                 onBlur={(e) =>
-                  (e.target.style.borderColor = resetError ? '#fca5a5' : 'var(--border-md)')
+                  (e.target.style.borderColor = resetError
+                    ? 'var(--red-border-strong)'
+                    : 'var(--border-md)')
                 }
                 required
               />
@@ -509,10 +514,15 @@ export function AuthPage({ onSignIn, onSignUp, onResetPassword }) {
                 autoComplete="username email"
                 value={loginEmail}
                 onChange={(e) => setLoginEmail(e.target.value)}
-                style={{ ...inputStyle, borderColor: loginErrors.email ? '#fca5a5' : undefined }}
+                style={{
+                  ...inputStyle,
+                  borderColor: loginErrors.email ? 'var(--red-border-strong)' : undefined,
+                }}
                 onFocus={(e) => (e.target.style.borderColor = 'var(--accent)')}
                 onBlur={(e) =>
-                  (e.target.style.borderColor = loginErrors.email ? '#fca5a5' : 'var(--border-md)')
+                  (e.target.style.borderColor = loginErrors.email
+                    ? 'var(--red-border-strong)'
+                    : 'var(--border-md)')
                 }
                 required
               />
@@ -528,7 +538,7 @@ export function AuthPage({ onSignIn, onSignUp, onResetPassword }) {
                 onFocus={(e) => (e.target.style.borderColor = 'var(--accent)')}
                 onBlur={(e) =>
                   (e.target.style.borderColor = loginErrors.password
-                    ? '#fca5a5'
+                    ? 'var(--red-border-strong)'
                     : 'var(--border-md)')
                 }
               />
@@ -606,10 +616,15 @@ export function AuthPage({ onSignIn, onSignUp, onResetPassword }) {
                 autoComplete="name"
                 value={regName}
                 onChange={(e) => setRegName(e.target.value)}
-                style={{ ...inputStyle, borderColor: regErrors.name ? '#fca5a5' : undefined }}
+                style={{
+                  ...inputStyle,
+                  borderColor: regErrors.name ? 'var(--red-border-strong)' : undefined,
+                }}
                 onFocus={(e) => (e.target.style.borderColor = 'var(--accent)')}
                 onBlur={(e) =>
-                  (e.target.style.borderColor = regErrors.name ? '#fca5a5' : 'var(--border-md)')
+                  (e.target.style.borderColor = regErrors.name
+                    ? 'var(--red-border-strong)'
+                    : 'var(--border-md)')
                 }
               />
             </Field>
@@ -645,11 +660,13 @@ export function AuthPage({ onSignIn, onSignUp, onResetPassword }) {
                   style={{
                     ...inputStyle,
                     paddingLeft: 30,
-                    borderColor: usernameError ? '#fca5a5' : undefined,
+                    borderColor: usernameError ? 'var(--red-border-strong)' : undefined,
                   }}
                   onFocus={(e) => (e.target.style.borderColor = 'var(--accent)')}
                   onBlur={(e) =>
-                    (e.target.style.borderColor = usernameError ? '#fca5a5' : 'var(--border-md)')
+                    (e.target.style.borderColor = usernameError
+                      ? 'var(--red-border-strong)'
+                      : 'var(--border-md)')
                   }
                 />
               </div>
@@ -662,10 +679,15 @@ export function AuthPage({ onSignIn, onSignUp, onResetPassword }) {
                 autoComplete="email"
                 value={regEmail}
                 onChange={(e) => setRegEmail(e.target.value)}
-                style={{ ...inputStyle, borderColor: regErrors.email ? '#fca5a5' : undefined }}
+                style={{
+                  ...inputStyle,
+                  borderColor: regErrors.email ? 'var(--red-border-strong)' : undefined,
+                }}
                 onFocus={(e) => (e.target.style.borderColor = 'var(--accent)')}
                 onBlur={(e) =>
-                  (e.target.style.borderColor = regErrors.email ? '#fca5a5' : 'var(--border-md)')
+                  (e.target.style.borderColor = regErrors.email
+                    ? 'var(--red-border-strong)'
+                    : 'var(--border-md)')
                 }
                 required
               />
@@ -680,7 +702,9 @@ export function AuthPage({ onSignIn, onSignUp, onResetPassword }) {
                 error={regErrors.password}
                 onFocus={(e) => (e.target.style.borderColor = 'var(--accent)')}
                 onBlur={(e) =>
-                  (e.target.style.borderColor = regErrors.password ? '#fca5a5' : 'var(--border-md)')
+                  (e.target.style.borderColor = regErrors.password
+                    ? 'var(--red-border-strong)'
+                    : 'var(--border-md)')
                 }
               />
             </Field>
@@ -693,10 +717,15 @@ export function AuthPage({ onSignIn, onSignUp, onResetPassword }) {
                 spellCheck={false}
                 value={regInvite}
                 onChange={(e) => setRegInvite(e.target.value.toUpperCase())}
-                style={{ ...inputStyle, borderColor: regErrors.invite ? '#fca5a5' : undefined }}
+                style={{
+                  ...inputStyle,
+                  borderColor: regErrors.invite ? 'var(--red-border-strong)' : undefined,
+                }}
                 onFocus={(e) => (e.target.style.borderColor = 'var(--accent)')}
                 onBlur={(e) =>
-                  (e.target.style.borderColor = regErrors.invite ? '#fca5a5' : 'var(--border-md)')
+                  (e.target.style.borderColor = regErrors.invite
+                    ? 'var(--red-border-strong)'
+                    : 'var(--border-md)')
                 }
               />
             </Field>

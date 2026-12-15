@@ -46,8 +46,8 @@ function InfoTip({
           height: 18,
           borderRadius: '50%',
           flexShrink: 0,
-          background: open ? 'rgba(0,0,0,0.12)' : 'rgba(0,0,0,0.05)',
-          border: '1px solid rgba(0,0,0,0.12)',
+          background: open ? 'var(--shade-12)' : 'var(--shade-5)',
+          border: '1px solid var(--shade-12)',
           fontSize: 'var(--fs-2xs)',
           fontWeight: 700,
           fontFamily: 'var(--font-body)',
@@ -68,7 +68,7 @@ function InfoTip({
             top: 'calc(100% + 8px)',
             left: 0,
             zIndex: 200,
-            background: '#111',
+            background: 'var(--tooltip-bg)',
             color: '#fff',
             borderRadius: 10,
             padding: '12px 14px',
@@ -119,7 +119,7 @@ function CriterionRow({ id, pass, label, detail, tooltipOpen, onToggleTip }: Cri
           fontSize: 'var(--fs-xs)',
           fontWeight: 700,
           color: '#fff',
-          background: pass ? '#15803d' : '#9ca3af',
+          background: pass ? 'var(--green-text)' : 'var(--gray-light)',
         }}
       >
         {pass ? (
@@ -189,7 +189,7 @@ export function TechnicalSignalCard({ ticker, isEtf }: { ticker: string; isEtf: 
       style={{
         background: 'var(--surface)',
         border: '1px solid var(--border)',
-        borderTop: `3px solid ${result.signal ? '#15803d' : '#9ca3af'}`,
+        borderTop: `3px solid ${result.signal ? 'var(--green-text)' : 'var(--gray-light)'}`,
         borderRadius: 'var(--r)',
         padding: '20px 24px',
         boxSizing: 'border-box',
@@ -236,9 +236,11 @@ export function TechnicalSignalCard({ ticker, isEtf }: { ticker: string; isEtf: 
             fontWeight: 700,
             padding: '6px 14px',
             borderRadius: 24,
-            color: result.signal ? '#15803d' : 'var(--muted)',
-            background: result.signal ? '#15803d18' : 'var(--surface-2)',
-            border: `1px solid ${result.signal ? '#15803d44' : 'var(--border-md)'}`,
+            color: result.signal ? 'var(--green-text)' : 'var(--muted)',
+            background: result.signal
+              ? 'color-mix(in srgb, var(--green-text) 9%, transparent)'
+              : 'var(--surface-2)',
+            border: `1px solid ${result.signal ? 'color-mix(in srgb, var(--green-text) 27%, transparent)' : 'var(--border-md)'}`,
           }}
         >
           {result.signal ? 'Buy Signal Active' : 'No Signal'}

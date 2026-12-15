@@ -7,28 +7,34 @@ function ScoreRing({ score, color }: { score: number; color: string }) {
   const circ = 2 * Math.PI * r
   const fill = (score / 100) * circ
   const colorMap: Record<string, string> = {
-    green: '#16a34a',
-    yellow: '#ca8a04',
-    red: '#dc2626',
-    neutral: '#9ca3af',
+    green: 'var(--green)',
+    yellow: 'var(--yellow)',
+    red: 'var(--red)',
+    neutral: 'var(--gray-light)',
   }
-  const stroke = colorMap[color] ?? '#9ca3af'
+  const stroke = colorMap[color] ?? 'var(--gray-light)'
   return (
     <svg width="72" height="72" viewBox="0 0 72 72" className="score-ring">
       {/* track */}
-      <circle cx="36" cy="36" r={r} fill="none" stroke="rgba(0,0,0,0.06)" strokeWidth="5" />
+      <circle
+        cx="36"
+        cy="36"
+        r={r}
+        fill="none"
+        strokeWidth="5"
+        style={{ stroke: 'var(--shade-6)' }}
+      />
       {/* fill — starts at 12 o'clock */}
       <circle
         cx="36"
         cy="36"
         r={r}
         fill="none"
-        stroke={stroke}
         strokeWidth="5"
         strokeDasharray={`${fill} ${circ}`}
         strokeLinecap="round"
         transform="rotate(-90 36 36)"
-        style={{ transition: 'stroke-dasharray .6s ease' }}
+        style={{ stroke, transition: 'stroke-dasharray .6s ease' }}
       />
       <text
         x="36"
@@ -37,7 +43,7 @@ function ScoreRing({ score, color }: { score: number; color: string }) {
         fontSize="15"
         fontWeight="600"
         fontFamily="inherit"
-        fill={stroke}
+        style={{ fill: stroke }}
       >
         {score}
       </text>

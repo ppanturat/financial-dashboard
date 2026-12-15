@@ -129,8 +129,8 @@ function MetricCard({ def, value, isEtf, loading, tooltipOpen, onToggleTip }: Me
               width: 22,
               height: 22,
               borderRadius: '50%',
-              background: tooltipOpen === def.key ? 'rgba(0,0,0,0.12)' : 'rgba(0,0,0,0.05)',
-              border: '1px solid rgba(0,0,0,0.12)',
+              background: tooltipOpen === def.key ? 'var(--shade-12)' : 'var(--shade-5)',
+              border: '1px solid var(--shade-12)',
               fontSize: 'var(--fs-xs)',
               fontWeight: 700,
               color: tooltipOpen === def.key ? 'var(--text)' : 'var(--faint)',
@@ -180,7 +180,7 @@ function MetricCard({ def, value, isEtf, loading, tooltipOpen, onToggleTip }: Me
             top: 'calc(100% + 8px)',
             left: '50%',
             transform: `translateX(calc(-50% + ${tooltipShiftX}px))`,
-            background: '#111',
+            background: 'var(--tooltip-bg)',
             color: '#fff',
             borderRadius: 10,
             padding: '14px 16px',
@@ -200,7 +200,7 @@ function MetricCard({ def, value, isEtf, loading, tooltipOpen, onToggleTip }: Me
               transform: `translateX(calc(-50% + ${arrowShiftX}px))`,
               width: 10,
               height: 10,
-              background: '#111',
+              background: 'var(--tooltip-bg)',
               clipPath: 'polygon(50% 0%, 0% 100%, 100% 100%)',
             }}
           />
