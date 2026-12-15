@@ -4,6 +4,18 @@ The app runs on Vercel. Supabase hosts the database and auth separately.
 
 ## How Vercel builds it
 
+```mermaid
+flowchart LR
+    PR[Push to a PR branch] --> CI[GitHub Actions<br/>lint, types, tests, e2e]
+    PR --> Prev[Vercel preview build]
+    CI --> Merge{Green?}
+    Prev -.->|counts toward<br/>100 deploys/day| Merge
+    Merge -->|squash merge| Main[main]
+    Main --> Prod[Vercel production build]
+    Prod --> Site[financial-dashboard-ppanturat.vercel.app]
+    Mig[New file in supabase/migrations] -->|apply by hand<br/>before merging| DB[(Supabase)]
+```
+
 - **Trigger:** every push to a pull request branch builds a preview. Every merge to `main` deploys to production at [financial-dashboard-ppanturat.vercel.app](https://financial-dashboard-ppanturat.vercel.app).
 - **Frontend:** `vercel.json` pins `"framework": "vite"`, so Vercel runs `npm run build` and serves `dist/`. Keep that line. Without it, Vercel guesses the framework from `package.json`, picks React Router because it's listed before Vite, and the build fails within seconds.
 - **Backend:** `api/index.py` becomes one Python serverless function. Vercel installs `requirements.txt` for it. Every `/api/*` request is rewritten to it.

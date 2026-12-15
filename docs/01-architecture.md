@@ -21,15 +21,35 @@ How the pieces fit together. For where each file lives, see the [File Map](./02-
 
 ## How a request flows
 
-```
-Browser (React app)
-   │
-   ├── supabase-js ─────────► Supabase (Postgres + Auth)
-   │                          watchlists, portfolios, profiles, follows,
-   │                          notifications, price alerts: all user data
-   │
-   └── fetch('/api/...') ───► Vercel CDN ──► FastAPI (api/index.py) ──► yfinance ──► Yahoo Finance
-                              (cached)      prices, charts, fundamentals, news: all market data
+```mermaid
+flowchart LR
+    subgraph Browser["Browser (React SPA)"]
+        UI[Pages and components]
+        Hooks["Data hooks<br/>useFolders, usePortfolio, useSocial, ..."]
+        RQ["TanStack Query<br/>market data cache"]
+        UI --> Hooks
+        UI --> RQ
+    end
+
+    subgraph Vercel
+        CDN[(CDN cache)]
+        Static[Static files<br/>dist/]
+        Fn["Python function<br/>api/index.py → backend/"]
+    end
+
+    subgraph Supabase
+        Auth[Auth<br/>+ invite-code hook]
+        DB[(Postgres<br/>RLS on every table)]
+    end
+
+    Yahoo[(Yahoo Finance)]
+
+    Browser -->|"GET /, /stock/NVDA, ..."| Static
+    Hooks -->|"supabase-js<br/>user data"| DB
+    Hooks -->|sign in / sign up| Auth
+    RQ -->|"fetch /api/*"| CDN
+    CDN -->|cache miss| Fn
+    Fn -->|yfinance| Yahoo
 ```
 
 There are two separate backends, and the browser talks to both directly:
@@ -43,6 +63,36 @@ There are two separate backends, and the browser talks to both directly:
 - **Market data** (FastAPI) goes through TanStack Query. Query keys and shared query options are in `src/features/market/useMarketQueries.ts`. The client in `src/app/queryClient.ts` treats a result as fresh for 60 s, with no refetch on window focus and no retries. Revisiting a ticker within a minute doesn't refetch.
 - **`src/lib/api.ts`** is the only place that calls `fetch`. It points at `http://localhost:8000/api` on `localhost` and at `/api` everywhere else.
 - **Scoring is client-side.** The 0–100 score, the assessment cards, the technical trigger and the three quant models are computed in the browser from the raw numbers the API returns. See [Scoring and Quant Models](./11-scoring-and-quant-models.md).
+
+### A market data request
+
+```mermaid
+sequenceDiagram
+    participant P as MarketPage
+    participant Q as TanStack Query
+    participant C as Vercel CDN
+    participant F as FastAPI
+    participant Y as Yahoo Finance
+
+    P->>Q: useQuery(['stock', 'NVDA', '1M'])
+    alt fresh in the browser cache (< 60 s)
+        Q-->>P: cached data
+    else
+        Q->>C: GET /api/data/NVDA?timeframe=1M
+        alt CDN copy fresh (s-maxage)
+            C-->>Q: cached response
+        else
+            C->>F: forward request
+            F->>F: in-memory TTL cache?
+            F->>Y: yfinance (on miss)
+            Y-->>F: prices, statements
+            F-->>C: JSON + Cache-Control
+            C-->>Q: response
+        end
+        Q-->>P: data
+    end
+    P->>P: compute score, checks, quant models
+```
 
 ## URLs
 
@@ -82,6 +132,36 @@ Helpers stay out of `api/` on purpose: Vercel turns every `.py` file in `api/` i
 - **Invite-only sign-up:** a Postgres "before user created" auth hook rejects sign-ups without a valid code from `invite_codes`. This is enforced server-side, so it can't be bypassed from the browser.
 - **Demo account:** a shared login, created and reset nightly by `scripts/seed_demo.py`. Database triggers and RLS stop it from changing its credentials or profile and keep it apart from real users.
 - See [Database Schema](./03-database-schema.md) for the tables and policies, and [Development](./08-development.md) for how to create invite codes and run the seed.
+
+### Sign-up and sign-in
+
+```mermaid
+sequenceDiagram
+    actor U as Visitor
+    participant A as AuthPage
+    participant S as Supabase Auth
+    participant H as hook_require_invite_code
+    participant D as Postgres
+
+    U->>A: Register (name, username, email, password, invite code)
+    A->>D: is_username_available(username)
+    D-->>A: true / false
+    A->>S: signUp(email, password, metadata incl. code)
+    S->>H: before user created
+    H->>D: check invite_codes (uses left, not expired)
+    alt valid code
+        H->>D: use up one use
+        H-->>S: allow
+        S-->>U: confirmation email
+    else missing or invalid
+        H-->>S: reject
+        S-->>A: error, shown on the form
+    end
+    U->>A: Sign in (or Try the demo)
+    A->>S: signInWithPassword
+    S-->>A: session
+    A->>D: ensure a profiles row exists
+```
 
 ## Environment variables
 

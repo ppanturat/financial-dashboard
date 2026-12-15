@@ -57,6 +57,17 @@ npm run e2e
 
 ## CI workflows
 
+```mermaid
+flowchart TD
+    PR[Pull request] --> FE[Frontend job<br/>ESLint · tsc · Prettier · Vitest · build]
+    PR --> BE[Backend job<br/>Ruff · py_compile · pytest]
+    PR --> E2E[E2E job<br/>Playwright: desktop + Pixel 7]
+    PR -->|supabase/ or scripts/ changed| DBT[Database job<br/>pgTAP · invite hook · demo account]
+    FE & BE & E2E & DBT --> OK{All green}
+    OK --> M[Merge]
+    Cron[03:00 Bangkok nightly] --> Reset[reset-demo.yml<br/>scripts/seed_demo.py]
+```
+
 | Workflow | Runs on | Jobs |
 |---|---|---|
 | `ci.yml` | every pull request and push to `main` | **Frontend:** lint, typecheck, Prettier, Vitest, build. **Backend:** Ruff, compile, pytest. **E2E smoke:** Playwright, with failure artifacts kept for 7 days. |

@@ -79,6 +79,18 @@ What each screen does and how it works underneath. File names are relative to `s
 
 ## Notifications
 
+```mermaid
+flowchart LR
+    FR[Follow request<br/>sent or accepted] --> T{{Database triggers}}
+    TR[Holding added or changed<br/>in a public portfolio] --> T
+    PA["Price alert hit<br/>(app checks every 5 min)"] -->|"set triggered_at"| T
+    ER["Earnings within 7 days<br/>(app checks every 6 h)"] -->|"notify_earnings()"| T
+    T --> M{Type muted in<br/>notification_settings?}
+    M -->|yes| X[dropped]
+    M -->|no| N[(notifications)]
+    N -->|polled every minute| B[Bell + panel]
+```
+
 The bell in the header (`notifications/NotificationBell.tsx`) shows:
 
 - follow requests and acceptances,

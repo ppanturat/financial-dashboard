@@ -4,19 +4,42 @@ Postgres via Supabase. The schema lives in `supabase/migrations/` as ordered SQL
 
 ## Entity overview
 
-```
-auth.users (managed by Supabase)
-   │
-   └─ profiles (1:1, via trigger on signup)
-       │
-       ├─ folders ─────────── portfolio_items      (market view watchlists)
-       │
-       ├─ portfolio_folders ─ portfolio_holdings    (actual investment portfolios)
-       │
-       └─ follow_requests    (who follows whom, pending/accepted)
+```mermaid
+erDiagram
+    AUTH_USERS ||--|| PROFILES : "has (created on sign-up)"
+    PROFILES ||--o{ FOLDERS : "owns watchlists"
+    FOLDERS ||--o{ PORTFOLIO_ITEMS : "holds tickers"
+    PROFILES ||--o{ PORTFOLIO_FOLDERS : "owns portfolios"
+    PORTFOLIO_FOLDERS ||--o{ PORTFOLIO_HOLDINGS : "holds positions"
+    PROFILES ||--o{ FOLLOW_REQUESTS : "requests / is requested"
+    PROFILES ||--o{ NOTIFICATIONS : receives
+    PROFILES ||--o{ PRICE_ALERTS : sets
+    PROFILES ||--o| NOTIFICATION_SETTINGS : "mutes types"
+    INVITE_CODES }o--o{ AUTH_USERS : "used by (checked by auth hook)"
 
-global_metrics                (lightweight ticker lookup, see below)
+    PORTFOLIO_FOLDERS {
+        int8 id PK
+        uuid user_id FK
+        text name
+        bool is_public
+        numeric realized_pnl
+    }
+    PORTFOLIO_HOLDINGS {
+        int8 id PK
+        int8 folder_id FK
+        text ticker
+        numeric amount
+        numeric buy_price
+    }
+    FOLLOW_REQUESTS {
+        int8 id PK
+        uuid requester_user_id FK
+        uuid target_user_id FK
+        text status
+    }
 ```
+
+`global_metrics` (a leftover ticker list, see below) and `earnings_reminders_sent` (internal bookkeeping) are left out of the diagram.
 
 **Two separate "list of tickers" systems, on purpose:** `folders`/`portfolio_items` are Market View *watchlists* (just tickers, no position data). `portfolio_folders`/`portfolio_holdings` are actual *investment portfolios* (ticker + shares + buy price). They're intentionally separate features, not duplicated code.
 
