@@ -54,19 +54,19 @@ Each hook owns one slice of state and the Supabase/API calls for it. `App.jsx` c
 | File | Owns |
 |---|---|
 | `useAuth.js` | session, sign in/up/out, password reset + recovery-session detection, password update |
-| `useFolders.js` | Market View watchlist folders + tickers (`folders` / `portfolio_items` tables) |
-| `usePortfolio.js` | portfolio folders + holdings (`portfolio_folders` / `portfolio_holdings` tables), privacy toggle |
-| `useSocial.js` | profile, followers/following, follow requests, the public activity feed |
-| `useSearch.js` | debounced ticker search (calls `/api/search/{query}`) |
+| `useFolders.ts` | Market View watchlist folders + tickers (`folders` / `portfolio_items` tables) |
+| `usePortfolio.ts` | portfolio folders + holdings (`portfolio_folders` / `portfolio_holdings` tables), privacy toggle |
+| `useSocial.ts` | profile, followers/following, follow requests, the public activity feed |
+| `useSearch.ts` | debounced ticker search (calls `/api/search/{query}`) |
 | `useStockData.js` | fetches chart/metrics/description for the active ticker (calls `/api/data/{ticker}`) |
-| `useModal.js` | small generic open/close modal state helper |
+| `useModal.ts` | small generic open/close modal state helper |
 
 ## Lib (`src/lib/`) — pure logic, no React
 
 | File | Purpose |
 |---|---|
 | `api.js` | the only place that calls the FastAPI backend. One `get()` helper + one named method per endpoint. `BASE` auto-switches between local dev and production. |
-| `supabaseClient.js` | creates the Supabase client, or a noop fallback if env vars are missing |
+| `supabaseClient.ts` | creates the Supabase client, or a noop fallback if env vars are missing |
 | `assessmentEngine.js` | rule-based engine: adoption check, terminal red flag sweep, the 5-point fundamental sweep, and the technical trigger (RSI/SMA/volume). No AI — every output is a deterministic threshold on the input metrics. |
 | `metricsSummary.js` | the canonical 0–100 score + verdict, shared by `MetricsSummaryCard` and `RuleBasedAssessmentCard` so they never disagree. Exports `VERDICT_HEX` for consistent verdict coloring. |
 | `stockSegments.js` | ticker → sector/segment tag lookup, used for the colored tag chips on `PriceRow` |

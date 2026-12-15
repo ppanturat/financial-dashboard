@@ -714,7 +714,7 @@ export function DividendChart({ holdings, defaultCurrency, thbRate }) {
                 type="category"
                 dataKey="ticker"
                 tick={{
-                  fontSize: 13,
+                  fontSize: 'var(--fs-md)',
                   fill: 'var(--muted)',
                   fontFamily: 'var(--font-body)',
                   fontWeight: 600,

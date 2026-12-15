@@ -45,7 +45,7 @@ Market View watchlists.
 | `folders` | `id` (uuid PK), `user_id` → `profiles`, `name` |
 | `portfolio_items` | `id` (uuid PK), `folder_id` → `folders`, `user_id` → `profiles`, `ticker`, unique on `(folder_id, ticker)` |
 
-The frontend upserts a bare `{ ticker }` row into `global_metrics` before inserting into `portfolio_items` (see `useFolders.js`) — this predates the current schema and is kept as a defensive no-op in case any deployment still has a foreign key from `portfolio_items.ticker` to `global_metrics.ticker`.
+The frontend upserts a bare `{ ticker }` row into `global_metrics` before inserting into `portfolio_items` (see `useFolders.ts`) — this predates the current schema and is kept as a defensive no-op in case any deployment still has a foreign key from `portfolio_items.ticker` to `global_metrics.ticker`.
 
 ### `portfolio_folders` + `portfolio_holdings`
 
