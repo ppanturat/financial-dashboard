@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react'
 import { api } from '../lib/api'
 import { Avatar } from '../components/Avatar'
+import { Folder, Users } from 'lucide-react'
 
 function fmtUSD(val) {
   const n = parseFloat(val) || 0
@@ -315,7 +316,7 @@ function PortfolioCard({ item }) {
           {timeAgo(item.createdAt)}
         </div>
       </div>
-      <span style={{ fontSize: 20, flexShrink: 0 }}>📁</span>
+      <Folder size={20} color="var(--muted)" style={{ flexShrink: 0 }} aria-hidden="true" />
     </div>
   )
 }
@@ -323,7 +324,9 @@ function PortfolioCard({ item }) {
 function EmptyFeed({ followedCount }) {
   return (
     <div style={{ textAlign: 'center', padding: '56px 20px', color: 'var(--faint)' }}>
-      <div style={{ fontSize: 40, marginBottom: 14 }}>👥</div>
+      <div style={{ marginBottom: 14 }}>
+        <Users size={40} strokeWidth={1.5} aria-hidden="true" />
+      </div>
       {followedCount === 0 ? (
         <>
           <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--muted)', marginBottom: 6 }}>

@@ -1,4 +1,15 @@
 import { useState, useRef, useEffect } from 'react'
+import {
+  Briefcase,
+  ChartLine,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  Newspaper,
+  Pencil,
+  Users,
+  X,
+} from 'lucide-react'
 
 // ── SVG logout/power icon ─────────────────────────────────────────────────────
 function LogoutIcon({ size = 16 }) {
@@ -23,10 +34,10 @@ function LogoutIcon({ size = 16 }) {
 
 // ── Nav items ─────────────────────────────────────────────────────────────────
 const NAV = [
-  { id: 'intelligence', label: 'News Feed', icon: '📰' },
-  { id: 'market', label: 'Market View', icon: '📈' },
-  { id: 'portfolio', label: 'Portfolio', icon: '💼' },
-  { id: 'social', label: 'Network', icon: '👥' },
+  { id: 'intelligence', label: 'News Feed', icon: Newspaper },
+  { id: 'market', label: 'Market View', icon: ChartLine },
+  { id: 'portfolio', label: 'Portfolio', icon: Briefcase },
+  { id: 'social', label: 'Network', icon: Users },
 ]
 
 const SHOW_FOLDERS = new Set(['market', 'portfolio'])
@@ -44,7 +55,9 @@ function NavItem({ tab, active, collapsed, onClick, folders, activeFolderId, onS
         title={collapsed ? tab.label : undefined}
         aria-label={tab.label}
       >
-        <span className="sidebar-nav-icon">{tab.icon}</span>
+        <span className="sidebar-nav-icon">
+          <tab.icon size={18} strokeWidth={1.75} aria-hidden="true" />
+        </span>
         <span className="sidebar-nav-label">{tab.label}</span>
       </button>
 
@@ -71,7 +84,7 @@ function NavItem({ tab, active, collapsed, onClick, folders, activeFolderId, onS
             </button>
           ))}
           <div style={{ padding: '6px 10px 2px', fontSize: 11, color: 'rgba(255,255,255,0.25)' }}>
-            Click ▶ to expand sidebar for more options
+            Click the arrow to expand the sidebar for more options
           </div>
         </div>
       )}
@@ -179,7 +192,7 @@ export function Sidebar({
           title="Collapse sidebar"
           aria-label="Collapse sidebar"
         >
-          ◀
+          <ChevronLeft size={16} aria-hidden="true" />
         </button>
       </div>
 
@@ -190,7 +203,7 @@ export function Sidebar({
         title="Expand sidebar"
         aria-label="Expand sidebar"
       >
-        ▶
+        <ChevronRight size={16} aria-hidden="true" />
       </button>
 
       {/* ── Nav tabs ── */}
@@ -244,10 +257,10 @@ export function Sidebar({
                     </button>
                     <div className="vault-actions">
                       <button title="Rename" onClick={() => startEdit(f)}>
-                        ✎
+                        <Pencil size={13} aria-hidden="true" />
                       </button>
                       <button title="Delete" onClick={() => onDeleteFolder(f.id)}>
-                        ✕
+                        <X size={13} aria-hidden="true" />
                       </button>
                     </div>
                   </>
@@ -351,7 +364,7 @@ export function Sidebar({
                       setImportStep(1)
                     }}
                   >
-                    ↓ Import
+                    <Download size={13} aria-hidden="true" /> Import
                   </button>
                 )}
               </div>

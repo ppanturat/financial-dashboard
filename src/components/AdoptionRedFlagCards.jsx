@@ -1,27 +1,34 @@
+import { CircleAlert, CircleCheck, OctagonAlert, TriangleAlert } from 'lucide-react'
 // border-top accent only — border-left floats visibly in flex gaps between cards
 const SEVERITY = {
   danger: {
     color: '#dc2626',
     bg: '#fef2f2',
     border: '#fca5a5',
-    icon: '🚨',
+    icon: OctagonAlert,
     badgeLabel: 'Critical Flag',
   },
   warning: {
     color: '#ea580c',
     bg: '#fff7ed',
     border: '#fdba74',
-    icon: '⚠️',
+    icon: TriangleAlert,
     badgeLabel: 'Warning',
   },
   caution: {
     color: '#ca8a04',
     bg: '#fefce8',
     border: '#fde68a',
-    icon: '🔶',
+    icon: CircleAlert,
     badgeLabel: 'Caution',
   },
-  pass: { color: '#16a34a', bg: '#f0fdf4', border: '#86efac', icon: '✅', badgeLabel: 'Pass' },
+  pass: {
+    color: '#16a34a',
+    bg: '#f0fdf4',
+    border: '#86efac',
+    icon: CircleCheck,
+    badgeLabel: 'Pass',
+  },
 }
 
 function AlertCard({ severity, title, text, children }) {
@@ -43,7 +50,7 @@ function AlertCard({ severity, title, text, children }) {
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <span style={{ fontSize: 16, lineHeight: 1 }}>{cfg.icon}</span>
+        <cfg.icon size={16} color={cfg.color} style={{ flexShrink: 0 }} aria-hidden="true" />
         <div style={{ flex: 1 }}>
           <span
             style={{

@@ -11,6 +11,7 @@ import {
   calculatePiotroskiFScore,
   calculateBeneishMScore,
 } from '../lib/assessmentEngine'
+import { Check, X } from 'lucide-react'
 
 function QuantCard({ badge, title, color, mainValue, mainLabel, text, footnote }) {
   return (
@@ -107,7 +108,9 @@ function PiotroskiTestList({ tests }) {
             color: t.pass ? '#15803d' : '#9ca3af',
           }}
         >
-          <span>{t.pass ? '✓' : '✕'}</span>
+          <span style={{ display: 'inline-flex' }}>
+            {t.pass ? <Check size={12} aria-hidden="true" /> : <X size={12} aria-hidden="true" />}
+          </span>
           <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {t.label}
           </span>

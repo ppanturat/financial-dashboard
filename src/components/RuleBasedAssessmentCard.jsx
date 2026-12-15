@@ -1,6 +1,21 @@
 // quantitative assessment engine
 
 import { generateMetricsSummary, VERDICT_HEX } from '../lib/metricsSummary'
+import {
+  Building2,
+  Minus,
+  TrendingDown,
+  TrendingUp,
+  Coins,
+  Earth,
+  Globe,
+  HeartPulse,
+  Info,
+  Landmark,
+  Rocket,
+  TriangleAlert,
+  Zap,
+} from 'lucide-react'
 
 function runFundamentalSweep(metrics = {}) {
   const sweep = []
@@ -576,7 +591,7 @@ function analyseEtf(ticker, holdings) {
   const CATEGORY_META = {
     broad: {
       label: 'Broad Market',
-      icon: '🌐',
+      icon: Globe,
       color: '#6366f1',
       riskLevel: 'Medium',
       riskColor: '#ca8a04',
@@ -587,7 +602,7 @@ function analyseEtf(ticker, holdings) {
     },
     growth: {
       label: 'Growth / Tech',
-      icon: '🚀',
+      icon: Rocket,
       color: '#2563eb',
       riskLevel: 'High',
       riskColor: '#dc2626',
@@ -599,7 +614,7 @@ function analyseEtf(ticker, holdings) {
     },
     dividend: {
       label: 'Dividend Income',
-      icon: '💰',
+      icon: Coins,
       color: '#16a34a',
       riskLevel: 'Low-Med',
       riskColor: '#22c55e',
@@ -610,7 +625,7 @@ function analyseEtf(ticker, holdings) {
     },
     intl: {
       label: 'International',
-      icon: '🌍',
+      icon: Earth,
       color: '#0891b2',
       riskLevel: 'Medium',
       riskColor: '#ca8a04',
@@ -622,7 +637,7 @@ function analyseEtf(ticker, holdings) {
     },
     bond: {
       label: 'Fixed Income',
-      icon: '🏛️',
+      icon: Landmark,
       color: '#7c3aed',
       riskLevel: 'Low',
       riskColor: '#16a34a',
@@ -633,7 +648,7 @@ function analyseEtf(ticker, holdings) {
     },
     health: {
       label: 'Healthcare',
-      icon: '🏥',
+      icon: HeartPulse,
       color: '#059669',
       riskLevel: 'Medium',
       riskColor: '#ca8a04',
@@ -645,7 +660,7 @@ function analyseEtf(ticker, holdings) {
     },
     finance: {
       label: 'Financials',
-      icon: '🏦',
+      icon: Building2,
       color: '#1d4ed8',
       riskLevel: 'Med-High',
       riskColor: '#ea580c',
@@ -657,7 +672,7 @@ function analyseEtf(ticker, holdings) {
     },
     energy: {
       label: 'Energy',
-      icon: '⚡',
+      icon: Zap,
       color: '#b45309',
       riskLevel: 'High',
       riskColor: '#dc2626',
@@ -788,7 +803,7 @@ function EtfFullWidthMetric({ label, value, valueColor, description, borderColor
 function RiskSignal({ label, detail, severity }) {
   const color = severity === 'warn' ? '#ea580c' : '#6366f1'
   const bg = severity === 'warn' ? '#ea580c14' : '#6366f114'
-  const icon = severity === 'warn' ? '⚠' : 'ℹ'
+  const Icon = severity === 'warn' ? TriangleAlert : Info
   return (
     <div
       style={{
@@ -801,7 +816,7 @@ function RiskSignal({ label, detail, severity }) {
         padding: '10px 12px',
       }}
     >
-      <span style={{ fontSize: 13, color, flexShrink: 0, marginTop: 1 }}>{icon}</span>
+      <Icon size={14} color={color} style={{ flexShrink: 0, marginTop: 1 }} aria-hidden="true" />
       <div>
         <div style={{ fontSize: 13, fontWeight: 700, color }}>{label}</div>
         <div
@@ -822,10 +837,10 @@ function RiskSignal({ label, detail, severity }) {
 
 function AssessmentBadge({ type }) {
   const badgeMap = {
-    Bull: { bg: '#16a34a14', border: '#16a34a33', color: '#16a34a', icon: '↗' },
-    Neutral: { bg: '#ca8a0414', border: '#ca8a0433', color: '#ca8a04', icon: '—' },
-    Bear: { bg: '#ea580c14', border: '#ea580c33', color: '#ea580c', icon: '↘' },
-    Flag: { bg: '#dc262614', border: '#dc262633', color: '#dc2626', icon: '⚠' },
+    Bull: { bg: '#16a34a14', border: '#16a34a33', color: '#16a34a', icon: TrendingUp },
+    Neutral: { bg: '#ca8a0414', border: '#ca8a0433', color: '#ca8a04', icon: Minus },
+    Bear: { bg: '#ea580c14', border: '#ea580c33', color: '#ea580c', icon: TrendingDown },
+    Flag: { bg: '#dc262614', border: '#dc262633', color: '#dc2626', icon: TriangleAlert },
   }
 
   const style = badgeMap[type]
@@ -850,7 +865,7 @@ function AssessmentBadge({ type }) {
         flexShrink: 0,
       }}
     >
-      <span style={{ marginRight: 4, fontSize: 11 }}>{style.icon}</span>
+      <style.icon size={11} strokeWidth={2.5} style={{ marginRight: 4 }} aria-hidden="true" />
       {type}
     </div>
   )
@@ -1031,7 +1046,7 @@ function EtfAnalysisCard({ ticker, etfHoldings }) {
             border: `1px solid ${meta.color}44`,
           }}
         >
-          {meta.icon} {meta.label}
+          <meta.icon size={14} aria-hidden="true" /> {meta.label}
         </span>
       </div>
 
