@@ -7,6 +7,7 @@ import yfinance as yf
 from bs4 import BeautifulSoup
 from fastapi import APIRouter
 
+from ..cache import NEWS, cached
 from ..models import MarketNewsResponse, StockNewsResponse
 from ..validation import Ticker
 
@@ -79,6 +80,7 @@ def _parse_news(raw_news: list) -> list:
 
 
 @router.get("/news/{ticker}", response_model=StockNewsResponse, response_model_exclude_unset=True)
+@cached(NEWS, ok=lambda r: "error" not in r)
 def get_stock_news(ticker: Ticker):
     try:
         stock = yf.Ticker(ticker)
@@ -92,6 +94,7 @@ def get_stock_news(ticker: Ticker):
 
 
 @router.get("/market-news", response_model=MarketNewsResponse, response_model_exclude_unset=True)
+@cached(NEWS, ok=lambda r: bool(r["news"]))
 def get_market_news():
     MACRO_TICKERS = ["^GSPC", "^DJI", "^IXIC", "VOO", "SPY", "TLT", "GLD", "BTC-USD"]
 
