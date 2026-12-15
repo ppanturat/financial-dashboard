@@ -140,6 +140,7 @@ export function AuthPage({ onSignIn, onSignUp, onResetPassword }) {
   const [regUsername, setRegUsername] = useState('')
   const [regEmail, setRegEmail] = useState('')
   const [regPassword, setRegPassword] = useState('')
+  const [regInvite, setRegInvite] = useState('')
   const [regErrors, setRegErrors] = useState({})
 
   // forgot-password state
@@ -217,6 +218,7 @@ export function AuthPage({ onSignIn, onSignUp, onResetPassword }) {
     if (!regEmail.trim()) errs.email = 'Email is required'
     if (!regPassword) errs.password = 'Password is required'
     else if (regPassword.length < 6) errs.password = 'Password must be at least 6 characters'
+    if (!regInvite.trim()) errs.invite = 'An invite code is required'
 
     if (Object.keys(errs).length) {
       setRegErrors(errs)
@@ -227,12 +229,14 @@ export function AuthPage({ onSignIn, onSignUp, onResetPassword }) {
     setLoading(true)
 
     try {
-      const result = await onSignUp(regEmail, regPassword, regName.trim(), regUsername)
+      const result = await onSignUp(regEmail, regPassword, regName.trim(), regUsername, regInvite)
       const error = result?.error ?? null
 
       if (error) {
         const msg = error.message?.toLowerCase() || ''
-        if (msg.includes('username') || msg.includes('taken')) {
+        if (msg.includes('invite code')) {
+          setRegErrors({ invite: error.message })
+        } else if (msg.includes('username') || msg.includes('taken')) {
           setRegErrors({ username: error.message })
         } else if (msg.includes('email') && msg.includes('already')) {
           setRegErrors({ email: 'An account with this email already exists.' })
@@ -589,6 +593,22 @@ export function AuthPage({ onSignIn, onSignUp, onResetPassword }) {
                 onFocus={(e) => (e.target.style.borderColor = 'var(--accent)')}
                 onBlur={(e) =>
                   (e.target.style.borderColor = regErrors.password ? '#fca5a5' : 'var(--border-md)')
+                }
+              />
+            </Field>
+
+            <Field error={regErrors.invite}>
+              <input
+                type="text"
+                placeholder="Invite code"
+                autoComplete="off"
+                spellCheck={false}
+                value={regInvite}
+                onChange={(e) => setRegInvite(e.target.value.toUpperCase())}
+                style={{ ...inputStyle, borderColor: regErrors.invite ? '#fca5a5' : undefined }}
+                onFocus={(e) => (e.target.style.borderColor = 'var(--accent)')}
+                onBlur={(e) =>
+                  (e.target.style.borderColor = regErrors.invite ? '#fca5a5' : 'var(--border-md)')
                 }
               />
             </Field>

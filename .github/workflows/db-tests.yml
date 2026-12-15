@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   rls:
-    name: Migrations + RLS (pgTAP)
+    name: Migrations, RLS and auth hook
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -26,7 +26,9 @@ jobs:
       - uses: supabase/setup-cli@v3
         with:
           version: 3.6.0
-      - name: Start local Postgres and apply migrations
-        run: supabase db start
+      - name: Start local Postgres + Auth and apply migrations
+        run: supabase start -x studio,imgproxy,vector,logflare,realtime,storage-api,edge-runtime,supavisor,mailpit,postgres-meta
       - name: Run pgTAP tests
         run: supabase test db
+      - name: Sign-up needs an invite code (end-to-end through Auth)
+        run: bash supabase/tests/auth/signup_requires_invite.sh
