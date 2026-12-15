@@ -1,5 +1,7 @@
 """Builds the FastAPI app: CORS, yfinance setup and the routers."""
 
+import os
+
 import yfinance as yf
 from dotenv import load_dotenv
 from fastapi import FastAPI
@@ -20,10 +22,22 @@ except Exception:
 
 app = FastAPI()
 
+# In production the frontend and /api share one origin, so the browser needs no
+# CORS at all. CORS only matters for local dev (Vite on :5173 calling uvicorn
+# on :8000) or another site calling this API. Extra origins can be allowed with
+# ALLOWED_ORIGINS="https://a.example,https://b.example".
+_DEV_ORIGINS = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:4173",
+    "http://127.0.0.1:4173",
+]
+_EXTRA_ORIGINS = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "").split(",") if o.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
+    allow_origins=_DEV_ORIGINS + _EXTRA_ORIGINS,
+    allow_methods=["GET"],
     allow_headers=["*"],
 )
 

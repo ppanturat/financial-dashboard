@@ -5,13 +5,21 @@ import yfinance as yf
 from fastapi import APIRouter
 
 from ..helpers import normalise_sector, sf
+from ..models import (
+    EtfHolding,
+    FinancialsResponse,
+    StockDataResponse,
+    TechnicalsResponse,
+    ValuationResponse,
+)
 from ..quant import _build_quant_model_inputs
+from ..validation import Ticker
 
 router = APIRouter(prefix="/api")
 
 
-@router.get("/data/{ticker}")
-def get_market_data(ticker: str, timeframe: str = "1M"):
+@router.get("/data/{ticker}", response_model=StockDataResponse, response_model_exclude_unset=True)
+def get_market_data(ticker: Ticker, timeframe: str = "1M"):
     try:
         stock = yf.Ticker(ticker)
         period_map = {"1W": "5d", "1M": "1mo", "6M": "6mo", "1Y": "1y"}
@@ -116,8 +124,10 @@ def get_market_data(ticker: str, timeframe: str = "1M"):
         }
 
 
-@router.get("/etf-holdings/{ticker}")
-def get_etf_holdings(ticker: str):
+@router.get(
+    "/etf-holdings/{ticker}", response_model=list[EtfHolding], response_model_exclude_unset=True
+)
+def get_etf_holdings(ticker: Ticker):
     try:
         stock = yf.Ticker(ticker)
         df = stock.funds_data.top_holdings
@@ -142,8 +152,10 @@ def get_etf_holdings(ticker: str):
 # ── Financial statements ─────────────────────────────────────────────────────
 
 
-@router.get("/technicals/{ticker}")
-def get_technicals(ticker: str):
+@router.get(
+    "/technicals/{ticker}", response_model=TechnicalsResponse, response_model_exclude_unset=True
+)
+def get_technicals(ticker: Ticker):
     """raw daily close + volume history for the TechnicalTriggerModule (RSI/SMA/volume). last 50 trading days, oldest first."""
     try:
         stock = yf.Ticker(ticker)
@@ -161,8 +173,10 @@ def get_technicals(ticker: str):
         return {"dates": [], "closes": [], "volumes": []}
 
 
-@router.get("/financials/{ticker}")
-def get_financials(ticker: str):
+@router.get(
+    "/financials/{ticker}", response_model=FinancialsResponse, response_model_exclude_unset=True
+)
+def get_financials(ticker: Ticker):
     try:
         stock = yf.Ticker(ticker)
         info = stock.info
@@ -204,8 +218,10 @@ def get_financials(ticker: str):
 # ── Valuation comparison ─────────────────────────────────────────────────────
 
 
-@router.get("/valuation/{ticker}")
-def get_valuation_context(ticker: str):
+@router.get(
+    "/valuation/{ticker}", response_model=ValuationResponse, response_model_exclude_unset=True
+)
+def get_valuation_context(ticker: Ticker):
     try:
         stock = yf.Ticker(ticker)
         info = stock.info

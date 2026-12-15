@@ -4,13 +4,15 @@ import yfinance as yf
 from fastapi import APIRouter
 
 from ..helpers import normalise_sector, sf
+from ..models import BulkPricesResponse, BulkSectorsResponse, DividendsResponse
+from ..validation import TickerList, parse_tickers
 
 router = APIRouter(prefix="/api")
 
 
-@router.get("/dividends")
-def get_dividends(tickers: str):
-    ticker_list = [t.strip().upper() for t in tickers.split(",") if t.strip()]
+@router.get("/dividends", response_model=DividendsResponse, response_model_exclude_unset=True)
+def get_dividends(tickers: TickerList):
+    ticker_list = parse_tickers(tickers)
     result = {}
     for t in ticker_list:
         try:
@@ -27,9 +29,9 @@ def get_dividends(tickers: str):
     return result
 
 
-@router.get("/bulk_prices")
-def get_bulk_prices(tickers: str):
-    ticker_list = [t.strip().upper() for t in tickers.split(",") if t.strip()]
+@router.get("/bulk_prices", response_model=BulkPricesResponse, response_model_exclude_unset=True)
+def get_bulk_prices(tickers: TickerList):
+    ticker_list = parse_tickers(tickers)
     result = {}
     for t in ticker_list:
         try:
@@ -61,9 +63,9 @@ def get_bulk_prices(tickers: str):
     return result
 
 
-@router.get("/bulk_sectors")
-def get_bulk_sectors(tickers: str):
-    ticker_list = [t.strip().upper() for t in tickers.split(",") if t.strip()]
+@router.get("/bulk_sectors", response_model=BulkSectorsResponse, response_model_exclude_unset=True)
+def get_bulk_sectors(tickers: TickerList):
+    ticker_list = parse_tickers(tickers)
     result = {}
     for t in ticker_list:
         try:
