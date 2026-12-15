@@ -1,12 +1,38 @@
 // shared verdict color keyword -> hex (matches CSS vars in variables.css)
-export const VERDICT_HEX = {
+import type { Metrics } from '../types/api'
+
+export type VerdictColor = 'green' | 'yellow' | 'red' | 'neutral'
+export type ResultColor = 'green' | 'yellow' | 'red' | ''
+
+export interface ScoreResult {
+  score: number
+  label: string
+  color: ResultColor
+  note: string
+}
+
+export interface Verdict {
+  label: string
+  color: VerdictColor
+  text: string
+}
+
+export interface MetricsSummary {
+  score: number
+  verdict: Verdict
+  items: { key: keyof Metrics; label: string; result: ScoreResult | null }[]
+}
+
+type MaybeScore = ScoreResult | null
+
+export const VERDICT_HEX: Record<VerdictColor, string> = {
   green: '#15803d',
   yellow: '#92400e',
   red: '#b91c1c',
   neutral: '#6b6a65',
 }
 
-function scoreWarChest(v) {
+function scoreWarChest(v: number | null | undefined): MaybeScore {
   if (v == null) return null
   if (v >= 3)
     return {
@@ -58,7 +84,7 @@ function scoreWarChest(v) {
   }
 }
 
-function scoreFcf(v) {
+function scoreFcf(v: number | null | undefined): MaybeScore {
   if (v == null) return null
   const b = v / 1e9
   if (b >= 20)
@@ -118,7 +144,7 @@ function scoreFcf(v) {
   }
 }
 
-function scoreGrossMargin(v) {
+function scoreGrossMargin(v: number | null | undefined): MaybeScore {
   if (v == null) return null
   const pct = v * 100
   if (pct >= 70)
@@ -171,7 +197,7 @@ function scoreGrossMargin(v) {
   }
 }
 
-function scoreForwardPE(v) {
+function scoreForwardPE(v: number | null | undefined): MaybeScore {
   if (v == null) return null
   if (v <= 0)
     return {
@@ -230,7 +256,7 @@ function scoreForwardPE(v) {
   }
 }
 
-function scoreRevenueYoY(v) {
+function scoreRevenueYoY(v: number | null | undefined): MaybeScore {
   if (v == null) return null
   const pct = v * 100
   if (pct >= 50)
@@ -292,7 +318,13 @@ function scoreRevenueYoY(v) {
 
 // fcf and gross margin are most predictive for long-term health; balance sheet
 // carries less weight when FCF is exceptional (company can service debt easily)
-function computeWeightedScore(warChest, fcf, margin, pe, growth) {
+function computeWeightedScore(
+  warChest: MaybeScore,
+  fcf: MaybeScore,
+  margin: MaybeScore,
+  pe: MaybeScore,
+  growth: MaybeScore,
+): number {
   const weights = {
     warChest: 0.15, // less weight — strong FCF can offset leverage
     fcf: 0.25, // most important: cash actually generated
@@ -330,7 +362,7 @@ function computeWeightedScore(warChest, fcf, margin, pe, growth) {
 }
 
 // builds a paragraph-style verdict from scores
-function buildVerdict(score, scores) {
+function buildVerdict(score: number, scores: MaybeScore[]): Verdict {
   const greens = scores.filter((s) => s?.color === 'green').length
   const available = scores.filter(Boolean).length
 
@@ -422,7 +454,9 @@ function buildVerdict(score, scores) {
   }
 }
 
-export function generateMetricsSummary(metrics) {
+export function generateMetricsSummary(
+  metrics: Partial<Metrics> | null | undefined,
+): MetricsSummary | null {
   if (!metrics) return null
 
   const warChest = scoreWarChest(metrics.war_chest_ratio)

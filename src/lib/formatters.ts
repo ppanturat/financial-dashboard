@@ -1,7 +1,14 @@
-export const fmt = (num, type) => {
+import type { Metrics } from '../types/api'
+
+export type FmtType = 'pct' | 'raw' | 'runway' | 'curr' | (string & {})
+export type CashRunway = number | 'SELF_FUNDING'
+
+export const fmt = (num: number | 'SELF_FUNDING' | null | undefined, type?: FmtType): string => {
   if (num == null) return 'N/A'
-  if (type === 'pct') return `${(num * 100).toFixed(1)}%`
-  if (type === 'raw') return num >= 999 ? '∞' : num.toFixed(2)
+  // callers only pass 'SELF_FUNDING' together with type 'runway'
+  const n = num as number
+  if (type === 'pct') return `${(n * 100).toFixed(1)}%`
+  if (type === 'raw') return n >= 999 ? '∞' : n.toFixed(2)
   if (type === 'runway') {
     // num is either the string 'SELF_FUNDING' or a runway length in years
     // (see deriveCashRunway below, which computes it the same way
@@ -11,8 +18,8 @@ export const fmt = (num, type) => {
     return months < 24 ? `${months.toFixed(1)} months` : `${num.toFixed(1)} years`
   }
   if (type === 'curr') {
-    const abs = Math.abs(num)
-    const sign = num < 0 ? '-' : ''
+    const abs = Math.abs(n)
+    const sign = n < 0 ? '-' : ''
     if (abs >= 1e9) return `${sign}$${(abs / 1e9).toFixed(2)}B`
     if (abs >= 1e6) return `${sign}$${(abs / 1e6).toFixed(2)}M`
     return `${sign}$${abs.toLocaleString()}`
@@ -20,11 +27,16 @@ export const fmt = (num, type) => {
   return String(num)
 }
 
-export const getMetricColor = (val, type) => {
+export const getMetricColor = (
+  val: number | 'SELF_FUNDING' | null | undefined,
+  type: string,
+): string => {
   if (val == null) return ''
-  if (type === 'warChest') return val < 0.5 ? 'red' : val < 1.0 ? 'yellow' : 'green'
-  if (type === 'fcf' || type === 'margin') return val > 0 ? 'green' : 'red'
-  if (type === 'pe') return val > 40 ? 'red' : val < 15 ? 'green' : ''
+  // callers only pass 'SELF_FUNDING' together with type 'runway'
+  const n = val as number
+  if (type === 'warChest') return n < 0.5 ? 'red' : n < 1.0 ? 'yellow' : 'green'
+  if (type === 'fcf' || type === 'margin') return n > 0 ? 'green' : 'red'
+  if (type === 'pe') return n > 40 ? 'red' : n < 15 ? 'green' : ''
   if (type === 'runway') {
     // same 1.5yr / 3yr thresholds runTerminalRedFlagSweep uses for
     // danger/caution/pass, expressed here in years to match the raw value
@@ -41,7 +53,9 @@ export const getMetricColor = (val, type) => {
  * rather than only appearing inside that card's prose. Returns null when
  * there isn't enough data to compute it.
  */
-export function deriveCashRunway(metrics) {
+export function deriveCashRunway(
+  metrics: Pick<Metrics, 'total_cash' | 'fcf'> | null | undefined,
+): CashRunway | null {
   if (!metrics) return null
   const { total_cash, fcf } = metrics
   if (total_cash == null || fcf == null) return null
@@ -49,7 +63,7 @@ export function deriveCashRunway(metrics) {
   return total_cash / Math.abs(fcf) // years
 }
 
-export const formatXAxis = (tickItem, timeframe) => {
+export const formatXAxis = (tickItem: string | number, timeframe: string): string => {
   if (!tickItem) return ''
   const d = new Date(tickItem)
   return timeframe === '1Y'
@@ -57,7 +71,7 @@ export const formatXAxis = (tickItem, timeframe) => {
     : `${d.getMonth() + 1}/${d.getDate()}`
 }
 
-export const formatTooltipLabel = (label) => {
+export const formatTooltipLabel = (label: string | number): string => {
   if (!label) return ''
   return new Date(label).toLocaleDateString('en-GB', {
     day: 'numeric',
@@ -66,9 +80,9 @@ export const formatTooltipLabel = (label) => {
   })
 }
 
-export const cleanDescription = (raw = '') => {
+export const cleanDescription = (raw = ''): string => {
   // strip everything from the first ellipsis or truncation marker onward
-  let s = raw.split('...')[0].split('\u2026')[0].split('Read more')[0].split('&#8230;')[0].trim()
+  const s = raw.split('...')[0].split('\u2026')[0].split('Read more')[0].split('&#8230;')[0].trim()
 
   // cut at the last clean sentence boundary — never leave a dangling fragment
   const last = Math.max(s.lastIndexOf('.'), s.lastIndexOf('!'), s.lastIndexOf('?'))
@@ -76,7 +90,7 @@ export const cleanDescription = (raw = '') => {
 }
 
 // live USD->THB rate, used by the USD/THB currency toggle on portfolio-shaped views
-export async function fetchThbRate() {
+export async function fetchThbRate(): Promise<number> {
   try {
     const res = await fetch('https://open.er-api.com/v6/latest/USD')
     const data = await res.json()
@@ -87,8 +101,12 @@ export async function fetchThbRate() {
 }
 
 // formats a dollar amount in either USD or THB
-export function fmtCurrency(val, currency, thbRate) {
-  const num = parseFloat(val) || 0
+export function fmtCurrency(
+  val: number | string | null | undefined,
+  currency: string,
+  thbRate: number,
+): string {
+  const num = parseFloat(String(val)) || 0
   if (currency === 'THB') {
     return (
       '฿' +
