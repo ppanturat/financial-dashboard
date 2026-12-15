@@ -1,11 +1,17 @@
-import { generateMetricsSummary } from '../lib/metricsSummary'
+import { generateMetricsSummary, type ScoreResult } from '../lib/metricsSummary'
+import type { Metrics } from '../types/api'
 
 // score ring — svg circle that fills based on 0–100 score
-function ScoreRing({ score, color }) {
+function ScoreRing({ score, color }: { score: number; color: string }) {
   const r = 28
   const circ = 2 * Math.PI * r
   const fill = (score / 100) * circ
-  const colorMap = { green: '#16a34a', yellow: '#ca8a04', red: '#dc2626', neutral: '#9ca3af' }
+  const colorMap: Record<string, string> = {
+    green: '#16a34a',
+    yellow: '#ca8a04',
+    red: '#dc2626',
+    neutral: '#9ca3af',
+  }
   const stroke = colorMap[color] ?? '#9ca3af'
   return (
     <svg width="72" height="72" viewBox="0 0 72 72" className="score-ring">
@@ -40,7 +46,7 @@ function ScoreRing({ score, color }) {
 }
 
 // one row per metric dimension
-function DimensionRow({ label, result }) {
+function DimensionRow({ label, result }: { label: string; result: ScoreResult | null }) {
   if (!result)
     return (
       <div className="dim-row">
@@ -62,7 +68,14 @@ function DimensionRow({ label, result }) {
   )
 }
 
-export function MetricsSummaryCard({ metrics, ticker, isEtf, loading }) {
+interface MetricsSummaryCardProps {
+  metrics: Metrics | null
+  ticker: string
+  isEtf: boolean
+  loading: boolean
+}
+
+export function MetricsSummaryCard({ metrics, ticker, isEtf, loading }: MetricsSummaryCardProps) {
   if (isEtf || loading || !metrics) return null
 
   const summary = generateMetricsSummary(metrics)

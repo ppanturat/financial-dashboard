@@ -2,6 +2,16 @@ import { useQuery } from '@tanstack/react-query'
 import { TIMEFRAMES } from '../lib/constants'
 import { getStockSegments, getSegmentStyle, fetchFallbackSegment } from '../lib/stockSegments'
 import { api } from '../lib/api'
+import type { Timeframe } from '../types/api'
+
+interface PriceRowProps {
+  ticker: string
+  isEtf: boolean
+  currentPrice: number | null
+  priceChange: number | null
+  timeframe: Timeframe
+  onTimeframeChange: (tf: Timeframe) => void
+}
 
 export function PriceRow({
   ticker,
@@ -10,7 +20,7 @@ export function PriceRow({
   priceChange,
   timeframe,
   onTimeframeChange,
-}) {
+}: PriceRowProps) {
   const baseSegments = getStockSegments(ticker, isEtf)
   // a looked-up sector badge for tickers missing from the built-in map
   const { data: fallbackTags } = useQuery({
@@ -26,7 +36,7 @@ export function PriceRow({
         <span className="price-ticker">{ticker}</span>
 
         {/* Colored segment badges */}
-        {segments.map((segment) => {
+        {segments.map((segment: string) => {
           const style = getSegmentStyle(segment)
           return (
             <span
@@ -73,7 +83,7 @@ export function PriceRow({
       </div>
 
       <div className="tf-group">
-        {TIMEFRAMES.map((tf) => (
+        {(TIMEFRAMES as Timeframe[]).map((tf) => (
           <button
             key={tf}
             className={`tf-btn ${timeframe === tf ? 'active' : ''}`}

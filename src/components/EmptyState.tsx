@@ -1,5 +1,5 @@
 import { Inbox } from 'lucide-react'
-export function EmptyState({ loading }) {
+export function EmptyState({ loading }: { loading?: boolean }) {
   if (loading)
     return (
       <div className="empty-state">

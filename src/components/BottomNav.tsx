@@ -1,8 +1,14 @@
 import { NAV } from '../lib/nav'
+import type { Tab } from '../lib/routes'
 import styles from './BottomNav.module.css'
 
 /** tab bar at the bottom of the screen below 1024px (the sidebar becomes a drawer there) */
-export function BottomNav({ activeTab, setActiveTab }) {
+interface BottomNavProps {
+  activeTab: Tab
+  setActiveTab: (tab: Tab) => void
+}
+
+export function BottomNav({ activeTab, setActiveTab }: BottomNavProps) {
   return (
     <nav className={styles.bar} aria-label="Tabs">
       {NAV.map((tab) => {
