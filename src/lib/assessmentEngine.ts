@@ -795,10 +795,22 @@ export function calculatePiotroskiFScore(
   if (required.some((v) => v == null) || total_assets === 0 || total_assets_prior === 0) return null
   if (current_liabilities === 0 || current_liabilities_prior === 0) return null
 
-  const roa = net_income / total_assets
-  const roaPrior = net_income_prior / total_assets_prior
-  const ltdRatio = long_term_debt / total_assets
-  const ltdRatioPrior = long_term_debt_prior / total_assets_prior
+  // Piotroski (2000) scales ROA by beginning-of-year assets and leverage by
+  // average assets. That needs a third balance sheet for the prior year; when
+  // yfinance doesn't have one, use year-end assets for both years so the
+  // year-over-year comparisons still compare like with like.
+  const ta2 = inputs.total_assets_prior2
+  const hasBeginning = ta2 != null && ta2 !== 0
+  const roa = hasBeginning ? net_income / total_assets_prior : net_income / total_assets
+  const roaPrior = hasBeginning ? net_income_prior / ta2 : net_income_prior / total_assets_prior
+  const ltdRatio = hasBeginning
+    ? long_term_debt / ((total_assets + total_assets_prior) / 2)
+    : long_term_debt / total_assets
+  const ltdRatioPrior = hasBeginning
+    ? long_term_debt_prior / ((total_assets_prior + ta2) / 2)
+    : long_term_debt_prior / total_assets_prior
+  // no long-term debt in either year: leverage didn't rise, so the test passes
+  const debtFree = long_term_debt === 0 && long_term_debt_prior === 0
   const currentRatio = current_assets / current_liabilities
   const currentRatioPrior = current_assets_prior / current_liabilities_prior
 
@@ -814,7 +826,7 @@ export function calculatePiotroskiFScore(
     {
       key: 'leverage_down',
       label: 'Long-Term Debt Ratio Decreasing',
-      pass: ltdRatio < ltdRatioPrior,
+      pass: debtFree || ltdRatio < ltdRatioPrior,
     },
     {
       key: 'liquidity_up',
@@ -891,16 +903,16 @@ export function calculateBeneishMScore(
     current_assets_prior,
     ppe,
     ppe_prior,
-    securities,
-    securities_prior,
     depreciation,
     depreciation_prior,
     sga_expense,
     sga_expense_prior,
     total_assets,
     total_assets_prior,
-    total_debt,
-    total_debt_prior,
+    current_liabilities,
+    current_liabilities_prior,
+    long_term_debt,
+    long_term_debt_prior,
     net_income,
     cash_flow_from_ops,
   } = inputs
@@ -922,17 +934,16 @@ export function calculateBeneishMScore(
     sga_expense_prior,
     total_assets,
     total_assets_prior,
-    total_debt,
-    total_debt_prior,
+    current_liabilities,
+    current_liabilities_prior,
+    long_term_debt,
+    long_term_debt_prior,
     net_income,
     cash_flow_from_ops,
   ]
   if (required.some((v) => v == null)) return null
   if (sales === 0 || sales_prior === 0 || total_assets === 0 || total_assets_prior === 0)
     return null
-
-  const sec0 = securities ?? 0
-  const sec1 = securities_prior ?? 0
 
   // DSRI — Days Sales in Receivables Index: rising receivables relative to
   // sales can indicate revenue manipulation via channel stuffing.
@@ -946,9 +957,11 @@ export function calculateBeneishMScore(
   const gmi = gm1 / gm0
 
   // AQI — Asset Quality Index: rising non-current, non-PP&E "soft" assets
-  // relative to total assets.
-  const aq0 = 1 - (current_assets + ppe + sec0) / total_assets
-  const aq1 = 1 - (current_assets_prior + ppe_prior + sec1) / total_assets_prior
+  // relative to total assets. Beneish (1999): 1 - (CA + net PP&E) / TA.
+  // (Short-term investments are already inside current assets, so adding
+  // them again, as this used to, double-counted them.)
+  const aq0 = 1 - (current_assets + ppe) / total_assets
+  const aq1 = 1 - (current_assets_prior + ppe_prior) / total_assets_prior
   if (aq1 === 0) return null
   const aqi = aq0 / aq1
 
@@ -973,9 +986,9 @@ export function calculateBeneishMScore(
   const tata = (net_income - cash_flow_from_ops) / total_assets
 
   // LVGI — Leverage Index: rising leverage creates covenant pressure that can
-  // motivate manipulation.
-  const lvg0 = total_debt / total_assets
-  const lvg1 = total_debt_prior / total_assets_prior
+  // motivate manipulation. Beneish: (current liabilities + long-term debt) / TA.
+  const lvg0 = (current_liabilities + long_term_debt) / total_assets
+  const lvg1 = (current_liabilities_prior + long_term_debt_prior) / total_assets_prior
   if (lvg1 === 0) return null
   const lvgi = lvg0 / lvg1
 

@@ -328,7 +328,10 @@ const MONTH_LABELS = [
   'Nov',
   'Dec',
 ]
-const MONTHLY_WEIGHTS = [0.05, 0.05, 0.18, 0.05, 0.05, 0.18, 0.05, 0.05, 0.18, 0.05, 0.05, 0.18]
+// share of the annual dividend shown in each month (quarter-end heavy, like
+// most US payers). Must sum to 1: the old weights summed to 1.12, so the bars
+// added up to 112% of the annual total shown beside them.
+const MONTHLY_WEIGHTS = [0.04, 0.04, 0.17, 0.04, 0.04, 0.17, 0.04, 0.04, 0.17, 0.04, 0.04, 0.17]
 
 function buildDividendDisplay(
   holdings: Holding[],

@@ -180,9 +180,9 @@ class FakeTicker:
     quarterly_income_stmt = QUARTERLY_INCOME
 
     def history(self, period="1mo", interval="1d"):
-        if interval == "3mo":
-            idx = pd.date_range("2023-01-01", periods=12, freq="QS", tz="America/New_York")
-            return pd.DataFrame({"Close": np.linspace(150, 230, 12)}, index=idx)
+        if period == "3y":
+            idx = pd.date_range("2023-01-02", "2026-12-14", freq="B", tz="America/New_York")
+            return pd.DataFrame({"Close": np.linspace(150, 230, len(idx))}, index=idx)
         days = {"2d": 2, "5d": 5, "1mo": 21, "4mo": 84, "6mo": 126, "1y": 252}.get(period, 21)
         return pd.DataFrame(
             {"Close": CLOSES[-days:], "Volume": VOLUMES[-days:]}, index=DAILY[-days:]

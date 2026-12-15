@@ -27,7 +27,6 @@ export interface Metrics {
   revenue: number | null
   research_development: number | null
   gross_profit: number | null
-  five_yr_avg_pe: number | null
 }
 
 export interface AltmanInputs {
@@ -45,6 +44,8 @@ export interface PiotroskiInputs {
   net_income_prior: number
   total_assets: number
   total_assets_prior: number
+  /** total assets two years back, for beginning-of-year ratios; null if yfinance lacks it */
+  total_assets_prior2?: number | null
   operating_cash_flow: number
   long_term_debt: number
   long_term_debt_prior: number
@@ -71,16 +72,16 @@ export interface BeneishInputs {
   current_assets_prior: number
   ppe: number
   ppe_prior: number
-  securities: number | null
-  securities_prior: number | null
   depreciation: number
   depreciation_prior: number
   sga_expense: number
   sga_expense_prior: number
   total_assets: number
   total_assets_prior: number
-  total_debt: number
-  total_debt_prior: number
+  current_liabilities: number
+  current_liabilities_prior: number
+  long_term_debt: number
+  long_term_debt_prior: number
   net_income: number
   cash_flow_from_ops: number
 }

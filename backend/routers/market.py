@@ -41,9 +41,13 @@ def _calc_rsi(closes: pd.Series, period: int = 14) -> float | None:
     loss = (-delta).clip(lower=0)
     avg_gain = gain.ewm(alpha=1 / period, adjust=False).mean()
     avg_loss = loss.ewm(alpha=1 / period, adjust=False).mean()
-    rs = avg_gain / avg_loss.replace(0, float("nan"))
-    rsi = 100 - (100 / (1 + rs))
-    return sf(rsi.iloc[-1], 2)
+    last_gain, last_loss = float(avg_gain.iloc[-1]), float(avg_loss.iloc[-1])
+    if last_loss == 0:
+        # no down days in the smoothing window: RSI is 100 by definition
+        # (it used to come out as None and silently count as neutral)
+        return 100.0 if last_gain > 0 else 50.0
+    rsi = 100 - (100 / (1 + last_gain / last_loss))
+    return sf(rsi, 2)
 
 
 @router.get("/macro", response_model=MacroResponse, response_model_exclude_unset=True)
