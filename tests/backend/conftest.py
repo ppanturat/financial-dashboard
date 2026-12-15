@@ -1,4 +1,11 @@
-import pytest  # noqa: F401
+import pytest
 
-# shared fixtures for backend tests. a cache-clearing autouse fixture goes
-# here once the API gains a cache, so cached responses never leak between tests.
+from backend.cache import clear_caches
+
+
+@pytest.fixture(autouse=True)
+def _clear_caches():
+    """Cached responses must never leak from one test into another."""
+    clear_caches()
+    yield
+    clear_caches()

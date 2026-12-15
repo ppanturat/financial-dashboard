@@ -5,6 +5,7 @@ import requests
 import yfinance as yf
 from fastapi import APIRouter
 
+from ..cache import PRICES, SEARCH, cached
 from ..helpers import sf
 from ..models import MacroResponse, SearchResponse
 from ..validation import SearchQuery
@@ -13,6 +14,7 @@ router = APIRouter(prefix="/api")
 
 
 @router.get("/search/{query}", response_model=SearchResponse, response_model_exclude_unset=True)
+@cached(SEARCH, ok=lambda r: bool(r["results"]))
 def search_ticker(query: SearchQuery):
     url = "https://query2.finance.yahoo.com/v1/finance/search"
     params = {"q": query, "quotesCount": 8}
@@ -45,6 +47,7 @@ def _calc_rsi(closes: pd.Series, period: int = 14) -> float | None:
 
 
 @router.get("/macro", response_model=MacroResponse, response_model_exclude_unset=True)
+@cached(PRICES, ok=lambda r: "error" not in r)
 def get_macro_data():
     try:
         voo = yf.Ticker("VOO")

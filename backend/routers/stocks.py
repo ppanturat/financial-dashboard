@@ -4,6 +4,7 @@ import pandas as pd
 import yfinance as yf
 from fastapi import APIRouter
 
+from ..cache import FUNDAMENTALS, PRICES, TECHNICALS, cached
 from ..helpers import normalise_sector, sf
 from ..models import (
     EtfHolding,
@@ -17,8 +18,16 @@ from ..validation import Ticker
 
 router = APIRouter(prefix="/api")
 
+# description sent by /api/data when Yahoo failed; such responses are never cached
+DATA_UNAVAILABLE = "Data temporarily unavailable."
+
+
+def _no_error(result) -> bool:
+    return "error" not in result
+
 
 @router.get("/data/{ticker}", response_model=StockDataResponse, response_model_exclude_unset=True)
+@cached(PRICES, ok=lambda r: r["description"] != DATA_UNAVAILABLE)
 def get_market_data(ticker: Ticker, timeframe: str = "1M"):
     try:
         stock = yf.Ticker(ticker)
@@ -117,7 +126,7 @@ def get_market_data(ticker: Ticker, timeframe: str = "1M"):
             "sector": None,
             "chart": [],
             "metrics": None,
-            "description": "Data temporarily unavailable.",
+            "description": DATA_UNAVAILABLE,
             "altman_inputs": None,
             "piotroski_inputs": None,
             "beneish_inputs": None,
@@ -127,6 +136,7 @@ def get_market_data(ticker: Ticker, timeframe: str = "1M"):
 @router.get(
     "/etf-holdings/{ticker}", response_model=list[EtfHolding], response_model_exclude_unset=True
 )
+@cached(FUNDAMENTALS, ok=bool)  # [] means error or not an ETF
 def get_etf_holdings(ticker: Ticker):
     try:
         stock = yf.Ticker(ticker)
@@ -155,6 +165,7 @@ def get_etf_holdings(ticker: Ticker):
 @router.get(
     "/technicals/{ticker}", response_model=TechnicalsResponse, response_model_exclude_unset=True
 )
+@cached(TECHNICALS, ok=lambda r: bool(r["dates"]))
 def get_technicals(ticker: Ticker):
     """raw daily close + volume history for the TechnicalTriggerModule (RSI/SMA/volume). last 50 trading days, oldest first."""
     try:
@@ -176,6 +187,7 @@ def get_technicals(ticker: Ticker):
 @router.get(
     "/financials/{ticker}", response_model=FinancialsResponse, response_model_exclude_unset=True
 )
+@cached(FUNDAMENTALS, ok=_no_error)
 def get_financials(ticker: Ticker):
     try:
         stock = yf.Ticker(ticker)
@@ -221,6 +233,7 @@ def get_financials(ticker: Ticker):
 @router.get(
     "/valuation/{ticker}", response_model=ValuationResponse, response_model_exclude_unset=True
 )
+@cached(FUNDAMENTALS, ok=_no_error)
 def get_valuation_context(ticker: Ticker):
     try:
         stock = yf.Ticker(ticker)
