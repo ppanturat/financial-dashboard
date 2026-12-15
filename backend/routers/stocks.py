@@ -39,8 +39,9 @@ def _no_error(result) -> bool:
 def get_market_data(ticker: Ticker, timeframe: str = "1M"):
     try:
         stock = yf.Ticker(ticker)
-        period_map = {"1W": "5d", "1M": "1mo", "6M": "6mo", "1Y": "1y"}
-        interval_map = {"1W": "15m", "1M": "1d", "6M": "1d", "1Y": "1d"}
+        period_map = {"1W": "5d", "1M": "1mo", "6M": "6mo", "1Y": "1y", "ALL": "max"}
+        # weekly bars for ALL keep decades of history to a few thousand points
+        interval_map = {"1W": "15m", "1M": "1d", "6M": "1d", "1Y": "1d", "ALL": "1wk"}
 
         hist = stock.history(
             period=period_map.get(timeframe, "1mo"), interval=interval_map.get(timeframe, "1d")
