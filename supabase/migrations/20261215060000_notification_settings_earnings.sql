@@ -32,7 +32,9 @@ create policy "Users have full control over own notification settings"
 
 revoke all on public.notification_settings from anon, authenticated;
 grant select, insert, delete on public.notification_settings to authenticated;
-grant update (muted_types, updated_at) on public.notification_settings to authenticated;
+-- user_id is listed because upserts (insert ... on conflict do update) set every column sent;
+-- the policy still pins it to the caller.
+grant update (user_id, muted_types, updated_at) on public.notification_settings to authenticated;
 grant select, insert, update, delete on public.notification_settings to service_role;
 
 create or replace function public.skip_muted_notification()

@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(18);
+select plan(20);
 
 create function pg_temp.login(uid uuid) returns void language plpgsql as $$
 begin
@@ -64,6 +64,10 @@ select pg_temp.logout();
 select pg_temp.login('00000000-0000-0000-0000-0000000000b2');
 select lives_ok($$insert into public.notification_settings (muted_types) values ('{friend_trade}')$$,
   'bob can mute friends'' trades');
+select lives_ok($$insert into public.notification_settings (user_id, muted_types) values ('00000000-0000-0000-0000-0000000000b2', '{friend_trade}') on conflict (user_id) do update set user_id = excluded.user_id, muted_types = excluded.muted_types$$,
+  'bob can upsert his settings (what the app sends)');
+select throws_ok($$update public.notification_settings set user_id = '00000000-0000-0000-0000-0000000000a1'$$,
+  '42501', null, 'bob cannot hand his settings row to alice');
 select throws_ok($$update public.notification_settings set muted_types = '{nonsense}'$$,
   '23514', null, 'only known types can be muted');
 select throws_ok($$insert into public.notification_settings (user_id, muted_types) values ('00000000-0000-0000-0000-0000000000a1', '{earnings}')$$,
