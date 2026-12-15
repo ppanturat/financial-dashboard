@@ -161,3 +161,11 @@ def test_equity_without_market_cap_has_no_altman_inputs(client, monkeypatch):
     body = client.get("/api/data/AAPL").json()
     assert body["altman_inputs"] is None
     assert body["piotroski_inputs"] is not None
+
+
+def test_valuation_handles_tz_aware_price_history(client):
+    """Regression: yfinance prices are tz-aware, statements tz-naive; this used to error."""
+    body = client.get("/api/valuation/AAPL").json()
+    assert "error" not in body
+    assert body["historical_median_pe"] is not None
+    assert body["valuation_flag"] in {"Deep Discount", "Fair Value", "Heavy Premium"}

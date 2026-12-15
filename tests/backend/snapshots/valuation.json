@@ -1,4 +1,7 @@
 {
-  "error": "Cannot compare tz-naive and tz-aware datetime-like objects",
-  "ticker": "AAPL"
+  "current_forward_pe": 28.5,
+  "discount_pct": 0.0858,
+  "historical_median_pe": 26.25,
+  "ticker": "AAPL",
+  "valuation_flag": "Fair Value"
 }
