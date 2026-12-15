@@ -29,23 +29,23 @@ One file per tab/screen.
 | File | Purpose |
 |---|---|
 | `Sidebar.jsx` | left nav, folder list, folder create/rename/delete/import UI. Collapsible (desktop) / off-canvas (mobile). |
-| `Header.jsx` | top bar. Shows ticker tabs + ticker search on Market View, the `InvestorSearchBar` on Network, nothing ("clean") on News Feed. |
-| `SearchBar.jsx` | ticker search dropdown (used by `Header` on Market View) |
+| `Header.tsx` | top bar. Shows ticker tabs + ticker search on Market View, the `InvestorSearchBar` on Network, nothing ("clean") on News Feed. |
+| `SearchBar.tsx` | ticker search dropdown (used by `Header` on Market View) |
 | `InvestorSearchBar.jsx` | investor search dropdown (used by `Header` on Network) — searches `social.profiles` client-side, no debounce needed since the list is already loaded |
 | `MetricsGrid.jsx` | the Key Metrics section — category-pill selector + metric tiles with info tooltips |
-| `MetricsSummaryCard.jsx` | weighted 0–100 score card, one of the two "verdict" cards (see `metricsSummary.js`) |
+| `MetricsSummaryCard.tsx` | weighted 0–100 score card, one of the two "verdict" cards (see `metricsSummary.js`) |
 | `RuleBasedAssessmentCard.jsx` | narrative sweep + Bear/Bull probability text, the other "verdict" card — shares its score/verdict with `MetricsSummaryCard` via `metricsSummary.js` so they can't disagree |
 | `AdoptionRedFlagCards.jsx` | Adoption Reality Check + Terminal Red Flag Sweep cards, rendered side-by-side via `AssessmentModulesAB` |
 | `TechnicalSignalCard.jsx` | RSI/SMA/volume breakout signal, each criterion with an info tooltip |
 | `ValuationBadge.jsx` | small valuation context strip (fetches `/api/valuation/{ticker}`) |
 | `StockNewsFeed.jsx` | ticker-specific news list, shown under the stock chart |
-| `StockChart.jsx` | the price chart itself (Recharts line/area chart) |
-| `PriceRow.jsx` | ticker chip/row with segment tags (uses `stockSegments.js`) |
+| `StockChart.tsx` | the price chart itself (Recharts line/area chart) |
+| `PriceRow.tsx` | ticker chip/row with segment tags (uses `stockSegments.js`) |
 | `HoldingModal.jsx` | add/edit a portfolio holding — ticker search + amount + buy price |
 | `TradeModal.jsx` | buy/sell an existing holding, with a buy/sell toggle inside the modal |
 | `FearGreedBanner.jsx` | market sentiment gauge, reads `/api/macro` |
-| `ConfirmModal.jsx` | generic "are you sure?" confirmation dialog |
-| `EmptyState.jsx` | generic empty-list placeholder |
+| `ConfirmModal.tsx` | generic "are you sure?" confirmation dialog |
+| `EmptyState.tsx` | generic empty-list placeholder |
 
 ## Hooks (`src/hooks/`)
 

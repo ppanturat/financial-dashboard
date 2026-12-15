@@ -9,7 +9,16 @@ import {
 } from 'recharts'
 import { formatXAxis, formatTooltipLabel } from '../lib/formatters'
 
-export function StockChart({ chartData, graphColor, timeframe, loading }) {
+import type { ChartPoint, Timeframe } from '../types/api'
+
+interface StockChartProps {
+  chartData: ChartPoint[]
+  graphColor: string
+  timeframe: Timeframe
+  loading: boolean
+}
+
+export function StockChart({ chartData, graphColor, timeframe, loading }: StockChartProps) {
   if (loading)
     return (
       <div className="chart-card">
@@ -48,7 +57,7 @@ export function StockChart({ chartData, graphColor, timeframe, loading }) {
             tickFormatter={(v) => `$${v}`}
           />
           <Tooltip
-            labelFormatter={formatTooltipLabel}
+            labelFormatter={(label) => formatTooltipLabel(label as string)}
             contentStyle={{
               background: '#111',
               border: 'none',
@@ -61,7 +70,7 @@ export function StockChart({ chartData, graphColor, timeframe, loading }) {
               fontSize: 'var(--fs-md)',
               fontFamily: 'var(--font-body)',
             }}
-            formatter={(v) => [`$${v.toFixed(2)}`, 'Price']}
+            formatter={(v) => [`$${(v as number).toFixed(2)}`, 'Price']}
           />
           <Line
             type="monotone"

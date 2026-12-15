@@ -1,4 +1,13 @@
-export function Avatar({ name, avatarUrl, size = 40, style = {} }) {
+import type { CSSProperties } from 'react'
+
+interface AvatarProps {
+  name?: string | null
+  avatarUrl?: string | null
+  size?: number
+  style?: CSSProperties
+}
+
+export function Avatar({ name, avatarUrl, size = 40, style = {} }: AvatarProps) {
   const initials = (name || '?')
     .split(' ')
     .map((w) => w[0])
@@ -11,7 +20,7 @@ export function Avatar({ name, avatarUrl, size = 40, style = {} }) {
     return (
       <img
         src={avatarUrl}
-        alt={name}
+        alt={name ?? undefined}
         style={{
           width: size,
           height: size,

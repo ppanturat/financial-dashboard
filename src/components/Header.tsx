@@ -3,8 +3,26 @@ import { SearchBar } from './SearchBar'
 import { InvestorSearchBar } from './InvestorSearchBar'
 import { Menu, X } from 'lucide-react'
 import { NAV } from '../lib/nav'
+import type { ReactNode } from 'react'
+import type { Tab } from '../lib/routes'
+import type { useSocial } from '../hooks/useSocial'
+import type { SearchBarProps } from './SearchBar'
 
-const CLEAN_TABS = new Set(['social', 'intelligence'])
+const CLEAN_TABS = new Set<Tab>(['social', 'intelligence'])
+
+interface HeaderProps {
+  activeTab: Tab
+  folderName?: string | null
+  tickers?: string[]
+  activeTicker: string
+  onSelectTicker: (ticker: string) => void
+  onRemoveTicker: (ticker: string) => void
+  onHamburger: () => void
+  search: SearchBarProps
+  social: ReturnType<typeof useSocial>
+  hideSearch?: boolean
+  bell?: ReactNode
+}
 
 export function Header({
   activeTab,
@@ -18,11 +36,11 @@ export function Header({
   social,
   hideSearch,
   bell,
-}) {
+}: HeaderProps) {
   const [dropOpen, setDropOpen] = useState(false)
   const isClean = CLEAN_TABS.has(activeTab) || hideSearch
 
-  const handleDropSelect = (t) => {
+  const handleDropSelect = (t: string) => {
     onSelectTicker(t)
     setDropOpen(false)
   }
@@ -53,7 +71,7 @@ export function Header({
             </div>
 
             {/* Mobile dropdown */}
-            {tickers?.length > 0 && (
+            {tickers && tickers.length > 0 && (
               <div className="ticker-dropdown-wrap mobile-ticker-dropdown">
                 <button className="ticker-dropdown-btn" onClick={() => setDropOpen((o) => !o)}>
                   <span className="ticker-dropdown-active">{activeTicker || 'Select'}</span>

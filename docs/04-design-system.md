@@ -66,7 +66,7 @@ Beyond these two named radii, components reach for whatever curve fits the eleme
 ## Navigation
 
 - **1024px and up:** fixed white sidebar (`components/Sidebar.jsx` + `Sidebar.module.css`) with the four tabs, the folder list and the account.
-- **Below 1024px:** the tabs move to a bottom tab bar (`components/BottomNav.jsx`); the sidebar becomes a drawer opened by the header's menu button and holds folders and the account. The tab list lives in `lib/nav.js`.
+- **Below 1024px:** the tabs move to a bottom tab bar (`components/BottomNav.tsx`); the sidebar becomes a drawer opened by the header's menu button and holds folders and the account. The tab list lives in `lib/nav.ts`.
 
 New components get a CSS Module next to them (`Name.module.css`) that uses the tokens above. The global files in `src/styles/` are being folded into modules step by step.
 

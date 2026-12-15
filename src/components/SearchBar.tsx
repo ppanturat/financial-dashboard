@@ -1,4 +1,20 @@
+import type { KeyboardEvent, Ref } from 'react'
 import { Search, X } from 'lucide-react'
+import type { SearchQuote } from '../types/api'
+
+export interface SearchBarProps {
+  query: string
+  results: SearchQuote[]
+  open: boolean
+  selectedIndex: number
+  onQueryChange: (query: string) => void
+  onFocus: () => void
+  onKey: (e: KeyboardEvent<HTMLInputElement>, onSelect: (symbol: string) => void) => void
+  onSelect: (symbol: string) => void
+  onClear: () => void
+  searchRef?: Ref<HTMLDivElement>
+}
+
 export function SearchBar({
   query,
   results,
@@ -10,7 +26,7 @@ export function SearchBar({
   onSelect,
   onClear,
   searchRef,
-}) {
+}: SearchBarProps) {
   return (
     <div className="search-wrap" ref={searchRef}>
       <div className="search-box">
