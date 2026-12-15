@@ -101,7 +101,7 @@ export function MarketView({ activeTicker, foldersLoading }) {
         loading={stock.loadingData}
       />
 
-      {!isEtf && <ValuationBadge metrics={stock.metrics} />}
+      {!isEtf && <ValuationBadge ticker={activeTicker} />}
       {!isEtf && <TechnicalSignalCard ticker={activeTicker} isEtf={isEtf} />}
 
       <AssessmentModulesAB adoption={adoptionResult} redFlag={redFlagResult} />
