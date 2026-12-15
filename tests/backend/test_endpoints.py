@@ -132,9 +132,9 @@ def test_etf_holdings_sorted_by_weight(client):
     assert tickers == ["BBB", "CCC", "AAA"]
 
 
-def test_technicals_returns_last_50_days(client):
+def test_technicals_returns_a_year_for_rsi_warmup(client):
     body = client.get("/api/technicals/AAPL").json()
-    assert len(body["closes"]) == len(body["volumes"]) == len(body["dates"]) == 50
+    assert len(body["closes"]) == len(body["volumes"]) == len(body["dates"]) == 250
 
 
 def test_news_is_cleaned_and_filtered(client):

@@ -13,13 +13,17 @@ from ..models import (
     TechnicalsResponse,
     ValuationResponse,
 )
-from ..quant import _build_quant_model_inputs
+from ..quant import _build_quant_model_inputs, annual_rd_and_gross_profit
 from ..validation import Ticker
 
 router = APIRouter(prefix="/api")
 
 # description sent by /api/data when Yahoo failed; such responses are never cached
 DATA_UNAVAILABLE = "Data temporarily unavailable."
+
+
+# rows sent by /api/technicals: enough for RSI warm-up (see get_technicals)
+TECHNICALS_DAYS = 250
 
 
 def _naive(ts: pd.Timestamp) -> pd.Timestamp:
@@ -71,6 +75,20 @@ def get_market_data(ticker: Ticker, timeframe: str = "1M"):
             if trailing_pe is not None and trailing_pe < 0:
                 trailing_pe = None
 
+            # Yahoo reports debtToEquity as a percentage (150 = 1.5x); the
+            # tile and its scale are in plain ratio terms
+            dte = info.get("debtToEquity")
+            dte = dte / 100 if isinstance(dte, int | float) else None
+
+            # `info` has no R&D figure, so take R&D and gross profit from the
+            # same annual income statement
+            try:
+                rd, gross_profit = annual_rd_and_gross_profit(stock.financials)
+            except Exception:
+                rd, gross_profit = None, None
+            if gross_profit is None:
+                gross_profit = info.get("grossProfits")
+
             metrics = {
                 "war_chest_ratio": sf(wcr),
                 "fcf": sf(info.get("freeCashflow"), 0),
@@ -83,7 +101,7 @@ def get_market_data(ticker: Ticker, timeframe: str = "1M"):
                 "pb_ratio": sf(info.get("priceToBook"), 2),
                 "revenue_yoy": sf(info.get("revenueGrowth")),
                 "earnings_yoy": sf(info.get("earningsGrowth")),
-                "debt_to_equity": sf(info.get("debtToEquity"), 2),
+                "debt_to_equity": sf(dte, 2),
                 "current_ratio": sf(info.get("currentRatio"), 2),
                 "roe": sf(info.get("returnOnEquity")),
                 "roa": sf(info.get("returnOnAssets")),
@@ -93,9 +111,8 @@ def get_market_data(ticker: Ticker, timeframe: str = "1M"):
                 "total_cash": sf(info.get("totalCash"), 0),
                 "total_debt": sf(info.get("totalDebt"), 0),
                 "revenue": sf(info.get("totalRevenue"), 0),
-                "research_development": sf(info.get("researchDevelopment"), 0),
-                "gross_profit": sf(info.get("grossProfits"), 0),
-                "five_yr_avg_pe": sf(info.get("fiveYearAverageReturn")),
+                "research_development": sf(rd, 0),
+                "gross_profit": sf(gross_profit, 0),
             }
 
             # Altman Z / Piotroski F / Beneish M raw inputs — pulled from the
@@ -171,12 +188,16 @@ def get_etf_holdings(ticker: Ticker):
 )
 @cached(TECHNICALS, ok=lambda r: bool(r["dates"]))
 def get_technicals(ticker: Ticker):
-    """raw daily close + volume history for the TechnicalTriggerModule (RSI/SMA/volume). last 50 trading days, oldest first."""
+    """raw daily close + volume history for the TechnicalTriggerModule (RSI/SMA/volume).
+
+    About a year of trading days, oldest first. SMA-50 and the 20-day volume
+    average only need 50 rows, but Wilder's RSI is recursive and needs ~100+
+    bars of warm-up before it matches what charting sites show.
+    """
     try:
         stock = yf.Ticker(ticker)
-        # wider window than needed so holidays/gaps still leave >= 50 rows
-        hist = stock.history(period="4mo", interval="1d")
-        hist = hist.dropna(subset=["Close", "Volume"]).tail(50)
+        hist = stock.history(period="1y", interval="1d")
+        hist = hist.dropna(subset=["Close", "Volume"]).tail(TECHNICALS_DAYS)
 
         return {
             "dates": [d.strftime("%Y-%m-%d") for d in hist.index],
@@ -248,20 +269,19 @@ def get_valuation_context(ticker: Ticker):
             current_fpe = None
 
         quarterly_income = stock.quarterly_income_stmt
-        quarterly_price = stock.history(period="3y", interval="3mo")
-        # yfinance price history is tz-aware but statement dates are tz-naive;
-        # comparing them raised, so this endpoint always returned {"error": ...}
-        price_dates = quarterly_price.index
+        # daily closes so each quarter-end gets the close on (or just before)
+        # that date; quarterly bars are labelled by quarter start and closed
+        # three months later
+        price_hist = stock.history(period="3y", interval="1d")
+        price_hist = price_hist.dropna(subset=["Close"])
+        # yfinance price history is tz-aware but statement dates are tz-naive
+        price_dates = price_hist.index
         if getattr(price_dates, "tz", None) is not None:
             price_dates = price_dates.tz_localize(None)
 
         historical_pes = []
 
-        if (
-            quarterly_income is not None
-            and not quarterly_income.empty
-            and not quarterly_price.empty
-        ):
+        if quarterly_income is not None and not quarterly_income.empty and not price_hist.empty:
             eps_row = None
             for candidate in ["Diluted EPS", "Basic EPS", "EPS"]:
                 if candidate in quarterly_income.index:
@@ -269,14 +289,21 @@ def get_valuation_context(ticker: Ticker):
                     break
 
             if eps_row is not None:
+                # yfinance lists quarters newest first: sort oldest first so a
+                # window of four ends at the date it is priced on
+                eps_row = eps_row.sort_index(key=lambda idx: pd.to_datetime(idx))
                 for i in range(3, len(eps_row)):
-                    ttm_eps = eps_row.iloc[i - 3 : i + 1].sum()
-                    if ttm_eps and ttm_eps > 0:
+                    window = eps_row.iloc[i - 3 : i + 1]
+                    # a missing quarter would make a 3-quarter "TTM" EPS
+                    if window.isna().any():
+                        continue
+                    ttm_eps = float(window.sum())
+                    if ttm_eps > 0:
                         period_date = _naive(pd.Timestamp(eps_row.index[i]))
-                        price_idx = price_dates.searchsorted(period_date)
-                        if 0 <= price_idx < len(quarterly_price):
-                            price = float(quarterly_price["Close"].iloc[price_idx])
-                            implied_pe = price / float(ttm_eps)
+                        price_idx = price_dates.searchsorted(period_date, side="right") - 1
+                        if 0 <= price_idx < len(price_hist):
+                            price = float(price_hist["Close"].iloc[price_idx])
+                            implied_pe = price / ttm_eps
                             if 3 < implied_pe < 500:
                                 historical_pes.append(implied_pe)
 

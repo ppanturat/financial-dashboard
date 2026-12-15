@@ -1,7 +1,7 @@
 {
   "current_forward_pe": 28.5,
-  "discount_pct": 0.0858,
-  "historical_median_pe": 26.25,
+  "discount_pct": 0.0624,
+  "historical_median_pe": 26.83,
   "ticker": "AAPL",
   "valuation_flag": "Fair Value"
 }

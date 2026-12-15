@@ -71,7 +71,6 @@ class Metrics(_Model):
     revenue: float | None = None
     research_development: float | None = None
     gross_profit: float | None = None
-    five_yr_avg_pe: float | None = None
 
 
 # Altman / Piotroski / Beneish inputs: field name -> value, or the whole object

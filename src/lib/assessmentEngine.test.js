@@ -145,6 +145,27 @@ describe('calculateAltmanZScore', () => {
     expect(calculateAltmanZScore({ ...base, total_assets: 0 })).toBeNull()
   })
 
+  it('uses the 1968 coefficients on each ratio', () => {
+    // A 0.1, B 0.2, C 0.1, D 2.0, E 1.0
+    // 1.2*0.1 + 1.4*0.2 + 3.3*0.1 + 0.6*2.0 + 1.0*1.0 = 2.93
+    const r = calculateAltmanZScore(base)
+    expect(r.components).toEqual({
+      workingCapitalToAssets: 0.1,
+      retainedEarningsToAssets: 0.2,
+      ebitToAssets: 0.1,
+      marketCapToLiabilities: 2,
+      salesToAssets: 1,
+    })
+    expect(r.score).toBe(2.93)
+  })
+
+  it('puts the zone cut-offs in the grey zone (1.81 <= Z <= 2.99)', () => {
+    // market cap moves Z by 0.6 * mcap / 50: Z = 1.73 + 0.012 * mcap
+    expect(calculateAltmanZScore({ ...base, market_cap: 105 }).zone).toBe('grey') // 2.99
+    expect(calculateAltmanZScore({ ...base, market_cap: 105.1 }).zone).toBe('safe')
+    expect(calculateAltmanZScore({ ...base, market_cap: 20 / 3 }).zone).toBe('grey') // 1.81
+  })
+
   it.each([
     [200, 4.13, 'safe'],
     [100, 2.93, 'grey'],
@@ -201,6 +222,34 @@ describe('calculatePiotroskiFScore', () => {
     expect(r.tests).toHaveLength(9)
   })
 
+  it('scales ROA by beginning-of-year assets when a third year is available', () => {
+    // NI 10 / 9; assets 100 (end), 100 (start of year), 50 (start of prior year)
+    const inputs = {
+      ...improving,
+      net_income: 10,
+      net_income_prior: 9,
+      total_assets: 100,
+      total_assets_prior: 100,
+      long_term_debt: 10,
+      long_term_debt_prior: 9,
+    }
+    const test = (r, key) => r.tests.find((t) => t.key === key).pass
+    // year-end assets: ROA 0.10 vs 0.09 improves; LTD/TA 0.10 vs 0.09 rises
+    const yearEnd = calculatePiotroskiFScore(inputs)
+    expect(test(yearEnd, 'roa_improving')).toBe(true)
+    expect(test(yearEnd, 'leverage_down')).toBe(false)
+    // Piotroski's definitions: ROA 10/100 = 0.10 vs 9/50 = 0.18 falls;
+    // LTD / avg assets 10/100 = 0.10 vs 9/75 = 0.12 falls
+    const canonical = calculatePiotroskiFScore({ ...inputs, total_assets_prior2: 50 })
+    expect(test(canonical, 'roa_improving')).toBe(false)
+    expect(test(canonical, 'leverage_down')).toBe(true)
+  })
+
+  it('passes the leverage test for a company with no long-term debt', () => {
+    const r = calculatePiotroskiFScore({ ...improving, long_term_debt: 0, long_term_debt_prior: 0 })
+    expect(r.tests.find((t) => t.key === 'leverage_down').pass).toBe(true)
+  })
+
   it('scores low when fundamentals deteriorate', () => {
     const r = calculatePiotroskiFScore(worsening)
     // every test fails, including OCF > net income (-20 > -10 is false)
@@ -223,16 +272,16 @@ describe('calculateBeneishMScore', () => {
     current_assets_prior: 30,
     ppe: 20,
     ppe_prior: 20,
-    securities: 0,
-    securities_prior: 0,
     depreciation: 5,
     depreciation_prior: 5,
     sga_expense: 10,
     sga_expense_prior: 10,
     total_assets: 100,
     total_assets_prior: 100,
-    total_debt: 30,
-    total_debt_prior: 30,
+    current_liabilities: 20,
+    current_liabilities_prior: 20,
+    long_term_debt: 10,
+    long_term_debt_prior: 10,
     net_income: 10,
     cash_flow_from_ops: 10,
   }
@@ -248,6 +297,45 @@ describe('calculateBeneishMScore', () => {
     expect(r.score).toBe(-2.48)
     expect(r.flagged).toBe(false)
     expect(r.components.tata).toBe(0)
+  })
+
+  it('matches a hand-computed M-score with every index moving', () => {
+    const r = calculateBeneishMScore({
+      net_receivables: 12,
+      net_receivables_prior: 10,
+      sales: 120,
+      sales_prior: 100,
+      cogs: 80,
+      cogs_prior: 60,
+      current_assets: 40,
+      current_assets_prior: 30,
+      ppe: 25,
+      ppe_prior: 20,
+      depreciation: 6,
+      depreciation_prior: 5,
+      sga_expense: 15,
+      sga_expense_prior: 10,
+      total_assets: 130,
+      total_assets_prior: 100,
+      current_liabilities: 30,
+      current_liabilities_prior: 20,
+      long_term_debt: 20,
+      long_term_debt_prior: 10,
+      net_income: 12,
+      cash_flow_from_ops: 8,
+    })
+    const c = r.components
+    expect(c.dsri).toBeCloseTo(1.0, 6) // (12/120) / (10/100)
+    expect(c.gmi).toBeCloseTo(1.2, 6) // 0.40 / 0.3333
+    expect(c.aqi).toBeCloseTo(1.0, 6) // (1 - 65/130) / (1 - 50/100)
+    expect(c.sgi).toBeCloseTo(1.2, 6) // 120 / 100
+    expect(c.depi).toBeCloseTo(1.033333, 5) // (5/25) / (6/31)
+    expect(c.sgai).toBeCloseTo(1.25, 6) // (15/120) / (10/100)
+    expect(c.tata).toBeCloseTo(0.030769, 5) // (12 - 8) / 130
+    expect(c.lvgi).toBeCloseTo(1.282051, 5) // ((30+20)/130) / ((20+10)/100)
+    // -4.84 + 0.92 + 0.6336 + 0.404 + 1.0704 + 0.11883 - 0.215 + 0.14397 - 0.41923
+    expect(r.score).toBe(-2.18)
+    expect(r.flagged).toBe(false)
   })
 
   it('flags large positive accruals', () => {
