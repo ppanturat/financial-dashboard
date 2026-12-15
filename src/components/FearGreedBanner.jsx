@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react'
-import { api } from '../lib/api'
+import { useMacro } from '../hooks/useMarketQueries'
 
 const SEVERITY_MSG = {
   danger: {
@@ -200,22 +199,9 @@ function StatPill({ label, value, accent }) {
 }
 
 export function FearGreedBanner() {
-  const [data, setData] = useState(null)
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    const ctrl = new AbortController()
-    api
-      .macro(ctrl.signal)
-      .then((d) => {
-        setData(d)
-        setLoading(false)
-      })
-      .catch((e) => {
-        if (e.name !== 'AbortError') setLoading(false)
-      })
-    return () => ctrl.abort()
-  }, [])
+  const query = useMacro()
+  const data = query.data ?? null
+  const loading = query.isPending
 
   if (loading)
     return (

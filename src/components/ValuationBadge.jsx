@@ -1,6 +1,5 @@
 // border-top accent only — border-left bleeds as a visible line in flex gaps
-import { useEffect, useState } from 'react'
-import { api } from '../lib/api'
+import { useValuation } from '../hooks/useMarketQueries'
 
 const FLAG_CONFIG = {
   'Deep Discount': {
@@ -31,27 +30,10 @@ const FLAG_CONFIG = {
 }
 
 export function ValuationBadge({ ticker }) {
-  const [data, setData] = useState(null)
-  const [loading, setLoading] = useState(true)
-
-  // fetch valuation with cleanup/abort on ticker change
-  useEffect(() => {
-    if (!ticker) return
-    const ctrl = new AbortController()
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setLoading(true)
-    setData(null)
-    api
-      .valuation(ticker, ctrl.signal)
-      .then((d) => {
-        setData(d)
-        setLoading(false)
-      })
-      .catch((e) => {
-        if (e.name !== 'AbortError') setLoading(false)
-      })
-    return () => ctrl.abort()
-  }, [ticker])
+  const query = useValuation(ticker)
+  const data = query.data ?? null
+  // without a ticker nothing is fetched and the badge stays hidden, as before
+  const loading = !ticker || query.isPending
 
   if (loading || !data || data.error) return null
   if (!data.valuation_flag || !data.current_forward_pe) return null

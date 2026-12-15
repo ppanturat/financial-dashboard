@@ -3,8 +3,7 @@
  * source, timestamp, and the summary provided by yfinance.
  * usage: <StockNewsFeed ticker="AAPL" />
  */
-import { useEffect, useState, useCallback } from 'react'
-import { api } from '../lib/api'
+import { useStockNews } from '../hooks/useMarketQueries'
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -192,36 +191,13 @@ function NewsSkeleton({ count = 4 }) {
 
 // ── Main component ────────────────────────────────────────────────────────────
 export function StockNewsFeed({ ticker }) {
-  const [news, setNews] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
-
-  const load = useCallback(() => {
-    if (!ticker) return
-    const ctrl = new AbortController()
-    setLoading(true)
-    setError(null)
-    api
-      .stockNews(ticker, ctrl.signal)
-      .then((d) => {
-        setNews(d.news ?? [])
-        setLoading(false)
-      })
-      .catch((e) => {
-        if (e.name !== 'AbortError') {
-          setError('Could not load news.')
-          setLoading(false)
-        }
-      })
-    return () => ctrl.abort()
-  }, [ticker])
-
-  // fetch news with cleanup/abort on ticker change
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    const cleanup = load()
-    return cleanup
-  }, [load])
+  const query = useStockNews(ticker)
+  // the refresh button refetches in place; show the skeleton while it runs,
+  // as before (and before any ticker is set, loading stays true)
+  const loading = !ticker || query.isFetching
+  const error = query.isError ? 'Could not load news.' : null
+  const news = query.data?.news ?? []
+  const load = () => query.refetch()
 
   return (
     <section
