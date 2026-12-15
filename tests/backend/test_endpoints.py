@@ -56,6 +56,7 @@ SNAPSHOT_CASES = [
     ("dividends", "/api/dividends?tickers=aapl,%20voo,,BROKEN"),
     ("bulk_prices", "/api/bulk_prices?tickers=AAPL,VOO,BROKEN"),
     ("bulk_sectors", "/api/bulk_sectors?tickers=AAPL,VOO,BROKEN"),
+    ("earnings", "/api/earnings?tickers=AAPL,VOO,BROKEN"),
     ("etf_holdings", "/api/etf-holdings/VOO"),
     ("etf_holdings_broken", "/api/etf-holdings/BROKEN"),
     ("technicals", "/api/technicals/AAPL"),
@@ -117,6 +118,13 @@ def test_broken_ticker_falls_back_safely(client):
 
 def test_bulk_prices_skips_failures(client):
     assert client.get("/api/bulk_prices?tickers=AAPL,BROKEN").json() == {"AAPL": 231.25}
+
+
+def test_earnings_picks_next_upcoming_date(client):
+    assert client.get("/api/earnings?tickers=AAPL,VOO").json() == {
+        "AAPL": {"date": "2099-01-28"},
+        "VOO": {"date": None},
+    }
 
 
 def test_etf_holdings_sorted_by_weight(client):

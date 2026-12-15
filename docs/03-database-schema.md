@@ -122,6 +122,14 @@ Triggers: a new pending follow request notifies the target; accepting notifies t
 
 "Tell me when TICKER goes above/below PRICE". Owner-only RLS, at most 50 open alerts per user. The app checks open alerts against `/api/bulk_prices` every 5 minutes while it's open and sets `triggered_at`/`triggered_price` on a hit, which fires the notification once.
 
+### `notification_settings`
+
+One row per user: `muted_types text[]` (any of the notification types). A before-insert trigger on `notifications` drops muted types, so nothing muted is ever created. Owner-only RLS.
+
+### Earnings reminders
+
+`notify_earnings(ticker, date)` (security definer, signed-in users) makes an `earnings` notification when the ticker is in the caller's watchlist or non-empty holdings and the date is within 7 days. `earnings_reminders_sent` (no client access) remembers each (user, ticker, date), so a report reminds once even after the bell is cleared. The app gets dates from `GET /api/earnings` every 6 hours while open.
+
 ## Demo and seed users
 
 `scripts/seed_demo.py` creates users through the Auth admin API and marks them in `auth.users.raw_app_meta_data` (only the service-role key can set this): `{"seed": true}` for every seeded user, plus `"demo": true` for the shared demo login. Migration `20261215020000_demo_account.sql` adds:

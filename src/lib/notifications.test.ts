@@ -1,6 +1,13 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
-import { describe as describeNote, directionFor, targetPath, timeAgo } from './notifications'
+import {
+  daysUntil,
+  describe as describeNote,
+  directionFor,
+  earningsWhen,
+  targetPath,
+  timeAgo,
+} from './notifications'
 import { isAlertHit } from '../hooks/usePriceAlerts'
 import type { AppNotification } from '../types/db'
 
@@ -82,5 +89,28 @@ describe('price alerts', () => {
     expect(isAlertHit({ direction: 'below', target_price: 100 }, 101)).toBe(false)
     expect(isAlertHit({ direction: 'below', target_price: 100 }, NaN)).toBe(false)
     expect(isAlertHit({ direction: 'below', target_price: 100 }, 0)).toBe(false)
+  })
+})
+
+describe('earnings reminders', () => {
+  const now = new Date(2026, 11, 15, 22, 30) // local time, late evening
+  it('counts whole local days', () => {
+    expect(daysUntil('2026-12-15', now)).toBe(0)
+    expect(daysUntil('2026-12-16', now)).toBe(1)
+    expect(daysUntil('2027-01-01', now)).toBe(17)
+    expect(daysUntil('2026-12-10', now)).toBe(-5)
+  })
+
+  it('says when', () => {
+    expect(earningsWhen('2026-12-15', now)).toBe('today')
+    expect(earningsWhen('2026-12-16', now)).toBe('tomorrow')
+    expect(earningsWhen('2026-12-20', now)).toBe('in 5 days')
+    expect(earningsWhen('2027-01-28', now)).toBe('on Jan 28')
+  })
+
+  it('describes and links an earnings notification', () => {
+    const n = note({ type: 'earnings', actor: null, data: { ticker: 'NVDA', date: '2099-01-01' } })
+    expect(describeNote(n)).toEqual({ who: 'NVDA', text: 'reports earnings on Jan 1' })
+    expect(targetPath(n)).toBe('/stock/NVDA')
   })
 })

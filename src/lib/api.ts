@@ -43,6 +43,11 @@ export const api = {
       `/bulk_sectors?tickers=${encodeURIComponent(tickers)}`,
       signal,
     ),
+  earnings: (tickers: string, signal?: AbortSignal) =>
+    get<Record<string, { date: string | null }>>(
+      `/earnings?tickers=${encodeURIComponent(tickers)}`,
+      signal,
+    ),
   financials: (ticker: string, signal?: AbortSignal) =>
     get<Financials>(`/financials/${ticker}`, signal),
   valuation: (ticker: string, signal?: AbortSignal) =>

@@ -8,6 +8,7 @@ import { useSearch } from './hooks/useSearch'
 import { useModal } from './hooks/useModal'
 import { useSocial } from './hooks/useSocial'
 import { usePriceAlertChecker } from './hooks/usePriceAlerts'
+import { useEarningsReminders } from './hooks/useEarningsReminders'
 
 import { AuthPage } from './pages/AuthPage'
 import { SetNewPasswordPage } from './pages/SetNewPasswordPage'
@@ -126,6 +127,7 @@ export default function App() {
   const search = useSearch()
   const social = useSocial(session)
   usePriceAlertChecker(session)
+  useEarningsReminders(session)
   const searchRef = useRef(null)
 
   // auto-select first folder on load. kept as an effect (not derived at

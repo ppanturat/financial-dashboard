@@ -4,7 +4,10 @@ import { useNavigate } from 'react-router'
 import {
   Bell,
   BellRing,
+  CalendarClock,
   Check,
+  ChevronLeft,
+  Settings,
   TrendingDown,
   TrendingUp,
   UserCheck,
@@ -12,7 +15,8 @@ import {
   X,
 } from 'lucide-react'
 import { useNotifications } from '../hooks/useNotifications'
-import { describe, targetPath, timeAgo } from '../lib/notifications'
+import { useNotificationSettings } from '../hooks/useNotificationSettings'
+import { describe, MUTABLE_TYPES, targetPath, timeAgo } from '../lib/notifications'
 import type { AppNotification, FollowRequest } from '../types/db'
 import { Avatar } from './Avatar'
 import styles from './NotificationBell.module.css'
@@ -23,7 +27,11 @@ interface SocialLike {
   reload: () => Promise<void>
 }
 
+/** notifications about a stock (not a person) show an icon instead of an avatar */
+const isStockNote = (n: AppNotification) => n.type === 'price_alert' || n.type === 'earnings'
+
 function TypeIcon({ n }: { n: AppNotification }) {
+  if (n.type === 'earnings') return <CalendarClock size={20} aria-hidden="true" />
   if (n.type === 'price_alert')
     return n.data.direction === 'below' ? (
       <TrendingDown size={20} aria-hidden="true" />
@@ -64,6 +72,8 @@ export function NotificationBell({
     refresh,
   } = useNotifications(session)
   const [open, setOpen] = useState(false)
+  const [showSettings, setShowSettings] = useState(false)
+  const settings = useNotificationSettings(session)
   const wrapRef = useRef<HTMLDivElement>(null)
   const navigate = useNavigate()
 
@@ -85,10 +95,11 @@ export function NotificationBell({
   const toggle = () => {
     const next = !open
     setOpen(next)
+    setShowSettings(false)
     if (next) {
       refresh()
       // new follows change what the Network tab shows; bring it up to date
-      if (notifications.some((n) => !n.read_at && n.type !== 'price_alert')) social.reload()
+      if (notifications.some((n) => !n.read_at && !isStockNote(n))) social.reload()
     }
   }
 
@@ -131,22 +142,72 @@ export function NotificationBell({
       {open && (
         <div className={styles.panel} role="dialog" aria-label="Notifications">
           <div className={styles.panelHead}>
-            <span className={styles.title}>Notifications</span>
-            <div className={styles.headActions}>
-              {unreadCount > 0 && (
-                <button type="button" className={styles.textBtn} onClick={markAllRead}>
-                  Mark all read
+            {showSettings ? (
+              <>
+                <button
+                  type="button"
+                  className={styles.iconBtn}
+                  onClick={() => setShowSettings(false)}
+                  aria-label="Back to notifications"
+                >
+                  <ChevronLeft size={18} aria-hidden="true" />
                 </button>
-              )}
-              {notifications.length > 0 && (
-                <button type="button" className={styles.textBtn} onClick={clearAll}>
-                  Clear
-                </button>
-              )}
-            </div>
+                <span className={styles.title}>Notify me about</span>
+              </>
+            ) : (
+              <>
+                <span className={styles.title}>Notifications</span>
+                <div className={styles.headActions}>
+                  {unreadCount > 0 && (
+                    <button type="button" className={styles.textBtn} onClick={markAllRead}>
+                      Mark all read
+                    </button>
+                  )}
+                  {notifications.length > 0 && (
+                    <button type="button" className={styles.textBtn} onClick={clearAll}>
+                      Clear
+                    </button>
+                  )}
+                  {!settings.unavailable && (
+                    <button
+                      type="button"
+                      className={styles.iconBtn}
+                      onClick={() => setShowSettings(true)}
+                      aria-label="Notification settings"
+                      title="Settings"
+                    >
+                      <Settings size={18} aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+              </>
+            )}
           </div>
 
-          {loading ? (
+          {showSettings ? (
+            <ul className={styles.settings}>
+              {MUTABLE_TYPES.map((t) => {
+                const on = !settings.isMuted(t.type)
+                return (
+                  <li key={t.type}>
+                    <label className={styles.settingRow}>
+                      <span className={styles.settingText}>
+                        <span>{t.label}</span>
+                        {'hint' in t && <span className={styles.settingHint}>{t.hint}</span>}
+                      </span>
+                      <input
+                        type="checkbox"
+                        role="switch"
+                        className={styles.switch}
+                        checked={on}
+                        onChange={() => settings.toggle(t.type)}
+                      />
+                    </label>
+                  </li>
+                )
+              })}
+            </ul>
+          ) : loading ? (
             <p className={styles.empty}>Loading…</p>
           ) : unavailable ? (
             <p className={styles.empty}>Notifications aren't available right now.</p>
@@ -155,7 +216,7 @@ export function NotificationBell({
               <Bell size={28} aria-hidden="true" />
               <p>You're all caught up.</p>
               <p className={styles.hint}>
-                Follow requests, friends' trades and your price alerts show up here.
+                Follow requests, friends' trades, earnings dates and your price alerts show up here.
               </p>
             </div>
           ) : (
@@ -170,7 +231,7 @@ export function NotificationBell({
                   <li key={n.id} className={`${styles.item} ${n.read_at ? '' : styles.unread}`}>
                     <button type="button" className={styles.itemMain} onClick={() => go(n)}>
                       <span className={styles.avatar}>
-                        {n.type === 'price_alert' ? (
+                        {isStockNote(n) ? (
                           <span className={styles.alertIcon}>
                             <TypeIcon n={n} />
                           </span>
@@ -181,7 +242,7 @@ export function NotificationBell({
                             size={36}
                           />
                         )}
-                        {n.type !== 'price_alert' && (
+                        {!isStockNote(n) && (
                           <span className={styles.typeDot}>
                             <SmallIcon n={n} />
                           </span>

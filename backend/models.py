@@ -144,6 +144,15 @@ BulkPricesResponse = dict[str, float]
 BulkSectorsResponse = dict[str, SectorInfo]
 
 
+class Earnings(_Model):
+    date: str | None = Field(
+        None, description="Next earnings date (YYYY-MM-DD), or null if none is scheduled"
+    )
+
+
+EarningsResponse = dict[str, Earnings]
+
+
 # ── news ─────────────────────────────────────────────────────────────────────
 
 

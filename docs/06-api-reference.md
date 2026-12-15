@@ -56,6 +56,10 @@ Sector lookup for multiple tickers at once.
 
 ## Market-wide
 
+### `GET /api/earnings?tickers=AAPL,MSFT`
+
+Next scheduled earnings date per ticker: `{"AAPL": {"date": "2027-01-28"}, "VOO": {"date": null}}`. ETFs and tickers with nothing scheduled get `null`. Cached like fundamentals (6 h). Used for the bell's earnings reminders.
+
 ### `GET /api/macro`
 Fear & Greed sentiment gauge. Computes a 0–100 score from VOO's deviation from its 200-day moving average (60% weight) and 14-day RSI (40% weight), plus an authoritative `label`/`severity` with override rules for extreme readings.
 → `{ fear_greed_score, label, severity, dma_deviation, rsi14 }`
