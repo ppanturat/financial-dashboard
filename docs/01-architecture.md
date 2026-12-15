@@ -11,7 +11,7 @@ How the pieces fit together. For where each file lives, see the [File Map](./02-
 | Build | Vite 8 | dev server and production bundle; each tab is its own lazily loaded chunk |
 | Routing | React Router 7 | the tab and the market ticker live in the URL (see [URLs](#urls)) |
 | Server state | TanStack Query 5 | market data fetching, caching and de-duplication |
-| Styling | Plain CSS (`src/styles/`) plus CSS Modules for the layout and notification components | design tokens in `variables.css`, see [Design System](./04-design-system.md) |
+| Styling | Plain CSS (`src/styles/`) plus CSS Modules for the layout, notification and theme components | design tokens in `variables.css`, light and dark themes; see [Design System](./04-design-system.md) |
 | Charts | Recharts | price, allocation, growth and dividend charts |
 | Icons | lucide-react | |
 | Backend | FastAPI (Python 3.12) | `backend/` package, one router per area, served through `api/index.py` |

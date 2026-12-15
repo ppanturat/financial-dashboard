@@ -53,7 +53,11 @@ The stack was kept (React + Vite, FastAPI + yfinance, Supabase, Vercel) and mode
   - TanStack Query for market data.
 - **Accounts:** invite-only sign-up through a Supabase auth hook, plus a seeded demo account that resets nightly and can't touch real users.
 - **Features:** a notification bell, price alerts and earnings reminders.
-- **Redesign:** a new type scale and fonts, layouts for every screen size with a phone tab bar, and Lucide icons in place of emoji.
+- **Redesign:**
+  - a new type scale and fonts,
+  - layouts for every screen size, with a phone tab bar,
+  - Lucide icons in place of emoji,
+  - a dark mode that follows the system setting or a header toggle.
 - **Math audit:** the quant model inputs and formulas were checked against the original papers (Altman 1968, Piotroski 2000, Beneish 1999) and corrected where they differed.
 - **Repo layout:** `src/` was reorganised by feature (`src/features/*`), and pages were renamed to `*Page` (`MarketView` → `MarketPage`, `PortfolioView` → `PortfolioPage`, `SocialView` → `NetworkPage`, `GlobalIntelligence` → `NewsPage`).
 - **Hosting:** `vercel.json` now pins `"framework": "vite"`, after Vercel mis-detected React Router as the framework and failed the build.

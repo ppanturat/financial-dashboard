@@ -15,8 +15,8 @@ src/
     auth/         sign in, sign up, password reset
   components/
     layout/       Header, Sidebar, BottomNav
-    ui/           small shared pieces: Avatar, ConfirmModal, EmptyState, Logo
-  lib/            API client, Supabase client, formatters, metric definitions
+    ui/           small shared pieces: Avatar, ConfirmModal, EmptyState, Logo, ThemeToggle
+  lib/            API client, Supabase client, theme, formatters, metric definitions
   types/          shared TypeScript types for API responses and database rows
   styles/         global CSS (index.css imports the rest in order)
   test/           test helpers
@@ -124,6 +124,8 @@ The formulas are explained in [Scoring and Quant Models](./11-scoring-and-quant-
 | `components/layout/BottomNav.tsx` | phone tab bar |
 | `components/ui/ConfirmModal.tsx`, `useModal.ts` | the "are you sure?" dialog and its state |
 | `components/ui/Avatar.tsx`, `EmptyState.tsx`, `Logo.tsx` | small shared pieces |
+| `components/ui/ThemeToggle.tsx` | light/dark switch in the header |
+| `lib/theme.ts` | theme state (`useTheme`, `setTheme`), chart colours and the hex → token mapping for dark mode |
 | `lib/api.ts` | the only `fetch` to the backend, one method per endpoint |
 | `lib/supabaseClient.ts` | Supabase client, or a no-op fallback when env vars are missing |
 | `lib/formatters.ts` | currency, number and THB conversion helpers |

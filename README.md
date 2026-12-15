@@ -34,7 +34,7 @@ _Screenshots use made-up sample data, not live prices._
 - **Network:** profiles, follow requests, public or private portfolios, a feed of friends' trades, and shareable friend portfolio links (`/u/username`).
 - **News:** ranked market headlines and a Fear & Greed gauge.
 - **Notifications:** follow activity, friends' trades, price alerts and earnings reminders, each type mutable.
-- **Works on any screen:** a sidebar on desktop and a bottom tab bar on phones. Every tab, stock and profile has its own URL.
+- **Works on any screen,** in light or dark mode: a sidebar on desktop and a bottom tab bar on phones. Every tab, stock and profile has its own URL.
 - **Invite-only sign-up,** plus a shared demo account.
 
 How each score is calculated is documented in [Scoring and Quant Models](./docs/11-scoring-and-quant-models.md).

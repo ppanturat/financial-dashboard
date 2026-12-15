@@ -107,4 +107,5 @@ Database triggers create notifications, so a browser can't fake one. The setting
 
 - **Wide screens:** a sidebar with the four tabs and the folder list. It collapses to icons, and the choice is remembered.
 - **Below 1024 px:** a bottom tab bar, with the folder list in a drawer opened from the header.
+- **Dark mode:** the header toggle switches between light and dark. Until it's used, the app follows the system setting.
 - **Navigation:** the tab, ticker and viewed profile are in the URL, so browser back/forward and shared links work. See [Architecture → URLs](./01-architecture.md#urls).
