@@ -1,4 +1,4 @@
-/* Inter is loaded in index.html (<link>, so it downloads in parallel with the CSS) */
+/* The font is loaded in index.html (<link>, so it downloads in parallel with the CSS) */
 
 /* ==========================================================================
    APP STYLESHEET
@@ -30,10 +30,10 @@
 
 /* ── design tokens ──────────────────────────────── */
 :root {
-  /* Inter: built for screens, tall x-height and tabular figures, so prices
-     line up in columns. One family for everything keeps the UI calm. */
+  /* Plus Jakarta Sans: modern and friendly, open shapes that stay readable
+     at small sizes, and tabular figures so prices line up in columns. */
   --font-body:
-    'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-heading: var(--font-body);
 
   /* type scale: 12px (uppercase micro labels) is the smallest text in the app */
