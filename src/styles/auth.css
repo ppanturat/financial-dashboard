@@ -1,28 +1,4 @@
 /* ==========================================================================
-   APP STYLESHEET
-   --------------------------------------------------------------------------
-   Structure:
-   1. Design Tokens
-   2. Base / Reset
-   3. Layout
-   4. Sidebar
-   5. Header & Navigation
-   6. Search
-   7. Content Sections
-   8. Shared Components
-   9. Modals
-   10. Authentication
-   11. Utilities
-   12. Responsive Rules
-
-   Refactor goals:
-   - Easier navigation
-   - Lower selector duplication
-   - Consistent spacing / naming
-   - Predictable responsive structure
-   ========================================================================== */
-
-/* ==========================================================================
    10. AUTHENTICATION
    ========================================================================== */
 
