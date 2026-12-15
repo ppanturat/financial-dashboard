@@ -8,7 +8,7 @@ What every source file does and how it connects to the rest of the app.
 |---|---|
 | `src/main.jsx` | React root. Wraps `<App />` in an error boundary that catches render crashes and shows a fallback instead of a blank white screen. |
 | `src/App.jsx` | The whole app's state and routing lives here. Owns the active tab, active ticker/folder, and wires every hook to every page. Decides which top-level page renders: `AuthPage`, `SetNewPasswordPage`, or the main dashboard (`MarketView` / `PortfolioView` / `SocialView` behind `Sidebar` + `Header`). |
-| `api/index.py` | The entire backend. One file, no routers/blueprints — every endpoint is a `@app.get(...)` function. |
+| `api/index.py` | Vercel entrypoint. Puts the repo root on `sys.path` and exposes `app` from `backend/main.py`. |
 
 ## Pages (`src/pages/`)
 
@@ -92,14 +92,21 @@ Loaded via `@import` chain: `src/App.css` imports everything in order (tokens fi
 | `responsive.css` | breakpoints (1280 / 960 / 768 / 480 / 360px) |
 | `new-features.css` | trade button colors and other recent additions — a catch-all for newer styles not yet sorted into the files above |
 
-## Backend (`api/index.py`)
+## Backend (`backend/`)
 
-Single file. Roughly top-to-bottom:
+`api/index.py` is only the Vercel entrypoint; the code lives in the `backend/` package at the repo root (outside `api/`, because Vercel turns every `.py` file in `api/` into its own function).
 
-1. Imports + FastAPI app + CORS (wide open — this backend serves no user-specific data, only public market data, so there's nothing to protect with strict CORS)
-2. `_clean_text` / `_parse_news` — strips HTML from Yahoo's raw news feed, normalizes fields
-3. `_calc_rsi` — shared RSI calculation (used by both `/api/macro`'s Fear & Greed gauge and available for reuse)
-4. One `@app.get` function per endpoint — see [API Reference](./06-api-reference.md) for the full list
+| File | Purpose |
+|---|---|
+| `backend/main.py` | builds the FastAPI app: CORS, yfinance tz-cache location, and `include_router` for each router |
+| `backend/helpers.py` | `SECTOR_MAP` / `normalise_sector` and `sf` (safe rounded float, filters NaN/inf) |
+| `backend/quant.py` | `_build_quant_model_inputs`: raw inputs for Altman Z, Piotroski F and Beneish M from the last two annual statements |
+| `backend/routers/market.py` | `/api/search/{query}`, `/api/macro` (Fear & Greed gauge, `_calc_rsi`) |
+| `backend/routers/stocks.py` | `/api/data/{ticker}`, `/api/etf-holdings/{ticker}`, `/api/technicals/{ticker}`, `/api/financials/{ticker}`, `/api/valuation/{ticker}` |
+| `backend/routers/portfolio.py` | `/api/dividends`, `/api/bulk_prices`, `/api/bulk_sectors` |
+| `backend/routers/news.py` | `/api/news/{ticker}`, `/api/market-news`, plus `_clean_text` / `_parse_news` |
+
+See [API Reference](./06-api-reference.md) for what each endpoint returns.
 
 ## Root-level files
 

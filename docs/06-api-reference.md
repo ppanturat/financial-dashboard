@@ -1,6 +1,6 @@
 # API Reference
 
-The FastAPI backend (`api/index.py`). All endpoints are `GET`, all params are query/path params (no request bodies anywhere), and every response is JSON. Base path: `/api` in production, `http://localhost:8000/api` in local dev — see `src/lib/api.js`.
+The FastAPI backend (`backend/`, served through `api/index.py`). All endpoints are `GET`, all params are query/path params (no request bodies anywhere), and every response is JSON. Base path: `/api` in production, `http://localhost:8000/api` in local dev — see `src/lib/api.js`.
 
 There's no authentication on this backend — it never touches user data, only public market data. User-scoped data (portfolios, follows, etc.) goes through Supabase directly, not through this API.
 

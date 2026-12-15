@@ -13,7 +13,7 @@ export function useStockData(ticker, timeframe) {
   const [loadingExtra, setLoadingExtra] = useState(false)
 
   // raw inputs for the Altman Z / Piotroski F / Beneish M quant models —
-  // each is either a fully-populated object or null (see api/index.py's
+  // each is either a fully-populated object or null (see backend/quant.py's
   // _build_quant_model_inputs, which never returns a partial object)
   const [altmanInputs, setAltmanInputs] = useState(null)
   const [piotroskiInputs, setPiotroskiInputs] = useState(null)

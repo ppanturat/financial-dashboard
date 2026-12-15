@@ -8,7 +8,7 @@
 | Build tool | Vite 8 | dev server + production bundler |
 | Styling | Plain CSS (`src/styles/*.css`) + inline `style={{}}` for dynamic/one-off styling | no Tailwind, no CSS-in-JS, no CSS modules |
 | Charts | Recharts | pie, line, bar, area charts throughout |
-| Backend framework | FastAPI (Python) | single file, `api/index.py` |
+| Backend framework | FastAPI (Python) | `backend/` package (one router per area), served through `api/index.py` |
 | Market data | `yfinance` | scrapes/queries Yahoo Finance, no API key needed, no other data provider |
 | Database | Supabase Postgres | also provides authentication |
 | Auth | Supabase Auth | email/password, session stored client-side, RLS enforces access control server-side |
@@ -44,7 +44,7 @@ Two completely separate backends, and the frontend talks to both directly:
 }
 ```
 
-- Anything under `/api/*` is routed to `api/index.py`, which Vercel runs as a Python serverless function.
+- Anything under `/api/*` is routed to `api/index.py`, which Vercel runs as a Python serverless function. That file only imports `app` from the `backend/` package.
 - Everything else falls through to `index.html` — this is what makes client-side routing work (there's no server-side router; `App.jsx` decides what to show based on React state, not URL paths).
 - Static assets (`/assets/*`) are served directly from the Vite build output.
 
@@ -57,7 +57,7 @@ In local development this split is simulated by running two separate processes: 
 | `VITE_SUPABASE_URL` | frontend (`src/lib/supabaseClient.js`) | Supabase project URL |
 | `VITE_SUPABASE_ANON_KEY` | frontend | Supabase anon/public key — safe to expose client-side, RLS does the actual access control |
 
-The backend currently needs no environment variables — `yfinance` requires no API key. `python-dotenv` is imported in `api/index.py` in case that changes later.
+The backend currently needs no environment variables — `yfinance` requires no API key. `python-dotenv` is loaded in `backend/main.py` in case that changes later.
 
 If Supabase env vars are missing, `supabaseClient.js` falls back to a **noop client** that returns real `Promise.resolve({ data: null, error })` shapes from every method instead of `undefined`/throwing — this means the app doesn't crash when misconfigured, it just fails auth gracefully with a clear error message instead of an infinite loading spinner.
 
