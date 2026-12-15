@@ -1,4 +1,6 @@
 import { CircleAlert, CircleCheck, OctagonAlert, TriangleAlert } from 'lucide-react'
+import type { ReactNode } from 'react'
+import type { CheckResult, RedFlagResult } from '../lib/assessmentEngine'
 // border-top accent only — border-left floats visibly in flex gaps between cards
 const SEVERITY = {
   danger: {
@@ -31,7 +33,14 @@ const SEVERITY = {
   },
 }
 
-function AlertCard({ severity, title, text, children }) {
+interface AlertCardProps {
+  severity: CheckResult['severity']
+  title: string
+  text: string
+  children?: ReactNode
+}
+
+function AlertCard({ severity, title, text, children }: AlertCardProps) {
   const cfg = SEVERITY[severity] ?? SEVERITY.caution
 
   return (
@@ -78,17 +87,17 @@ function AlertCard({ severity, title, text, children }) {
   )
 }
 
-export function AdoptionCheckCard({ result }) {
+export function AdoptionCheckCard({ result }: { result: CheckResult | null }) {
   if (!result) return null
   return <AlertCard severity={result.severity} title={result.title} text={result.text} />
 }
 
-function formatRunway(runway) {
+function formatRunway(runway: number | null) {
   if (runway == null) return null
   return `${runway.toFixed(1)} years (${Math.round(runway * 12)} months)`
 }
 
-export function TerminalRedFlagCard({ result }) {
+export function TerminalRedFlagCard({ result }: { result: RedFlagResult | null }) {
   if (!result) return null
   const runwayStr = result.runway != null ? formatRunway(result.runway) : null
   return (
@@ -132,7 +141,12 @@ export function TerminalRedFlagCard({ result }) {
   )
 }
 
-export function AssessmentModulesAB({ adoption, redFlag }) {
+interface AssessmentModulesABProps {
+  adoption: CheckResult | null
+  redFlag: RedFlagResult | null
+}
+
+export function AssessmentModulesAB({ adoption, redFlag }: AssessmentModulesABProps) {
   if (!adoption && !redFlag) return null
   return (
     <div

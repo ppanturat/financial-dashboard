@@ -10,14 +10,14 @@ The research screen. State lives in `useFolders` (which folder/ticker is active)
 
 **Scoring — two cards, one source of truth.** `MetricsSummaryCard` and `RuleBasedAssessmentCard` both display a score and verdict for the same 5 core metrics (war chest ratio, FCF, gross margin, forward P/E, revenue YoY). They used to run two *independent* scoring formulas and could disagree on the same ticker — this was a real bug, fixed by making `metricsSummary.js`'s `generateMetricsSummary()` the single canonical source; `RuleBasedAssessmentCard` now calls it directly for its score/verdict/color, and only adds its own narrative "sweep" bullet points and Bear/Bull probability text on top.
 
-**Technical Trigger** (`TechnicalSignalCard.jsx`) — a separate, purely technical (not fundamental) signal: `evaluateBuySignal(ticker)` returns `true` only if all three hold:
+**Technical Trigger** (`TechnicalSignalCard.tsx`) — a separate, purely technical (not fundamental) signal: `evaluateBuySignal(ticker)` returns `true` only if all three hold:
 1. 14-day RSI (Wilder-smoothed) crossed from below 30 to above 30 within the last 3 trading days
 2. current price is above the 50-day SMA
 3. today's volume is at least 110% of the trailing 20-day average
 
 Backed by `GET /api/technicals/{ticker}` (50 days of close/volume) and computed client-side in `assessmentEngine.js`. Each of the 3 criteria has its own info tooltip explaining what it measures and what counts as good/bad.
 
-**Adoption Reality Check / Terminal Red Flag Sweep** (`AdoptionRedFlagCards.jsx`) — two independent rule-based checks (revenue growth vs R&D spend; cash runway vs FCF burn), rendered side-by-side via `AssessmentModulesAB` with `align-items: stretch` so both cards match height regardless of text length. Either, both, or neither can trigger depending on the ticker.
+**Adoption Reality Check / Terminal Red Flag Sweep** (`AdoptionRedFlagCards.tsx`) — two independent rule-based checks (revenue growth vs R&D spend; cash runway vs FCF burn), rendered side-by-side via `AssessmentModulesAB` with `align-items: stretch` so both cards match height regardless of text length. Either, both, or neither can trigger depending on the ticker.
 
 **Fear & Greed gauge** (`FearGreedBanner.jsx`) — a simplified two-factor sentiment index using VOO (S&P 500 ETF) as a market proxy: 60% weight on deviation from the 200-day moving average, 40% weight on 14-day RSI. This is *not* CNN's actual Fear & Greed Index (which uses 7 factors including VIX, put/call ratio, junk bond spreads) — it's a lightweight approximation with the same 0–100 scale and similar labels. The backend computes one authoritative `label` (Extreme Fear → Extreme Greed, plus Neutral-Bullish/Neutral-Bearish for the middle band) and the frontend displays that same label everywhere in the widget — this used to be computed twice (once server-side with override logic, once client-side from raw score buckets) and could show two different zone labels in the same widget; fixed by removing the duplicate client-side computation.
 
@@ -37,7 +37,7 @@ One merged tab — this used to be two separate tabs ("Network" for the activity
 
 **Profile header** — avatar, name, username, Edit Profile button, and 4 stats. Following/Followers/Portfolios are all click-to-reveal — clicking any of them opens a `ListModal` with that specific list, rather than showing all three lists inline at all times (which was the original, much longer layout). Portfolios opens the same privacy-toggle UI that used to be its own always-visible card.
 
-**Investor search** moved from an inline card into the top header bar (`InvestorSearchBar.jsx`), in the same visual slot the ticker search occupies on Market View — searches the already-loaded `profiles` list client-side (no debounce needed, unlike ticker search which hits the backend).
+**Investor search** moved from an inline card into the top header bar (`InvestorSearchBar.tsx`), in the same visual slot the ticker search occupies on Market View — searches the already-loaded `profiles` list client-side (no debounce needed, unlike ticker search which hits the backend).
 
 **Feed** (`NetworkFeed.jsx`) — shows recent buy/sell activity from people you follow. Each item shows the price the trade happened at (top-right, labeled "bought at"/"sold at") and the live price + live P&L (next to each other, in the detail row) — these two used to be swapped (live price was top-right, trade price wasn't shown at all), fixed so users can actually compare entry price against current price.
 

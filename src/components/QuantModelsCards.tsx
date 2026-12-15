@@ -5,15 +5,27 @@
 // academic composite models, not continuous metrics on the same scale.
 //
 // border-top accent only — border-left floats visibly in flex gaps between
-// cards (same convention as AdoptionRedFlagCards.jsx / ValuationBadge.jsx).
+// cards (same convention as AdoptionRedFlagCards.tsx / ValuationBadge.tsx).
 import {
   calculateAltmanZScore,
   calculatePiotroskiFScore,
   calculateBeneishMScore,
 } from '../lib/assessmentEngine'
 import { Check, X } from 'lucide-react'
+import type { PiotroskiTest } from '../lib/assessmentEngine'
+import type { AltmanInputs, BeneishInputs, PiotroskiInputs } from '../types/api'
 
-function QuantCard({ badge, title, color, mainValue, mainLabel, text, footnote }) {
+interface QuantCardProps {
+  badge: string
+  title: string
+  color: string
+  mainValue: string
+  mainLabel: string
+  text: string
+  footnote: string
+}
+
+function QuantCard({ badge, title, color, mainValue, mainLabel, text, footnote }: QuantCardProps) {
   return (
     <div
       style={{
@@ -100,7 +112,7 @@ function QuantCard({ badge, title, color, mainValue, mainLabel, text, footnote }
   )
 }
 
-function PiotroskiTestList({ tests }) {
+function PiotroskiTestList({ tests }: { tests: PiotroskiTest[] }) {
   return (
     <div
       style={{
@@ -133,7 +145,21 @@ function PiotroskiTestList({ tests }) {
   )
 }
 
-export function QuantModelsCards({ altmanInputs, piotroskiInputs, beneishInputs, isEtf, loading }) {
+interface QuantModelsCardsProps {
+  altmanInputs: AltmanInputs | null
+  piotroskiInputs: PiotroskiInputs | null
+  beneishInputs: BeneishInputs | null
+  isEtf: boolean
+  loading: boolean
+}
+
+export function QuantModelsCards({
+  altmanInputs,
+  piotroskiInputs,
+  beneishInputs,
+  isEtf,
+  loading,
+}: QuantModelsCardsProps) {
   if (isEtf || loading) return null
 
   const z = calculateAltmanZScore(altmanInputs)

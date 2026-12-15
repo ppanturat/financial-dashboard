@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import type { Session } from '@supabase/supabase-js'
+import type { Timeframe } from '../types/api'
 import { useStockData } from '../hooks/useStockData'
 import { PriceRow } from '../components/PriceRow'
 import { PriceAlerts } from '../components/PriceAlerts'
@@ -14,8 +16,14 @@ import { TechnicalSignalCard } from '../components/TechnicalSignalCard'
 import { QuantModelsCards } from '../components/QuantModelsCards'
 import { runAdoptionCheck, runTerminalRedFlagSweep } from '../lib/assessmentEngine'
 
-export function MarketView({ activeTicker, foldersLoading, session }) {
-  const [timeframe, setTimeframe] = useState('1M')
+interface MarketViewProps {
+  activeTicker: string
+  foldersLoading: boolean
+  session: Session | null
+}
+
+export function MarketView({ activeTicker, foldersLoading, session }: MarketViewProps) {
+  const [timeframe, setTimeframe] = useState<Timeframe>('1M')
   const [profileOpen, setProfileOpen] = useState(false)
   const stock = useStockData(activeTicker, timeframe)
   const isEtf = stock.quoteType === 'ETF'

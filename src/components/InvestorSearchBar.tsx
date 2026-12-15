@@ -1,14 +1,15 @@
 import { useState, useRef, useEffect } from 'react'
 import { Search, X } from 'lucide-react'
+import type { useSocial } from '../hooks/useSocial'
 
-export function InvestorSearchBar({ social }) {
+export function InvestorSearchBar({ social }: { social: ReturnType<typeof useSocial> }) {
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
-  const wrapRef = useRef(null)
+  const wrapRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const fn = (e) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target)) setOpen(false)
+    const fn = (e: MouseEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false)
     }
     document.addEventListener('mousedown', fn)
     return () => document.removeEventListener('mousedown', fn)
