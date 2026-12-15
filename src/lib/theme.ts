@@ -92,7 +92,7 @@ export function useChartColors() {
   return CHART_COLORS[theme]
 }
 
-/* The scoring code in src/lib returns light-theme hex colors. themeColor()
+/* The scoring code in src/features/market returns light-theme hex colors. themeColor()
    swaps a known hex for its CSS token, so it adapts to dark mode. */
 const HEX_TOKENS: Record<string, string> = {
   '#16a34a': 'green',

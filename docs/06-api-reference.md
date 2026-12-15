@@ -1,6 +1,6 @@
 # API Reference
 
-The FastAPI backend (`backend/`, served through `api/index.py`). All endpoints are `GET`, all params are query/path params (no request bodies anywhere), and every response is JSON. Base path: `/api` in production, `http://localhost:8000/api` in local dev — see `src/lib/api.js`.
+The FastAPI backend (`backend/`, served through `api/index.py`). All endpoints are `GET`, all params are query/path params (no request bodies anywhere), and every response is JSON. Base path: `/api` in production, `http://localhost:8000/api` in local dev — see `src/lib/api.ts`.
 
 Every response has a Pydantic model in `backend/models.py`, so the full schemas are at `/docs` (Swagger UI) when running locally.
 
@@ -12,9 +12,9 @@ Every response has a Pydantic model in `backend/models.py`, so the full schemas 
 
 | Endpoints | Fresh for | Stale allowed |
 |---|---|---|
-| `/data`, `/bulk_prices`, `/macro` | 60 s | 5 min |
+| `/data`, `/bulk_prices`, `/macro`, `/history` (1D, 1W) | 60 s | 5 min |
 | `/news`, `/market-news` | 10 min | 30 min |
-| `/technicals` | 15 min | 1 h |
+| `/technicals`, `/history` (1M+) | 15 min | 1 h |
 | `/financials`, `/valuation`, `/etf-holdings`, `/dividends`, `/bulk_sectors` | 6 h | 24 h |
 | `/search` | 24 h | 24 h |
 
@@ -31,7 +31,7 @@ The main Market View payload: price chart, key metrics, ETF holdings (if applica
 → `{ quoteType, chart: [{timestamp, price}], metrics: {...}, description, ... }`
 
 ### `GET /api/technicals/{ticker}`
-Last 50 trading days of close price + volume, oldest first. Used exclusively by the frontend's Technical Trigger Module (`evaluateTechnicalSignal` in `assessmentEngine.js`) to compute RSI/SMA/volume signals client-side.
+Last 50 trading days of close price + volume, oldest first. Used exclusively by the frontend's Technical Trigger Module (`evaluateTechnicalSignal` in `src/features/market/assessmentEngine.ts`) to compute RSI/SMA/volume signals client-side.
 → `{ dates: [...], closes: [...], volumes: [...] }`
 
 ### `GET /api/financials/{ticker}`
@@ -53,6 +53,9 @@ Live prices for multiple tickers in one call — used by Portfolio View and the 
 
 ### `GET /api/bulk_sectors?tickers=AAPL,MSFT`
 Sector lookup for multiple tickers at once.
+
+### `GET /api/history?tickers=AAPL,MSFT&range=1M`
+Closing prices per ticker, oldest first, for the portfolio growth chart. `range` is `1D`, `1W`, `1M`, `3M` or `1Y`. Tickers with no history are left out, and the chart prices those at their live price. Cached like prices for 1D/1W and like technicals for longer ranges.
 
 ## Market-wide
 

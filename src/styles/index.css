@@ -1,0 +1,17 @@
+/* ==========================================================================
+   APP ENTRY STYLESHEET
+   Global styles, in cascade order. Newer components use CSS Modules next to
+   the component instead (e.g. components/Sidebar.module.css).
+   ========================================================================== */
+
+@import './variables.css';
+@import './base.css';
+@import './layout.css';
+@import './header.css';
+@import './dashboard.css';
+@import './components.css';
+@import './modals.css';
+@import './auth.css';
+@import './responsive.css';
+@import './portfolio.css';
+@import './holding-modal.css';

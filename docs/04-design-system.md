@@ -49,14 +49,14 @@ Font sizes come from a scale in `variables.css`, tuned against Stripe, Linear an
 
 `variables.css` also has tokens for the other hues the score and badge cards use (`--yellow`, `--orange`, `--blue`, `--purple`, `--indigo`, `--cyan`, …), card text (`--ink`, `--text-2`, `--text-3`), translucent shades (`--shade-4` … `--shade-12`), the dark tooltip background (`--tooltip-bg`) and the gauge (`--gauge-track`, `--gauge-needle`).
 
-`metricsSummary.ts` and `assessmentEngine.ts` still return light-theme hex colors. Components pass them through `themeColor()` (or `alpha()` for a translucent tint) from `src/lib/theme.ts`, which swaps a known hex for its token.
+`src/features/market/metricsSummary.ts` and `assessmentEngine.ts` still return light-theme hex colors. Components pass them through `themeColor()` (or `alpha()` for a translucent tint) from `src/lib/theme.ts`, which swaps a known hex for its token.
 
 ## Dark mode
 
 - `[data-theme='dark']` in `variables.css` overrides every color token. Light values are the defaults in `:root`.
 - `src/lib/theme.ts` owns the theme: `useTheme()` for components, `setTheme()` to change it. The choice is saved in `localStorage` (`sc_theme`); until then the app follows the system setting and reacts when it changes.
 - An inline script in `index.html` sets `data-theme` before the first paint, so there is no flash of the wrong theme.
-- The toggle (`ThemeToggle.tsx`) sits in the header next to the notification bell, on every screen size.
+- The toggle (`src/components/ui/ThemeToggle.tsx`) sits in the header next to the notification bell, on every screen size.
 - Chart props (Recharts) take plain values where possible: use `useChartColors()` for grid, tick, tooltip and up/down colors.
 - New code: use tokens, never literal hex or `rgba(0,0,0,…)`, or it will look wrong in one of the themes.
 
@@ -91,7 +91,7 @@ New components get a CSS Module next to them (`Name.module.css`) that uses the t
 - **Tooltips/info buttons**: a small circular "i" button (`18–24px`, `border-radius: 50%`) that toggles a floating explanation box on click (not hover — better for touch). Every tooltip closes on outside click via a `mousedown` listener on a wrapper `ref`. Used by `MetricsGrid` (metric explanations) and `TechnicalSignalCard` (RSI/SMA/volume explanations) — same pattern, reused independently in each file rather than extracted into a shared component (a reasonable future refactor if a third use case shows up).
 - **Category/segment pills**: `border-radius: 999px`, active state = solid `var(--accent)` background with white text, inactive = `var(--surface-2)` background with a `var(--border-md)` outline.
 - **Expandable rows**: click the whole row (not just a chevron icon) to expand; chevron (`▲`/`▼`) is a visual indicator, not the only click target. Used throughout Portfolio's asset rows and Network's user rows.
-- **Modals**: fixed-position overlay, `rgba(245,244,241,0.88)` background with `backdrop-filter: blur(8px)`, centered card with `box-shadow: 0 8px 40px rgba(0,0,0,0.10)`. See `ListModal` in `SocialView.tsx` for the canonical implementation.
+- **Modals**: fixed-position overlay, `rgba(245,244,241,0.88)` background with `backdrop-filter: blur(8px)`, centered card with `box-shadow: 0 8px 40px rgba(0,0,0,0.10)`. See `ListModal` in `src/features/network/NetworkPage.tsx` for the canonical implementation.
 
 ## What to avoid
 

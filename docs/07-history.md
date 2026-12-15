@@ -34,11 +34,33 @@ A round of fixes specifically targeted horizontal-scroll-on-mobile, which had cr
 
 ## Network + Profile merge
 
-The app used to have separate "Network" (activity feed) and "Profile" (follow lists, settings) tabs. They were merged into one `SocialView.tsx` page, with the Following/Followers/Portfolios lists moved behind click-to-reveal modals (rather than always being visible inline) to keep the page from being too long, and investor search moved out of an inline card into the top header bar to match the ticker-search pattern used on Market View.
+The app used to have separate "Network" (activity feed) and "Profile" (follow lists, settings) tabs. They were merged into one `SocialView.tsx` page (now `features/network/NetworkPage.tsx`), with the Following/Followers/Portfolios lists moved behind click-to-reveal modals (rather than always being visible inline) to keep the page from being too long, and investor search moved out of an inline card into the top header bar to match the ticker-search pattern used on Market View.
 
 ## Password reset flow
 
 Originally the app had no self-service password reset at all. Added the full flow: forgot-password form → email-sent screen with a 60s resend cooldown → and — the part that's easy to miss — a dedicated "set new password" screen. Supabase's password-reset email creates a *recovery session* that looks like a normal logged-in session; without explicitly detecting the `PASSWORD_RECOVERY` auth event and intercepting it before the normal dashboard renders, a user clicking the reset link would just land in their own dashboard with no way to actually change their password.
+
+## The December 2026 upgrade
+
+The stack was kept (React + Vite, FastAPI + yfinance, Supabase, Vercel) and modernised in place rather than rewritten in Next.js: the audience is the owner and invited friends, so server rendering and SEO bring nothing.
+
+- **Tooling:** Prettier and Ruff formatting, ESLint, and CI on every pull request.
+- **Tests:** Vitest for the scoring logic, hooks and components; pytest for every API endpoint with `yfinance` mocked and JSON snapshots; pgTAP for RLS; Playwright smoke tests on desktop and phone.
+- **Backend:** the single `api/index.py` became the `backend/` package with one router per area, input validation, Pydantic response models, and two-level caching (CDN headers and an in-memory TTL cache).
+- **Frontend:**
+  - Moved to TypeScript (strict).
+  - React Router for linkable URLs (`/stock/:ticker`, `/u/:username`); each tab became its own lazy-loaded chunk.
+  - TanStack Query for market data.
+- **Accounts:** invite-only sign-up through a Supabase auth hook, plus a seeded demo account that resets nightly and can't touch real users.
+- **Features:** a notification bell, price alerts and earnings reminders.
+- **Redesign:**
+  - a new type scale and fonts,
+  - layouts for every screen size, with a phone tab bar,
+  - Lucide icons in place of emoji,
+  - a dark mode that follows the system setting or a header toggle.
+- **Math audit:** the quant model inputs and formulas were checked against the original papers (Altman 1968, Piotroski 2000, Beneish 1999) and corrected where they differed.
+- **Repo layout:** `src/` was reorganised by feature (`src/features/*`), and pages were renamed to `*Page` (`MarketView` → `MarketPage`, `PortfolioView` → `PortfolioPage`, `SocialView` → `NetworkPage`, `GlobalIntelligence` → `NewsPage`).
+- **Hosting:** `vercel.json` now pins `"framework": "vite"`, after Vercel mis-detected React Router as the framework and failed the build.
 
 ## Known gaps at time of writing
 
