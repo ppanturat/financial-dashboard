@@ -213,7 +213,7 @@ export const METRIC_DEFS = [
   },
 ]
 
-export const TIMEFRAMES = ['1W', '1M', '6M', '1Y']
+export const TIMEFRAMES = ['1W', '1M', '6M', '1Y', 'ALL']
 
 export const CHART_COLORS = [
   '#2563eb',

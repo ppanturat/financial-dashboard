@@ -1,7 +1,7 @@
 /** response shapes of the FastAPI backend (see backend/ and tests/backend/snapshots/) */
 
 export type QuoteType = 'EQUITY' | 'ETF' | (string & {})
-export type Timeframe = '1W' | '1M' | '6M' | '1Y'
+export type Timeframe = '1W' | '1M' | '6M' | '1Y' | 'ALL'
 
 export interface Metrics {
   war_chest_ratio: number | null

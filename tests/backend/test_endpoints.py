@@ -177,3 +177,18 @@ def test_valuation_handles_tz_aware_price_history(client):
     assert "error" not in body
     assert body["historical_median_pe"] is not None
     assert body["valuation_flag"] in {"Deep Discount", "Fair Value", "Heavy Premium"}
+
+
+def test_all_timeframe_requests_max_history_in_weekly_bars(client, monkeypatch):
+    calls = []
+    original = FakeTicker.history
+
+    def spy(self, period="1mo", interval="1d"):
+        calls.append((period, interval))
+        return original(self, period=period, interval=interval)
+
+    monkeypatch.setattr(FakeTicker, "history", spy)
+    res = client.get("/api/data/AAPL?timeframe=ALL")
+    assert res.status_code == 200
+    assert res.json()["chart"]
+    assert ("max", "1wk") in calls

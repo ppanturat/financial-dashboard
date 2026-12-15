@@ -73,6 +73,7 @@ export function deriveCashRunway(
 export const formatXAxis = (tickItem: string | number, timeframe: string): string => {
   if (!tickItem) return ''
   const d = new Date(tickItem)
+  if (timeframe === 'ALL') return String(d.getFullYear())
   return timeframe === '1Y'
     ? d.toLocaleString('en-US', { month: 'short', year: '2-digit' })
     : `${d.getMonth() + 1}/${d.getDate()}`
