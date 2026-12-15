@@ -47,9 +47,18 @@ Font sizes come from a scale in `variables.css`, tuned against Stripe, Linear an
 --red:           #dc2626;  --red-bg:    #fef2f2;  --red-border:   #fecaca;  --red-text:   #b91c1c;
 ```
 
-There's no `--yellow` (only `-bg`/`-border`/`-text`) — yellow is only ever used as a soft badge, never a solid fill, so the base color was never needed.
+`variables.css` also has tokens for the other hues the score and badge cards use (`--yellow`, `--orange`, `--blue`, `--purple`, `--indigo`, `--cyan`, …), card text (`--ink`, `--text-2`, `--text-3`), translucent shades (`--shade-4` … `--shade-12`), the dark tooltip background (`--tooltip-bg`) and the gauge (`--gauge-track`, `--gauge-needle`).
 
-`metricsSummary.js` exports its own `VERDICT_HEX` map (`green`/`yellow`/`red`/`neutral` → hex) so JS-computed verdict colors match these CSS tokens exactly without duplicating hex codes in multiple files.
+`metricsSummary.ts` and `assessmentEngine.ts` still return light-theme hex colors. Components pass them through `themeColor()` (or `alpha()` for a translucent tint) from `src/lib/theme.ts`, which swaps a known hex for its token.
+
+## Dark mode
+
+- `[data-theme='dark']` in `variables.css` overrides every color token. Light values are the defaults in `:root`.
+- `src/lib/theme.ts` owns the theme: `useTheme()` for components, `setTheme()` to change it. The choice is saved in `localStorage` (`sc_theme`); until then the app follows the system setting and reacts when it changes.
+- An inline script in `index.html` sets `data-theme` before the first paint, so there is no flash of the wrong theme.
+- The toggle (`ThemeToggle.tsx`) sits in the header next to the notification bell, on every screen size.
+- Chart props (Recharts) take plain values where possible: use `useChartColors()` for grid, tick, tooltip and up/down colors.
+- New code: use tokens, never literal hex or `rgba(0,0,0,…)`, or it will look wrong in one of the themes.
 
 ## Layout tokens
 
