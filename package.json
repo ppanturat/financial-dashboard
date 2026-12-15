@@ -8,8 +8,8 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "format": "prettier --write . && ruff format api",
-    "format:check": "prettier --check . && ruff format --check api",
+    "format": "prettier --write . && ruff format .",
+    "format:check": "prettier --check . && ruff format --check .",
     "test": "vitest run"
   },
   "dependencies": {
