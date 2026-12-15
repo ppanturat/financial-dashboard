@@ -21,11 +21,98 @@
  */
 
 import { api } from './api'
+import type { AltmanInputs, BeneishInputs, Metrics, PiotroskiInputs } from '../types/api'
+
+type MetricsInput = Partial<Metrics>
+type Severity = 'warning' | 'caution' | 'danger' | 'pass'
+
+export interface CheckResult {
+  triggered: boolean
+  severity: Severity
+  title: string
+  text: string
+}
+
+export interface RedFlagResult extends CheckResult {
+  runway: number | null
+}
+
+export type SweepType = 'Bull' | 'Bear' | 'Neutral' | 'Flag'
+export type SweepVerdict = 'Strong Buy' | 'Bullish' | 'Neutral' | 'Caution' | 'Risk Elevated'
+
+export interface SweepItem {
+  title: string
+  type: SweepType
+  text: string
+}
+
+export interface FundamentalSweep {
+  sweep: SweepItem[]
+  probabilityText: string
+  verdict: SweepVerdict
+  score: number
+  verdictColor: string
+  closer: string
+  bullCount: number
+  bearCount: number
+  flagCount: number
+  neutralCount: number
+}
+
+export interface TechnicalSignal {
+  rsiCrossedUp: boolean
+  aboveSMA50: boolean
+  volumeSpike: boolean
+  signal: boolean
+  rsi: number | null
+  sma50: number | null
+  currentPrice: number | null
+  avgVolume20: number | null
+  todayVolume: number | null
+}
+
+export interface AltmanResult {
+  score: number
+  zone: 'safe' | 'grey' | 'distress'
+  label: string
+  color: string
+  text: string
+  components: {
+    workingCapitalToAssets: number
+    retainedEarningsToAssets: number
+    ebitToAssets: number
+    marketCapToLiabilities: number
+    salesToAssets: number
+  }
+}
+
+export interface PiotroskiTest {
+  key: string
+  label: string
+  pass: boolean
+}
+
+export interface PiotroskiResult {
+  score: number
+  tier: string
+  color: string
+  text: string
+  tests: PiotroskiTest[]
+}
+
+export interface BeneishResult {
+  score: number
+  flagged: boolean
+  label: string
+  color: string
+  text: string
+  components: Record<'dsri' | 'gmi' | 'aqi' | 'sgi' | 'depi' | 'sgai' | 'tata' | 'lvgi', number>
+}
 
 // helpers
 
 /** formats an absolute dollar value, e.g. $4.2B, $320M */
-function fmtDollars(val) {
+function fmtDollars(val: number | null | undefined): string {
   if (val == null) return '?'
   const abs = Math.abs(val)
   if (abs >= 1e12) return `$${(val / 1e12).toFixed(1)}T`
@@ -35,7 +122,7 @@ function fmtDollars(val) {
 }
 
 /** formats a fraction as a percentage string, e.g. 0.23 -> "23.0%" */
-function fmtPct(val, decimals = 1) {
+function fmtPct(val: number | null | undefined, decimals = 1): string {
   if (val == null) return '?%'
   return `${(val * 100).toFixed(decimals)}%`
 }
@@ -49,7 +136,7 @@ function fmtPct(val, decimals = 1) {
  * @param {object} metrics - raw metrics from the /api/data endpoint
  * @returns {{ triggered: boolean, severity: string, title: string, text: string } | null}
  */
-export function runAdoptionCheck(metrics = {}) {
+export function runAdoptionCheck(metrics: MetricsInput = {}): CheckResult | null {
   const rev = metrics.revenue_yoy // fraction, e.g. 0.12 = 12%
   const rd = metrics.research_development // absolute $
   const gp = metrics.gross_profit // absolute $
@@ -121,7 +208,7 @@ export function runAdoptionCheck(metrics = {}) {
  * @param {object} metrics
  * @returns {{ triggered: boolean, severity: string, title: string, text: string, runway: number|null } | null}
  */
-export function runTerminalRedFlagSweep(metrics = {}) {
+export function runTerminalRedFlagSweep(metrics: MetricsInput = {}): RedFlagResult | null {
   const fcf = metrics.fcf // absolute $, negative = burning cash
   const cash = metrics.total_cash // absolute $
   const debt = metrics.total_debt // absolute $
@@ -195,7 +282,9 @@ export function runTerminalRedFlagSweep(metrics = {}) {
 // full fundamental sweep
 
 /** runs all 5 core sweep checks (liquidity, FCF, margins, valuation, growth); null if no metrics available */
-export function runFundamentalSweep(metrics = {}) {
+export function runFundamentalSweep(
+  metrics: MetricsInput | null | undefined = {},
+): FundamentalSweep | null {
   const wcr = metrics?.war_chest_ratio
   const fcf = metrics?.fcf
   const gm = metrics?.gross_margin
@@ -204,7 +293,7 @@ export function runFundamentalSweep(metrics = {}) {
 
   if (wcr == null && fcf == null && gm == null && pe == null && rev == null) return null
 
-  const sweep = []
+  const sweep: SweepItem[] = []
   let flagCount = 0,
     bullCount = 0,
     bearCount = 0,
@@ -372,7 +461,7 @@ export function runFundamentalSweep(metrics = {}) {
       sweep.push({
         title: 'Growth Velocity',
         type: 'Flag',
-        text: `Revenue contracted by ${Math.abs(pct)}% YoY. Active demand destruction or structural market share erosion represents a severe fundamental decay that must be decisively reversed.`,
+        text: `Revenue contracted by ${Math.abs(Number(pct))}% YoY. Active demand destruction or structural market share erosion represents a severe fundamental decay that must be decisively reversed.`,
       })
     }
   }
@@ -393,7 +482,7 @@ export function runFundamentalSweep(metrics = {}) {
   const rawScore = Math.round(50 + (weightedNet / weightedMax) * 45)
   const score = Math.min(97, Math.max(10, rawScore))
 
-  let verdict, verdictColor
+  let verdict: SweepVerdict, verdictColor: string
   if (score >= 80) {
     verdict = 'Strong Buy'
     verdictColor = '#16a34a'
@@ -429,7 +518,7 @@ export function runFundamentalSweep(metrics = {}) {
       'Bear and Bull probabilities are evenly matched. The asset presents a strictly neutral risk/reward profile requiring patient observation.'
   }
 
-  const closers = {
+  const closers: Record<SweepVerdict, string> = {
     'Strong Buy':
       'The quantitative rules confirm an elite fundamental asset exhibiting high capital velocity, robust structural protection, and zero systemic flags.',
     Bullish:
@@ -460,14 +549,14 @@ export function runFundamentalSweep(metrics = {}) {
 // price/volume history, so it fetches its own data via GET /api/technicals/{ticker}
 
 /** simple moving average over the trailing `period` values */
-function calculateSMA(values, period) {
+function calculateSMA(values: number[], period: number): number | null {
   if (values.length < period) return null
   const slice = values.slice(-period)
   return slice.reduce((sum, v) => sum + v, 0) / period
 }
 
 /** wilder's RSI as a full series (not just latest) so callers can check for a threshold crossing; rsiSeries[k] corresponds to closes[period + k] */
-function calculateRSISeries(closes, period = 14) {
+function calculateRSISeries(closes: number[], period = 14): number[] {
   if (closes.length < period + 1) return []
 
   let gainSum = 0,
@@ -480,7 +569,7 @@ function calculateRSISeries(closes, period = 14) {
   let avgGain = gainSum / period
   let avgLoss = lossSum / period
 
-  const toRSI = (gain, loss) => (loss === 0 ? 100 : 100 - 100 / (1 + gain / loss))
+  const toRSI = (gain: number, loss: number) => (loss === 0 ? 100 : 100 - 100 / (1 + gain / loss))
   const series = [toRSI(avgGain, avgLoss)]
 
   for (let i = period + 1; i < closes.length; i++) {
@@ -496,8 +585,8 @@ function calculateRSISeries(closes, period = 14) {
 }
 
 // fetches technicals and returns each criterion + the final signal
-export async function evaluateTechnicalSignal(ticker) {
-  const empty = {
+export async function evaluateTechnicalSignal(ticker: string): Promise<TechnicalSignal> {
+  const empty: TechnicalSignal = {
     rsiCrossedUp: false,
     aboveSMA50: false,
     volumeSpike: false,
@@ -510,7 +599,8 @@ export async function evaluateTechnicalSignal(ticker) {
   }
   try {
     const data = await api.technicals(ticker)
-    const closes = data?.closes ?? []
+    // the backend can emit null closes; arithmetic below treats them as before
+    const closes = (data?.closes ?? []) as number[]
     const volumes = data?.volumes ?? []
 
     // need 50 days for SMA-50, 21 days (20 + today) for volume avg
@@ -559,7 +649,7 @@ export async function evaluateTechnicalSignal(ticker) {
  * the last 3 days, price above 50-day sma, and volume >= 110% of the
  * trailing 20-day average.
  */
-export async function evaluateBuySignal(ticker) {
+export async function evaluateBuySignal(ticker: string): Promise<boolean> {
   const result = await evaluateTechnicalSignal(ticker)
   return result.signal
 }
@@ -586,7 +676,9 @@ export async function evaluateBuySignal(ticker) {
  *
  * @param {object|null} inputs - altman_inputs from the backend
  */
-export function calculateAltmanZScore(inputs) {
+export function calculateAltmanZScore(
+  inputs: AltmanInputs | null | undefined,
+): AltmanResult | null {
   if (!inputs) return null
   const {
     total_assets,
@@ -617,7 +709,7 @@ export function calculateAltmanZScore(inputs) {
 
   const z = 1.2 * A + 1.4 * B + 3.3 * C + 0.6 * D + 1.0 * E
 
-  let zone, label, color, text
+  let zone: AltmanResult['zone'], label: string, color: string, text: string
   if (z > 2.99) {
     zone = 'safe'
     label = 'Safe Zone'
@@ -657,7 +749,9 @@ export function calculateAltmanZScore(inputs) {
  *
  * @param {object|null} inputs - piotroski_inputs from the backend
  */
-export function calculatePiotroskiFScore(inputs) {
+export function calculatePiotroskiFScore(
+  inputs: PiotroskiInputs | null | undefined,
+): PiotroskiResult | null {
   if (!inputs) return null
   const {
     net_income,
@@ -782,7 +876,9 @@ export function calculatePiotroskiFScore(inputs) {
  *
  * @param {object|null} inputs - beneish_inputs from the backend
  */
-export function calculateBeneishMScore(inputs) {
+export function calculateBeneishMScore(
+  inputs: BeneishInputs | null | undefined,
+): BeneishResult | null {
   if (!inputs) return null
   const {
     net_receivables,
