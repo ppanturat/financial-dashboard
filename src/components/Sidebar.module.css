@@ -1,0 +1,433 @@
+/* Left navigation. Fixed column at 1024px and up, a slide-in drawer below. */
+
+.sidebar {
+  width: var(--sidebar-w);
+  flex-shrink: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  z-index: 50;
+  transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ── brand ─────────────────────────────────────── */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: var(--header-h);
+  padding: 0 16px 0 20px;
+  flex-shrink: 0;
+}
+.logo {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  font-size: 0;
+}
+.brandName {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  white-space: nowrap;
+}
+.closeBtn {
+  display: none;
+  margin-left: auto;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: var(--r);
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.closeBtn:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+/* ── main nav ──────────────────────────────────── */
+.navList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px 12px;
+}
+.navBtn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: none;
+  border-radius: var(--r);
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--fs-base);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.navBtn:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.navBtn.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* ── folders ───────────────────────────────────── */
+.folders {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 12px 16px;
+  border-top: 1px solid var(--border);
+}
+.sectionHead {
+  display: flex;
+  align-items: center;
+  padding: 4px 12px;
+}
+.sectionLabel {
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+.muted {
+  font-size: var(--fs-sm);
+  color: var(--faint);
+  padding: 0 12px;
+}
+.folderList {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.folderRow {
+  display: flex;
+  align-items: center;
+  border-radius: var(--r);
+  transition: background 0.15s;
+}
+.folderRow:hover {
+  background: var(--surface-2);
+}
+.folderRow.active {
+  background: var(--surface-2);
+}
+.folderBtn {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--fs-md);
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.folderRow.active .folderBtn {
+  color: var(--text);
+  font-weight: 600;
+}
+.folderDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--border-md);
+  flex-shrink: 0;
+}
+.folderRow.active .folderDot {
+  background: var(--accent);
+}
+.folderName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.folderActions {
+  display: flex;
+  gap: 2px;
+  padding-right: 4px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.folderRow:hover .folderActions,
+.folderRow:focus-within .folderActions {
+  opacity: 1;
+}
+@media (hover: none) {
+  .folderActions {
+    opacity: 1;
+  }
+}
+.folderActions button {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--faint);
+  cursor: pointer;
+}
+.folderActions button:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.input {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--accent);
+  border-radius: var(--r);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-md);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.folderBtns {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+}
+.ghostBtn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px dashed var(--border-md);
+  border-radius: var(--r);
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ghostBtn:hover {
+  border-style: solid;
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* ── import from market folder ─────────────────── */
+.importBox {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--border-md);
+  border-radius: var(--r);
+  background: var(--surface-2);
+}
+.importLabel {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text);
+}
+.importList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.importList .muted {
+  padding: 0;
+}
+.importItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 38px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-md);
+  text-align: left;
+  cursor: pointer;
+}
+.importItem:hover {
+  background: var(--surface);
+}
+.importCheck {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  padding: 0 6px;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  cursor: pointer;
+}
+.importCheck input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
+.importActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.textBtn,
+.primaryBtn {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+.textBtn {
+  border: none;
+  background: none;
+  color: var(--muted);
+}
+.textBtn:hover {
+  color: var(--text);
+}
+.primaryBtn {
+  border: none;
+  background: var(--accent);
+  color: #fff;
+}
+.primaryBtn:disabled,
+.textBtn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* ── footer / account ──────────────────────────── */
+.footer {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border-top: 1px solid var(--border);
+}
+.account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.avatar {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+.email {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-xs);
+  color: var(--faint);
+}
+.links a {
+  color: var(--muted);
+  text-decoration: none;
+}
+.links a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.signOut {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  border: 1px solid var(--border-md);
+  border-radius: var(--r);
+  background: var(--surface);
+  color: var(--red-text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+.signOut:hover {
+  background: var(--red-bg);
+  border-color: var(--red-border);
+}
+
+/* ── drawer below 1024px ───────────────────────── */
+@media (max-width: 1023px) {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: min(320px, 86vw);
+    transform: translateX(-100%);
+  }
+  .sidebar.open {
+    transform: translateX(0);
+    box-shadow: 0 0 48px rgba(15, 23, 42, 0.25);
+  }
+  .closeBtn {
+    display: flex;
+  }
+  /* tabs live in the bottom bar on these sizes */
+  .navList {
+    display: none;
+  }
+  .folders {
+    border-top: none;
+  }
+}

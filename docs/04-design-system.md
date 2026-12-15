@@ -25,18 +25,18 @@ Font sizes come from a scale in `variables.css`. Use the tokens in CSS (`font-si
 ## Color tokens
 
 ```css
---bg:            #f5f4f1;   /* page background */
---surface:       #ffffff;   /* cards */
---surface-2:     #f0ede8;   /* nested/secondary surfaces, input backgrounds */
---border:        rgba(0,0,0,0.07);   /* hairline dividers */
---border-md:     rgba(0,0,0,0.12);   /* visible borders, input outlines */
---text:          #111010;   /* primary text */
---muted:         #6b6a65;   /* secondary text */
---faint:         #aaa9a3;   /* tertiary text, placeholders, micro-labels */
+--bg:            #f4f5f8;   /* page background (cool light grey) */
+--surface:       #ffffff;   /* cards, sidebar, header */
+--surface-2:     #f1f3f7;   /* nested surfaces, inputs, hover */
+--border:        rgba(15,23,42,0.08);   /* hairline dividers */
+--border-md:     rgba(15,23,42,0.14);   /* visible borders, input outlines */
+--text:          #0f172a;   /* primary text */
+--muted:         #4f5b70;   /* secondary text */
+--faint:         #7b8597;   /* tertiary text, placeholders, micro-labels */
 
---sidebar-bg:    #141312;   /* dark sidebar, contrasts with the light main content */
---sidebar-line:  rgba(255,255,255,0.07);
---accent:        #141312;   /* primary action color — same near-black as the sidebar, not a bright brand color */
+--accent:        #2f5bea;   /* primary actions, active tab/pill */
+--accent-soft:   #edf2ff;   /* active nav item background, focus ring */
+--accent-strong: #2248c7;   /* hover on accent */
 ```
 
 **Semantic (verdict) colors** — used for P&L, scores, and pass/fail states:
@@ -54,13 +54,21 @@ There's no `--yellow` (only `-bg`/`-border`/`-text`) — yellow is only ever use
 ## Layout tokens
 
 ```css
---sidebar-w:  240px;
---header-h:   56px;
+--sidebar-w:     256px;  /* fixed sidebar at 1024px and up */
+--header-h:      64px;
+--bottom-nav-h:  64px;   /* tab bar below 1024px */
 --r:          10px;   /* standard card/button border-radius */
 --r-lg:       14px;   /* larger cards, modals */
 ```
 
 Beyond these two named radii, components reach for whatever curve fits the element: small chips/badges commonly use `999px` (a true pill/stadium shape — this is deliberate wherever something reads as a "tag" or "toggle," like the metric category pills or trade-side badges) or `50%` for perfect circles (avatars, status dots).
+
+## Navigation
+
+- **1024px and up:** fixed white sidebar (`components/Sidebar.jsx` + `Sidebar.module.css`) with the four tabs, the folder list and the account.
+- **Below 1024px:** the tabs move to a bottom tab bar (`components/BottomNav.jsx`); the sidebar becomes a drawer opened by the header's menu button and holds folders and the account. The tab list lives in `lib/nav.js`.
+
+New components get a CSS Module next to them (`Name.module.css`) that uses the tokens above. The global files in `src/styles/` are being folded into modules step by step.
 
 ## Layout patterns
 
@@ -81,4 +89,4 @@ Beyond these two named radii, components reach for whatever curve fits the eleme
 - Don't hardcode hex colors for anything that already has a token — reach for `var(--text)`/`var(--muted)`/`var(--faint)` before a literal hex.
 - Don't use `border-left` for card accents (see above).
 - Don't build a new data table with `overflow-x: auto` — use an expandable-row or wrapping-flex pattern instead.
-- Don't introduce Tailwind, styled-components, or CSS modules — this codebase is deliberately plain CSS + inline styles, mixing in another styling system would fragment the design token story.
+- Don't introduce Tailwind or styled-components. Styles are CSS Modules plus the global tokens in `variables.css`.

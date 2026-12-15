@@ -1,3 +1,4 @@
+import { Logo } from '../components/Logo'
 import { useState, useEffect } from 'react'
 import { isUsernameAvailable } from '../hooks/useAuth'
 
@@ -363,7 +364,7 @@ export function AuthPage({ onSignIn, onSignUp, onResetPassword }) {
     return (
       <div className="auth-wrap">
         <div className="auth-card">
-          <div className="auth-logo">◈</div>
+          <Logo className="auth-logo" />
           <h2>Check your email</h2>
           <p className="auth-sub">
             Confirmation link sent to <strong>{sentEmail}</strong>
@@ -391,7 +392,7 @@ export function AuthPage({ onSignIn, onSignUp, onResetPassword }) {
     return (
       <div className="auth-wrap">
         <div className="auth-card">
-          <div className="auth-logo">◈</div>
+          <Logo className="auth-logo" />
           <h2>Reset your password</h2>
           <p className="auth-sub">Enter your email and we'll send you a reset link</p>
 
@@ -446,7 +447,7 @@ export function AuthPage({ onSignIn, onSignUp, onResetPassword }) {
     return (
       <div className="auth-wrap">
         <div className="auth-card">
-          <div className="auth-logo">◈</div>
+          <Logo className="auth-logo" />
           <h2>Check your email</h2>
           <p className="auth-sub">
             Reset link sent to <strong>{sentEmail}</strong>
@@ -485,7 +486,7 @@ export function AuthPage({ onSignIn, onSignUp, onResetPassword }) {
   return (
     <div className="auth-wrap">
       <div className="auth-card">
-        <div className="auth-logo">◈</div>
+        <Logo className="auth-logo" />
         <h2>{view === 'login' ? 'Welcome Back' : 'Create Account'}</h2>
         <p className="auth-sub">
           {view === 'login' ? 'Sign in to your dashboard' : 'Start tracking your portfolio'}

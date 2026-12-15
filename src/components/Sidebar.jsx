@@ -1,111 +1,16 @@
-import { useState, useRef, useEffect } from 'react'
-import {
-  Briefcase,
-  ChartLine,
-  ChevronLeft,
-  ChevronRight,
-  Download,
-  Newspaper,
-  Pencil,
-  Users,
-  X,
-} from 'lucide-react'
-
-// ── SVG logout/power icon ─────────────────────────────────────────────────────
-function LogoutIcon({ size = 16 }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-      <polyline points="16 17 21 12 16 7" />
-      <line x1="21" y1="12" x2="9" y2="12" />
-    </svg>
-  )
-}
-
-// ── Nav items ─────────────────────────────────────────────────────────────────
-const NAV = [
-  { id: 'intelligence', label: 'News Feed', icon: Newspaper },
-  { id: 'market', label: 'Market View', icon: ChartLine },
-  { id: 'portfolio', label: 'Portfolio', icon: Briefcase },
-  { id: 'social', label: 'Network', icon: Users },
-]
+import { useState, useEffect } from 'react'
+import { Download, LogOut, Pencil, Plus, Trash2, X } from 'lucide-react'
+import { Logo } from './Logo'
+import { NAV } from '../lib/nav'
+import styles from './Sidebar.module.css'
 
 const SHOW_FOLDERS = new Set(['market', 'portfolio'])
-const NO_NAV_CONTENT = new Set(['intelligence', 'social'])
 
-// ── NavItem — handles tooltip + folder popover in collapsed mode ───────────────
-function NavItem({ tab, active, collapsed, onClick, folders, activeFolderId, onSelectFolder }) {
-  const showFolderPopover = collapsed && SHOW_FOLDERS.has(tab.id) && folders?.length > 0
-
-  return (
-    <div className="sidebar-nav-item">
-      <button
-        className={`sidebar-nav-btn ${active ? 'active' : ''}`}
-        onClick={() => onClick(tab.id)}
-        title={collapsed ? tab.label : undefined}
-        aria-label={tab.label}
-      >
-        <span className="sidebar-nav-icon">
-          <tab.icon size={18} strokeWidth={1.75} aria-hidden="true" />
-        </span>
-        <span className="sidebar-nav-label">{tab.label}</span>
-      </button>
-
-      {/* Tooltip — collapsed, no folder popover */}
-      {collapsed && !showFolderPopover && <div className="sidebar-nav-tooltip">{tab.label}</div>}
-
-      {/* Folder popover — collapsed, market/portfolio with folders */}
-      {showFolderPopover && (
-        <div className="sidebar-folder-popover">
-          <div className="folder-popover-title">
-            {tab.id === 'market' ? 'Market Folders' : 'Portfolio Folders'}
-          </div>
-          {folders.map((f) => (
-            <button
-              key={f.id}
-              className={`folder-popover-item ${f.id === activeFolderId ? 'active' : ''}`}
-              onClick={(e) => {
-                e.stopPropagation()
-                onSelectFolder(f)
-              }}
-            >
-              <span className="folder-popover-dot" />
-              {f.name}
-            </button>
-          ))}
-          <div
-            style={{
-              padding: '6px 10px 2px',
-              fontSize: 'var(--fs-xs)',
-              color: 'rgba(255,255,255,0.25)',
-            }}
-          >
-            Click the arrow to expand the sidebar for more options
-          </div>
-        </div>
-      )}
-
-      {/* Tooltip for folder tabs with popover — show tab name */}
-      {collapsed && showFolderPopover && (
-        <div className="sidebar-nav-tooltip" style={{ top: '50%' }}>
-          {tab.label}
-        </div>
-      )}
-    </div>
-  )
-}
-
-// ── Main Sidebar ──────────────────────────────────────────────────────────────
+/**
+ * Left navigation. A fixed column on wide screens; below 1024px it becomes a
+ * drawer (opened from the header's menu button) and the tabs move to the
+ * bottom tab bar, so the drawer mainly holds folders and the account.
+ */
 export function Sidebar({
   session,
   activeTab,
@@ -115,14 +20,13 @@ export function Sidebar({
   fetchingFolders,
   marketFolders,
   isOpen,
+  onClose,
   onSelectFolder,
   onCreateFolder,
   onImportFolder,
   onRenameFolder,
   onDeleteFolder,
   onSignOut,
-  collapsed,
-  onToggleCollapse,
 }) {
   const [editingId, setEditingId] = useState(null)
   const [editName, setEditName] = useState('')
@@ -133,7 +37,6 @@ export function Sidebar({
   const [importTargetFolder, setImportTargetFolder] = useState(null)
   const [importTickers, setImportTickers] = useState([])
   const [isImporting, setIsImporting] = useState(false)
-  const newRef = useRef(null)
 
   // resets in-progress folder editor/import UI whenever the active tab changes
   useEffect(() => {
@@ -183,104 +86,98 @@ export function Sidebar({
     }
   }
 
-  const showFolderSection = SHOW_FOLDERS.has(activeTab) && !collapsed
+  const showFolders = SHOW_FOLDERS.has(activeTab)
+  const email = session?.user?.email ?? ''
 
   return (
-    <aside className={`sidebar ${isOpen ? 'open' : ''} ${collapsed ? 'collapsed' : ''}`}>
-      {/* ── Brand row ── */}
-      <div className="sidebar-brand">
-        <span className="brand-mark">◈</span>
-        <span className="brand-name">STOCK CHECKER</span>
-        {/* Collapse button — expanded only */}
-        <button
-          className="sidebar-collapse-btn"
-          onClick={onToggleCollapse}
-          title="Collapse sidebar"
-          aria-label="Collapse sidebar"
-        >
-          <ChevronLeft size={16} aria-hidden="true" />
+    <aside className={`sidebar ${styles.sidebar} ${isOpen ? styles.open : ''}`}>
+      <div className={styles.brand}>
+        <Logo className={styles.logo} />
+        <span className={styles.brandName}>Stock Checker</span>
+        <button className={styles.closeBtn} onClick={onClose} aria-label="Close menu">
+          <X size={20} aria-hidden="true" />
         </button>
       </div>
 
-      {/* Expand bubble — collapsed only, positioned absolute */}
-      <button
-        className="sidebar-expand-btn"
-        onClick={onToggleCollapse}
-        title="Expand sidebar"
-        aria-label="Expand sidebar"
-      >
-        <ChevronRight size={16} aria-hidden="true" />
-      </button>
-
-      {/* ── Nav tabs ── */}
-      <div className="sidebar-nav-list">
+      <nav className={styles.navList} aria-label="Main">
         {NAV.map((tab) => (
-          <NavItem
+          <button
             key={tab.id}
-            tab={tab}
-            active={activeTab === tab.id}
-            collapsed={collapsed}
-            onClick={setActiveTab}
-            folders={SHOW_FOLDERS.has(tab.id) ? folders : []}
-            activeFolderId={activeFolderId}
-            onSelectFolder={onSelectFolder}
-          />
+            className={`${styles.navBtn} ${activeTab === tab.id ? styles.active : ''}`}
+            aria-current={activeTab === tab.id ? 'page' : undefined}
+            onClick={() => setActiveTab(tab.id)}
+          >
+            <tab.icon size={20} strokeWidth={1.9} aria-hidden="true" />
+            <span>{tab.label}</span>
+          </button>
         ))}
-      </div>
+      </nav>
 
-      {/* ── Folder label ── */}
-      {showFolderSection && (
-        <p className="sidebar-label">
-          {activeTab === 'market' ? 'Market Folders' : 'Portfolio Folders'}
-        </p>
-      )}
+      {showFolders && (
+        <section className={styles.folders}>
+          <div className={styles.sectionHead}>
+            <span className={styles.sectionLabel}>
+              {activeTab === 'market' ? 'Market Folders' : 'Portfolio Folders'}
+            </span>
+          </div>
 
-      {/* ── Folder list / import / social ── */}
-      <nav className="sidebar-nav">
-        {NO_NAV_CONTENT.has(activeTab) ? null : fetchingFolders ? (
-          <p className="sidebar-loading">Loading...</p>
-        ) : (
-          <>
-            {folders.map((f) => (
-              <div key={f.id} className={`vault-row ${f.id === activeFolderId ? 'active' : ''}`}>
-                {editingId === f.id ? (
-                  <input
-                    className="vault-edit-input"
-                    autoFocus
-                    value={editName}
-                    onChange={(e) => setEditName(e.target.value)}
-                    onBlur={() => commitEdit(f.id)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') commitEdit(f.id)
-                      if (e.key === 'Escape') setEditingId(null)
-                    }}
-                  />
-                ) : (
-                  <>
-                    <button className="vault-btn" onClick={() => onSelectFolder(f)}>
-                      <span className="vault-dot" />
-                      <span className="vault-label">{f.name}</span>
-                    </button>
-                    <div className="vault-actions">
-                      <button title="Rename" onClick={() => startEdit(f)}>
-                        <Pencil size={13} aria-hidden="true" />
-                      </button>
-                      <button title="Delete" onClick={() => onDeleteFolder(f.id)}>
-                        <X size={13} aria-hidden="true" />
-                      </button>
-                    </div>
-                  </>
-                )}
-              </div>
-            ))}
+          {fetchingFolders ? (
+            <p className={styles.muted}>Loading...</p>
+          ) : (
+            <>
+              <ul className={styles.folderList}>
+                {folders.map((f) => (
+                  <li
+                    key={f.id}
+                    className={`${styles.folderRow} ${f.id === activeFolderId ? styles.active : ''}`}
+                  >
+                    {editingId === f.id ? (
+                      <input
+                        className={styles.input}
+                        autoFocus
+                        aria-label="Folder name"
+                        value={editName}
+                        onChange={(e) => setEditName(e.target.value)}
+                        onBlur={() => commitEdit(f.id)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') commitEdit(f.id)
+                          if (e.key === 'Escape') setEditingId(null)
+                        }}
+                      />
+                    ) : (
+                      <>
+                        <button className={styles.folderBtn} onClick={() => onSelectFolder(f)}>
+                          <span className={styles.folderDot} />
+                          <span className={styles.folderName}>{f.name}</span>
+                        </button>
+                        <div className={styles.folderActions}>
+                          <button
+                            title="Rename"
+                            aria-label={`Rename ${f.name}`}
+                            onClick={() => startEdit(f)}
+                          >
+                            <Pencil size={15} aria-hidden="true" />
+                          </button>
+                          <button
+                            title="Delete"
+                            aria-label={`Delete ${f.name}`}
+                            onClick={() => onDeleteFolder(f.id)}
+                          >
+                            <Trash2 size={15} aria-hidden="true" />
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </li>
+                ))}
+              </ul>
 
-            {newMode ? (
-              <div className="vault-row">
+              {newMode ? (
                 <input
-                  ref={newRef}
-                  className="vault-edit-input"
+                  className={styles.input}
                   autoFocus
-                  placeholder="Folder Name..."
+                  placeholder="Folder name"
+                  aria-label="New folder name"
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
                   onBlur={commitNew}
@@ -292,100 +189,105 @@ export function Sidebar({
                     }
                   }}
                 />
-              </div>
-            ) : importMode ? (
-              <div className="import-picker-menu">
-                {importStep === 1 ? (
-                  <>
-                    <span className="import-label">Select Market Folder:</span>
-                    <div className="import-list">
-                      {marketFolders?.map((mf) => (
-                        <button
-                          key={mf.id}
-                          className="import-item-btn"
-                          onClick={() => handleStartImport(mf)}
-                        >
-                          ↳ {mf.name}{' '}
-                          <span className="import-count">({mf.tickers?.length || 0})</span>
+              ) : importMode ? (
+                <div className={styles.importBox}>
+                  {importStep === 1 ? (
+                    <>
+                      <span className={styles.importLabel}>Select Market Folder:</span>
+                      <div className={styles.importList}>
+                        {marketFolders?.map((mf) => (
+                          <button
+                            key={mf.id}
+                            className={styles.importItem}
+                            onClick={() => handleStartImport(mf)}
+                          >
+                            <span>{mf.name}</span>
+                            <span className={styles.muted}>{mf.tickers?.length || 0}</span>
+                          </button>
+                        ))}
+                        {marketFolders?.length === 0 && (
+                          <span className={styles.muted}>No market folders found.</span>
+                        )}
+                      </div>
+                      <div className={styles.importActions}>
+                        <button className={styles.textBtn} onClick={() => setImportMode(false)}>
+                          Cancel
                         </button>
-                      ))}
-                      {marketFolders?.length === 0 && (
-                        <span className="import-empty">No market folders found.</span>
-                      )}
-                    </div>
-                    <button className="btn-text btn-cancel" onClick={() => setImportMode(false)}>
-                      Cancel
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <span className="import-label">
-                      Select Tickers from {importTargetFolder?.name}:
-                    </span>
-                    <div className="import-list ticker-select-list">
-                      {importTargetFolder?.tickers?.map((t) => (
-                        <label key={t} className="import-ticker-label">
-                          <input
-                            type="checkbox"
-                            checked={importTickers.includes(t)}
-                            onChange={() => toggleImportTicker(t)}
-                          />
-                          {t}
-                        </label>
-                      ))}
-                      {(!importTargetFolder?.tickers ||
-                        importTargetFolder.tickers.length === 0) && (
-                        <span className="import-empty">Empty folder.</span>
-                      )}
-                    </div>
-                    <div className="import-actions">
-                      <button
-                        className="btn-text btn-cancel"
-                        onClick={() => setImportStep(1)}
-                        disabled={isImporting}
-                      >
-                        Back
-                      </button>
-                      <button
-                        className="btn-primary btn-small"
-                        onClick={handleConfirmImport}
-                        disabled={isImporting}
-                      >
-                        {isImporting ? 'Importing...' : 'Confirm'}
-                      </button>
-                    </div>
-                  </>
-                )}
-              </div>
-            ) : (
-              <div className="sidebar-btn-row">
-                <button className="new-vault-btn" onClick={() => setNewMode(true)}>
-                  + New Folder
-                </button>
-                {activeTab === 'portfolio' && (
-                  <button
-                    className="new-vault-btn import-btn"
-                    onClick={() => {
-                      setImportMode(true)
-                      setImportStep(1)
-                    }}
-                  >
-                    <Download size={13} aria-hidden="true" /> Import
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <span className={styles.importLabel}>
+                        Select Tickers from {importTargetFolder?.name}:
+                      </span>
+                      <div className={styles.importList}>
+                        {importTargetFolder?.tickers?.map((t) => (
+                          <label key={t} className={styles.importCheck}>
+                            <input
+                              type="checkbox"
+                              checked={importTickers.includes(t)}
+                              onChange={() => toggleImportTicker(t)}
+                            />
+                            {t}
+                          </label>
+                        ))}
+                        {(!importTargetFolder?.tickers ||
+                          importTargetFolder.tickers.length === 0) && (
+                          <span className={styles.muted}>Empty folder.</span>
+                        )}
+                      </div>
+                      <div className={styles.importActions}>
+                        <button
+                          className={styles.textBtn}
+                          onClick={() => setImportStep(1)}
+                          disabled={isImporting}
+                        >
+                          Back
+                        </button>
+                        <button
+                          className={styles.primaryBtn}
+                          onClick={handleConfirmImport}
+                          disabled={isImporting}
+                        >
+                          {isImporting ? 'Importing...' : 'Confirm'}
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </div>
+              ) : (
+                <div className={styles.folderBtns}>
+                  <button className={styles.ghostBtn} onClick={() => setNewMode(true)}>
+                    <Plus size={16} aria-hidden="true" /> New Folder
                   </button>
-                )}
-              </div>
-            )}
-          </>
-        )}
-      </nav>
+                  {activeTab === 'portfolio' && (
+                    <button
+                      className={styles.ghostBtn}
+                      onClick={() => {
+                        setImportMode(true)
+                        setImportStep(1)
+                      }}
+                    >
+                      <Download size={16} aria-hidden="true" /> Import
+                    </button>
+                  )}
+                </div>
+              )}
+            </>
+          )}
+        </section>
+      )}
 
-      {/* ── Footer — pushed to bottom ── */}
-      <div className="sidebar-footer">
-        {/* Email */}
-        <span className="user-email">{session?.user?.email}</span>
-
-        {/* Bug / GitHub links */}
-        <div className="sidebar-footer-links">
+      <footer className={styles.footer}>
+        <div className={styles.account}>
+          <span className={styles.avatar} aria-hidden="true">
+            {email.charAt(0).toUpperCase() || '?'}
+          </span>
+          <span className={styles.email} title={email}>
+            {email}
+          </span>
+        </div>
+        <div className={styles.links}>
           <a
             href="https://github.com/ppanturat/financial-dashboard/issues/new"
             target="_blank"
@@ -393,7 +295,7 @@ export function Sidebar({
           >
             Report Bug
           </a>
-          <span className="sep">•</span>
+          <span aria-hidden="true">·</span>
           <a
             href="https://github.com/ppanturat/financial-dashboard"
             target="_blank"
@@ -402,13 +304,11 @@ export function Sidebar({
             GitHub
           </a>
         </div>
-
-        {/* Sign-out — proper logout arrow icon */}
-        <button className="signout-btn" onClick={onSignOut} aria-label="Sign out">
-          <LogoutIcon size={15} />
-          <span className="signout-label">Sign Out</span>
+        <button className={styles.signOut} onClick={onSignOut}>
+          <LogOut size={16} aria-hidden="true" />
+          Sign Out
         </button>
-      </div>
+      </footer>
     </aside>
   )
 }

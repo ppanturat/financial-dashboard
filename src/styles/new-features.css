@@ -3,43 +3,6 @@
    Only adds new things; restores originals for everything else
    ========================================================================== */
 
-/* the sidebar has overflow-x:hidden which clips the absolute-positioned
-   expand button — rendered fixed instead, outside the sidebar's stacking
-   context, shown/hidden via the collapsed class on the sidebar */
-.sidebar-expand-btn {
-  /* fixed instead of absolute so overflow:hidden cannot clip it */
-  position: fixed !important;
-  left: calc(var(--sidebar-w-collapsed) - 1px);
-  top: 19px;
-  width: 22px;
-  height: 22px;
-  border-radius: 0 7px 7px 0;
-  border: 1px solid rgba(255, 255, 255, 0.15) !important;
-  border-left: none !important;
-  background: #1d1c1a !important;
-  color: rgba(255, 255, 255, 0.6) !important;
-  font-size: var(--fs-2xs);
-  cursor: pointer;
-  /* hidden by default, shown only when collapsed */
-  display: none;
-  align-items: center;
-  justify-content: center;
-  z-index: 9999;
-  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.35);
-  transition:
-    background 0.15s,
-    color 0.15s;
-}
-.sidebar-expand-btn:hover {
-  background: #2d2b29 !important;
-  color: #fff !important;
-}
-
-/* only show when sidebar is collapsed */
-.sidebar.collapsed .sidebar-expand-btn {
-  display: flex !important;
-}
-
 /* ── Portfolio: Buy/Sell buttons ── */
 .trade-btn {
   font-size: var(--fs-xs) !important;
