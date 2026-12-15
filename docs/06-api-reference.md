@@ -8,6 +8,16 @@ Every response has a Pydantic model in `backend/models.py`, so the full schemas 
 
 **CORS:** production needs none (frontend and `/api` share one origin). Allowed cross-origin callers are the Vite dev/preview servers (`localhost`/`127.0.0.1` on ports 5173 and 4173) plus anything in the `ALLOWED_ORIGINS` env var (comma-separated), GET only.
 
+**Caching** (`backend/cache.py`): good responses get `Cache-Control: public, max-age=0, s-maxage=N, stale-while-revalidate=M`, so Vercel's CDN serves repeats without running Python (the browser still revalidates, so a new deploy shows up at once). Each function instance also keeps an in-memory TTL cache; the bulk endpoints cache per ticker. Error and fallback responses are never cached.
+
+| Endpoints | Fresh for | Stale allowed |
+|---|---|---|
+| `/data`, `/bulk_prices`, `/macro` | 60 s | 5 min |
+| `/news`, `/market-news` | 10 min | 30 min |
+| `/technicals` | 15 min | 1 h |
+| `/financials`, `/valuation`, `/etf-holdings`, `/dividends`, `/bulk_sectors` | 6 h | 24 h |
+| `/search` | 24 h | 24 h |
+
 There's no authentication on this backend — it never touches user data, only public market data. User-scoped data (portfolios, follows, etc.) goes through Supabase directly, not through this API.
 
 ## Ticker & market data
