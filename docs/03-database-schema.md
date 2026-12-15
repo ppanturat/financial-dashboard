@@ -81,6 +81,28 @@ The social graph — the only follow table in the schema.
 
 An earlier, differently-shaped `follows` table (`follower_id`/`followee_id`) existed alongside this one but was never used by any frontend feature — confirmed via a full-codebase grep before removing it.
 
+### `invite_codes`
+
+Sign-up is invite-only. Each row is a code a friend can use once (or `uses_left` times).
+
+| Column | Type |
+|---|---|
+| `code` | text, PK, upper-case, at least 6 characters |
+| `uses_left` | int, default 1 |
+| `expires_at` | timestamptz, optional |
+| `note` | text, optional (who the code is for) |
+| `used_by` | uuid[], ids of the users who signed up with it |
+
+The check happens in Supabase Auth, not the browser: the **Before User Created** hook calls `public.hook_require_invite_code(event)`, which reads `invite_code` from the sign-up's user metadata, uses up one slot atomically, and returns a 403 error if the code is missing, unknown, used up or expired. Users created through the admin API with the service-role key (the seed script, or "Add user" in the dashboard) don't go through the hook. RLS is on with no policies, so browsers can't read the table, and only `supabase_auth_admin` can execute the function.
+
+Create a code in the SQL editor:
+
+```sql
+insert into public.invite_codes (code, uses_left, note)
+values ('FRIEND-' || upper(substr(md5(random()::text), 1, 8)), 1, 'for Mint')
+returning code;
+```
+
 ## Row-Level Security (RLS)
 
 RLS is enabled on every table. The general pattern: users have full `ALL` access to rows where `auth.uid() = user_id`, and narrower `SELECT`-only policies grant read access to followers for public content.

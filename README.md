@@ -142,6 +142,16 @@ supabase test db    # runs the pgTAP tests in supabase/tests/database/
 supabase stop
 ```
 
+### Invite codes
+
+Sign-up needs an invite code (checked server-side by a Supabase auth hook, see [Database Schema](./docs/03-database-schema.md#invite_codes)). To invite a friend, run this in the Supabase SQL editor and send them the code it returns:
+
+```sql
+insert into public.invite_codes (code, uses_left, note)
+values ('FRIEND-' || upper(substr(md5(random()::text), 1, 8)), 1, 'for Mint')
+returning code;
+```
+
 ### Backend endpoints
 
 See the [API reference](./docs/06-api-reference.md) in the wiki for the full endpoint list.
