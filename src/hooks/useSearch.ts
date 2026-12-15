@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type KeyboardEvent } from 'react'
 import { useTickerSearch } from './useTickerSearch'
 
 export function useSearch() {
@@ -24,7 +24,10 @@ export function useSearch() {
     setSelectedIndex(-1)
   }
 
-  const handleKey = (e, onSelect) => {
+  const handleKey = (
+    e: Pick<KeyboardEvent, 'key' | 'preventDefault'>,
+    onSelect: (symbol: string) => void,
+  ) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault()
       setSelectedIndex((i) => Math.min(i + 1, results.length - 1))
