@@ -39,7 +39,7 @@ One merged tab — this used to be two separate tabs ("Network" for the activity
 
 **Investor search** moved from an inline card into the top header bar (`InvestorSearchBar.tsx`), in the same visual slot the ticker search occupies on Market View — searches the already-loaded `profiles` list client-side (no debounce needed, unlike ticker search which hits the backend).
 
-**Feed** (`NetworkFeed.jsx`) — shows recent buy/sell activity from people you follow. Each item shows the price the trade happened at (top-right, labeled "bought at"/"sold at") and the live price + live P&L (next to each other, in the detail row) — these two used to be swapped (live price was top-right, trade price wasn't shown at all), fixed so users can actually compare entry price against current price.
+**Feed** (`NetworkFeed.tsx`) — shows recent buy/sell activity from people you follow. Each item shows the price the trade happened at (top-right, labeled "bought at"/"sold at") and the live price + live P&L (next to each other, in the detail row) — these two used to be swapped (live price was top-right, trade price wasn't shown at all), fixed so users can actually compare entry price against current price.
 
 ## Authentication
 

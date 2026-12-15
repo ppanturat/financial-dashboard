@@ -1,17 +1,46 @@
 // social activity feed — buy/sell/portfolio activity from people you follow
-import { useState, useEffect } from 'react'
+import { useState, useEffect, type CSSProperties } from 'react'
 import { api } from '../lib/api'
 import { Avatar } from '../components/Avatar'
 import { Folder, Users } from 'lucide-react'
+import type { Holding, PortfolioFolder, Profile } from '../types/db'
+import type { useSocial } from '../hooks/useSocial'
 
-function fmtUSD(val) {
-  const n = parseFloat(val) || 0
+interface TradeItem {
+  id: string
+  type: 'trade'
+  action: 'buy' | 'sell'
+  user: Profile
+  folder: PortfolioFolder
+  ticker: string
+  shares: number
+  avgCost: number
+  livePrice: number
+  value: number
+  pnl: number
+  pnlPct: number
+  createdAt: string | null
+}
+
+interface PortfolioItem {
+  id: string
+  type: 'portfolio'
+  user: Profile
+  folder: PortfolioFolder
+  holdingCount: number
+  createdAt: string | null
+}
+
+type ActivityItem = TradeItem | PortfolioItem
+
+function fmtUSD(val: string | number | null | undefined) {
+  const n = parseFloat(String(val)) || 0
   if (n >= 1e6) return `$${(n / 1e6).toFixed(2)}M`
   if (n >= 1e3) return `$${(n / 1e3).toFixed(1)}K`
   return `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 }
 
-function timeAgo(raw) {
+function timeAgo(raw: string | null | undefined) {
   if (!raw) return '—'
   const d = new Date(raw)
   if (isNaN(d.getTime())) return '—'
@@ -28,8 +57,13 @@ function timeAgo(raw) {
 
 // infers buy vs sell from amount: >0 = buy (still held), 0 = sold (fully exited).
 // folder-level items show as "opened portfolio".
-function buildActivityItems(followedUsers, feed, feedHoldings, livePrices) {
-  const items = []
+function buildActivityItems(
+  followedUsers: Profile[],
+  feed: PortfolioFolder[],
+  feedHoldings: Holding[],
+  livePrices: Record<string, number>,
+): ActivityItem[] {
+  const items: ActivityItem[] = []
 
   for (const holding of feedHoldings) {
     const folder = feed.find((f) => f.id === holding.folder_id)
@@ -37,8 +71,8 @@ function buildActivityItems(followedUsers, feed, feedHoldings, livePrices) {
     const user = followedUsers.find((u) => u.id === folder.user_id)
     if (!user) continue
 
-    const shares = parseFloat(holding.amount) || 0
-    const avgCost = parseFloat(holding.buy_price) || 0
+    const shares = parseFloat(String(holding.amount)) || 0
+    const avgCost = parseFloat(String(holding.buy_price)) || 0
     const livePrice = livePrices[holding.ticker] ?? avgCost
     const value = shares * livePrice
     const costBasis = shares * avgCost
@@ -77,12 +111,12 @@ function buildActivityItems(followedUsers, feed, feedHoldings, livePrices) {
     })
   }
 
-  items.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+  items.sort((a, b) => new Date(b.createdAt ?? 0).getTime() - new Date(a.createdAt ?? 0).getTime())
   return items
 }
 
 // ── Activity Cards ─────────────────────────────────────────────────────────────
-function TradeCard({ item }) {
+function TradeCard({ item }: { item: TradeItem }) {
   const isBuy = item.action === 'buy'
   const accent = isBuy ? '#16a34a' : '#dc2626'
   const bgAccent = isBuy ? '#f0fdf4' : '#fef2f2'
@@ -279,7 +313,7 @@ function TradeCard({ item }) {
   )
 }
 
-function PortfolioCard({ item }) {
+function PortfolioCard({ item }: { item: PortfolioItem }) {
   return (
     <div
       style={{
@@ -337,7 +371,7 @@ function PortfolioCard({ item }) {
   )
 }
 
-function EmptyFeed({ followedCount }) {
+function EmptyFeed({ followedCount }: { followedCount: number }) {
   return (
     <div style={{ textAlign: 'center', padding: '56px 20px', color: 'var(--faint)' }}>
       <div style={{ marginBottom: 14 }}>
@@ -407,10 +441,12 @@ function SkeletonCard() {
 }
 
 // ── Main ──────────────────────────────────────────────────────────────────────
-export function NetworkFeed({ social }) {
-  const [livePrices, setLivePrices] = useState({})
+type SocialState = Pick<ReturnType<typeof useSocial>, 'followedUsers' | 'feed' | 'feedHoldings'>
+
+export function NetworkFeed({ social }: { social: SocialState }) {
+  const [livePrices, setLivePrices] = useState<Record<string, number>>({})
   const [loadingPrices, setLoadingPrices] = useState(false)
-  const [filterType, setFilterType] = useState('all') // 'all' | 'buy' | 'sell'
+  const [filterType, setFilterType] = useState<'all' | 'buy' | 'sell'>('all')
 
   const { followedUsers = [], feed = [], feedHoldings = [] } = social
   const feedTickersKey = [...new Set(feedHoldings.map((h) => h.ticker))].join(',')
@@ -442,7 +478,7 @@ export function NetworkFeed({ social }) {
   const buyCount = allItems.filter((i) => i.type === 'trade' && i.action === 'buy').length
   const sellCount = allItems.filter((i) => i.type === 'trade' && i.action === 'sell').length
 
-  const filterBtnStyle = (active) => ({
+  const filterBtnStyle = (active: boolean): CSSProperties => ({
     padding: '6px 14px',
     borderRadius: 8,
     border: 'none',

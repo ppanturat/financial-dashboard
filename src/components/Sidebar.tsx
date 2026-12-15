@@ -12,6 +12,35 @@ import {
 import { Logo } from './Logo'
 import { NAV } from '../lib/nav'
 import styles from './Sidebar.module.css'
+import type { Session } from '@supabase/supabase-js'
+import type { Tab } from '../lib/routes'
+import type { WatchlistFolder } from '../types/db'
+
+/** a watchlist or portfolio folder; only the fields the sidebar reads */
+export interface SidebarFolder {
+  id: string | number
+  name: string
+}
+
+export interface SidebarProps {
+  session: Session | null
+  activeTab: Tab
+  setActiveTab: (tab: Tab) => void
+  folders: SidebarFolder[]
+  activeFolderId: string | number | null
+  fetchingFolders: boolean
+  marketFolders?: WatchlistFolder[]
+  isOpen: boolean
+  onClose: () => void
+  onSelectFolder: (folder: SidebarFolder) => void
+  onCreateFolder: (name: string) => void
+  onImportFolder: (name: string, tickers: string[]) => Promise<unknown>
+  onRenameFolder: (id: string | number, name: string) => void
+  onDeleteFolder: (id: string | number) => void
+  onSignOut: () => void
+  collapsed: boolean
+  onToggleCollapse: () => void
+}
 
 const SHOW_FOLDERS = new Set(['market', 'portfolio'])
 
@@ -38,15 +67,15 @@ export function Sidebar({
   onSignOut,
   collapsed,
   onToggleCollapse,
-}) {
-  const [editingId, setEditingId] = useState(null)
+}: SidebarProps) {
+  const [editingId, setEditingId] = useState<string | number | null>(null)
   const [editName, setEditName] = useState('')
   const [newMode, setNewMode] = useState(false)
   const [newName, setNewName] = useState('')
   const [importMode, setImportMode] = useState(false)
   const [importStep, setImportStep] = useState(1)
-  const [importTargetFolder, setImportTargetFolder] = useState(null)
-  const [importTickers, setImportTickers] = useState([])
+  const [importTargetFolder, setImportTargetFolder] = useState<WatchlistFolder | null>(null)
+  const [importTickers, setImportTickers] = useState<string[]>([])
   const [isImporting, setIsImporting] = useState(false)
 
   // resets in-progress folder editor/import UI whenever the active tab changes
@@ -60,11 +89,11 @@ export function Sidebar({
     setNewName('')
   }, [activeTab])
 
-  const startEdit = (f) => {
+  const startEdit = (f: SidebarFolder) => {
     setEditingId(f.id)
     setEditName(f.name)
   }
-  const commitEdit = (id) => {
+  const commitEdit = (id: string | number) => {
     if (editName.trim()) onRenameFolder(id, editName.trim())
     setEditingId(null)
   }
@@ -74,12 +103,12 @@ export function Sidebar({
     setNewName('')
   }
 
-  const handleStartImport = (mf) => {
+  const handleStartImport = (mf: WatchlistFolder) => {
     setImportTargetFolder(mf)
     setImportTickers(mf.tickers || [])
     setImportStep(2)
   }
-  const toggleImportTicker = (t) =>
+  const toggleImportTicker = (t: string) =>
     setImportTickers((p) => (p.includes(t) ? p.filter((x) => x !== t) : [...p, t]))
   const handleConfirmImport = async () => {
     if (!importTargetFolder) return
@@ -91,7 +120,7 @@ export function Sidebar({
       setImportTargetFolder(null)
       setImportTickers([])
     } catch (err) {
-      alert(err.message)
+      alert((err as Error).message)
     } finally {
       setIsImporting(false)
     }

@@ -21,14 +21,14 @@ One file per tab/screen.
 | `MarketView.tsx` | "Market View" tab | `useStockData`, `api.js` (chart/metrics/valuation/technicals), `assessmentEngine.js`, `metricsSummary.js` |
 | `PortfolioView.jsx` | "Portfolio" tab | `usePortfolio`, `api.js` (bulk_prices, dividends) |
 | `SocialView.jsx` | "Network" tab | `useSocial`, `usePortfolio` (for the Portfolios stat/privacy toggle), embeds `NetworkFeed` |
-| `NetworkFeed.jsx` | rendered inside `SocialView`, not a standalone tab | `useSocial`'s `feed`/`feedHoldings` |
+| `NetworkFeed.tsx` | rendered inside `SocialView`, not a standalone tab | `useSocial`'s `feed`/`feedHoldings` |
 | `GlobalIntelligence.tsx` | "News Feed" tab | `api.js` (market-news) |
 
 ## Components (`src/components/`)
 
 | File | Purpose |
 |---|---|
-| `Sidebar.jsx` | left nav, folder list, folder create/rename/delete/import UI. Collapsible (desktop) / off-canvas (mobile). |
+| `Sidebar.tsx` | left nav, folder list, folder create/rename/delete/import UI. Collapsible (desktop) / off-canvas (mobile). |
 | `Header.tsx` | top bar. Shows ticker tabs + ticker search on Market View, the `InvestorSearchBar` on Network, nothing ("clean") on News Feed. |
 | `SearchBar.tsx` | ticker search dropdown (used by `Header` on Market View) |
 | `InvestorSearchBar.tsx` | investor search dropdown (used by `Header` on Network) — searches `social.profiles` client-side, no debounce needed since the list is already loaded |
@@ -42,7 +42,7 @@ One file per tab/screen.
 | `StockChart.tsx` | the price chart itself (Recharts line/area chart) |
 | `PriceRow.tsx` | ticker chip/row with segment tags (uses `stockSegments.js`) |
 | `HoldingModal.tsx` | add/edit a portfolio holding — ticker search + amount + buy price |
-| `TradeModal.jsx` | buy/sell an existing holding, with a buy/sell toggle inside the modal |
+| `TradeModal.tsx` | buy/sell an existing holding, with a buy/sell toggle inside the modal |
 | `FearGreedBanner.tsx` | market sentiment gauge, reads `/api/macro` |
 | `ConfirmModal.tsx` | generic "are you sure?" confirmation dialog |
 | `EmptyState.tsx` | generic empty-list placeholder |
