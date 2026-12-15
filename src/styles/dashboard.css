@@ -587,3 +587,148 @@
 .ai-body p:last-child {
   margin-bottom: 0;
 }
+
+/* ==========================================================================
+   TEXT SIZE OVERRIDES (moved from the old sidebar-v2.css)
+   Target: 15–16px body, 13px minimum for UI labels
+   ========================================================================== */
+
+body,
+html {
+  font-size: var(--fs-lg);
+}
+
+/* Content area text */
+.content {
+  font-size: var(--fs-lg);
+}
+
+/* Metric cards */
+.metric-label {
+  font-size: var(--fs-md) !important;
+}
+.metric-value {
+  font-size: var(--fs-2xl) !important;
+}
+.metric-info-btn {
+  font-size: var(--fs-md) !important;
+}
+.metric-tooltip p {
+  font-size: var(--fs-md) !important;
+}
+
+/* Section titles */
+.section-title {
+  font-size: var(--fs-lg) !important;
+}
+.desc-title {
+  font-size: var(--fs-lg) !important;
+  font-weight: 700;
+}
+.desc-text {
+  font-size: var(--fs-lg) !important;
+  line-height: 1.7;
+}
+
+/* Price row */
+.price-value {
+  font-size: var(--fs-3xl) !important;
+}
+.price-delta {
+  font-size: var(--fs-lg) !important;
+}
+.ticker-name {
+  font-size: var(--fs-xl) !important;
+}
+
+/* Assessment cards */
+.sweep-title {
+  font-size: var(--fs-lg) !important;
+}
+.sweep-text {
+  font-size: var(--fs-lg) !important;
+  line-height: 1.7;
+}
+
+/* Header */
+.header-vault-name {
+  font-size: var(--fs-lg) !important;
+  font-weight: 700;
+}
+
+/* Search */
+.search-input {
+  font-size: var(--fs-lg) !important;
+}
+
+/* Buttons globally */
+.btn-primary {
+  font-size: var(--fs-lg) !important;
+}
+.btn-text {
+  font-size: var(--fs-lg) !important;
+}
+
+/* Empty state */
+.empty-state h3 {
+  font-size: var(--fs-xl) !important;
+}
+.empty-state p {
+  font-size: var(--fs-lg) !important;
+}
+
+/* Auth */
+.auth-card h2 {
+  font-size: var(--fs-2xl) !important;
+}
+.auth-sub {
+  font-size: var(--fs-lg) !important;
+}
+
+/* Ticker chips */
+.chip-ticker {
+  font-size: var(--fs-md) !important;
+  font-weight: 700;
+}
+
+/* news feed */
+article a {
+  font-size: var(--fs-lg) !important;
+}
+article p {
+  font-size: var(--fs-lg) !important;
+}
+
+/* ==========================================================================
+   FIX: Random green lines in MarketView
+   These are caused by border-left on AdoptionRedFlagCards bleeding through
+   when rendered as direct flex children of the content column.
+   Force correct box model on all direct .content children.
+   ========================================================================== */
+
+.content > * {
+  /* Prevent any child's left/right border from creating line artifacts */
+  box-sizing: border-box;
+  /* Don't allow negative margins to bleed */
+  min-width: 0;
+}
+
+/* Specifically: assessment cards must never show a bare left-border line
+   outside their own background. The fix is to ensure the parent container
+   always has a solid background, which AdoptionRedFlagCards.jsx now does
+   via borderTop instead of borderLeft. */
+
+/* Skeleton animation */
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+.skeleton {
+  background: rgba(0, 0, 0, 0.07);
+  animation: skeleton-pulse 1.5s ease-in-out infinite;
+}

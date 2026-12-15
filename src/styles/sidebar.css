@@ -1,8 +1,0 @@
-/* ==========================================================================
-   SIDEBAR
-   All sidebar rules live in sidebar-v2.css.
-   Font imports also live here so they load once at the top of the cascade.
-   ========================================================================== */
-
-@import './sidebar-v2.css';
-@import './sidebar-additions.css';

@@ -24,6 +24,7 @@ const GlobalIntelligence = lazy(() =>
 
 import { Sidebar } from './components/Sidebar'
 import { Header } from './components/Header'
+import { BottomNav } from './components/BottomNav'
 import { ConfirmModal } from './components/ConfirmModal'
 
 import { parseRoute, stockPath, tabPath } from './lib/routes'
@@ -101,13 +102,6 @@ export default function App() {
 
   const [activeFolderId, setActiveFolderId] = useState(null)
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
-    try {
-      return localStorage.getItem('sc_sidebar_collapsed') === 'true'
-    } catch {
-      return false
-    }
-  })
 
   const { modal, confirm, close: closeModal, execute: executeModal } = useModal()
   const search = useSearch()
@@ -135,40 +129,6 @@ export default function App() {
     document.addEventListener('mousedown', fn)
     return () => document.removeEventListener('mousedown', fn)
   }, [])
-
-  // The collapsed-rail sidebar (64px icon-only rail + floating expand
-  // button) is a desktop-only affordance — on mobile the sidebar is already
-  // an off-canvas drawer (see responsive.css's translateX-based .sidebar
-  // rules below 768px), toggled by the hamburger, not the collapse rail.
-  // A `sidebarCollapsed=true` state persisted from a previous desktop
-  // session would otherwise squeeze that drawer down to 64px wide with an
-  // expand button clipped/hidden by the drawer's own overflow, making it
-  // impossible to get the sidebar back to full width on mobile. Force it
-  // off whenever the viewport drops into mobile territory.
-  useEffect(() => {
-    const mq = window.matchMedia('(max-width: 768px)')
-    const applyMobileState = (e) => {
-      if (e.matches) {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setSidebarCollapsed(false)
-      }
-    }
-    applyMobileState(mq)
-    mq.addEventListener('change', applyMobileState)
-    return () => mq.removeEventListener('change', applyMobileState)
-  }, [])
-
-  const handleToggleCollapse = () => {
-    setSidebarCollapsed((c) => {
-      const next = !c
-      try {
-        localStorage.setItem('sc_sidebar_collapsed', String(next))
-      } catch {
-        /* private browsing / quota exceeded — non-critical, ignore */
-      }
-      return next
-    })
-  }
 
   if (authLoading)
     return (
@@ -258,11 +218,13 @@ export default function App() {
 
       <Sidebar
         isOpen={sidebarOpen}
-        collapsed={sidebarCollapsed}
-        onToggleCollapse={handleToggleCollapse}
+        onClose={() => setSidebarOpen(false)}
         session={session}
         activeTab={activeTab}
-        setActiveTab={setActiveTab}
+        setActiveTab={(tab) => {
+          setActiveTab(tab)
+          setSidebarOpen(false)
+        }}
         folders={currentFolders}
         activeFolderId={currentActiveId}
         fetchingFolders={currentLoading}
@@ -336,6 +298,8 @@ export default function App() {
           </Suspense>
         </div>
       </main>
+
+      <BottomNav activeTab={activeTab} setActiveTab={setActiveTab} />
     </div>
   )
 }

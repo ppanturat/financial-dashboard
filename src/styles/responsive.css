@@ -66,61 +66,6 @@
 
 /* tablet / large phone landscape — sidebar slides off */
 @media (max-width: 768px) {
-  .hamburger {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: none;
-    border: 1px solid var(--border-md);
-    border-radius: 6px;
-    font-size: var(--fs-lg);
-    padding: 6px 9px;
-    cursor: pointer;
-    color: var(--text);
-    flex-shrink: 0;
-  }
-  .overlay {
-    display: block;
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.45);
-    z-index: 40;
-  }
-  /* sidebar slides in from left */
-  .sidebar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    height: 100%;
-    transform: translateX(-100%);
-  }
-  .sidebar.open {
-    transform: translateX(0);
-    box-shadow: 8px 0 32px rgba(0, 0, 0, 0.35);
-  }
-
-  /* The desktop collapsed-rail affordance (64px icon-only rail + floating
-     expand bubble) doesn't apply to the mobile off-canvas drawer — the
-     drawer already has its own open/close mechanism via the hamburger.
-     If sidebarCollapsed is still true here (e.g. persisted from a prior
-     desktop session, before App.jsx's mobile guard runs), neutralize the
-     collapsed width so the drawer isn't squeezed to 64px, and hide the
-     collapse/expand buttons entirely rather than leaving a clipped,
-     unclickable button behind. See src/App.jsx for the matching JS guard
-     that forces sidebarCollapsed=false below this breakpoint. */
-  .sidebar.collapsed {
-    width: var(--sidebar-w) !important;
-  }
-  .sidebar-collapse-btn,
-  .sidebar-expand-btn {
-    display: none !important;
-  }
-
-  /* always show vault actions on touch devices */
-  .vault-actions {
-    opacity: 1;
-  }
-
   .header {
     padding: 0 14px;
     gap: 10px;
@@ -237,36 +182,6 @@
 }
 
 /* append to src/App.css */
-
-/* sidebar tabs */
-.sidebar-tabs {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 16px;
-  border-bottom: 1px solid var(--sidebar-line);
-}
-.sidebar-tabs button {
-  background: none;
-  border: none;
-  color: rgba(255, 255, 255, 0.5);
-  padding: 10px;
-  text-align: left;
-  font-family: var(--font-body);
-  font-size: var(--fs-base);
-  font-weight: 600;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-.sidebar-tabs button.active {
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
-}
-.sidebar-tabs button:hover:not(.active) {
-  background: rgba(255, 255, 255, 0.05);
-  color: #fff;
-}
 
 /* portfolio layout */
 .portfolio-header {

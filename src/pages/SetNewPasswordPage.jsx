@@ -1,3 +1,4 @@
+import { Logo } from '../components/Logo'
 import { useState } from 'react'
 
 const inputStyle = {
@@ -54,7 +55,7 @@ export function SetNewPasswordPage({ onUpdatePassword, onSignOut }) {
     return (
       <div className="auth-wrap">
         <div className="auth-card">
-          <div className="auth-logo">◈</div>
+          <Logo className="auth-logo" />
           <h2>Password updated</h2>
           <p className="auth-sub">Your password has been changed successfully</p>
           <button
@@ -72,7 +73,7 @@ export function SetNewPasswordPage({ onUpdatePassword, onSignOut }) {
   return (
     <div className="auth-wrap">
       <div className="auth-card">
-        <div className="auth-logo">◈</div>
+        <Logo className="auth-logo" />
         <h2>Set a new password</h2>
         <p className="auth-sub">Choose a new password for your account</p>
 

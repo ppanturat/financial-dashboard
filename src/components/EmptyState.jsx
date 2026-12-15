@@ -1,3 +1,4 @@
+import { Inbox } from 'lucide-react'
 export function EmptyState({ loading }) {
   if (loading)
     return (
@@ -7,9 +8,9 @@ export function EmptyState({ loading }) {
     )
   return (
     <div className="empty-state">
-      <span className="empty-icon">◈</span>
+      <Inbox className="empty-icon" size={32} aria-hidden="true" />
       <h3>Your Workspace is Empty</h3>
-      <p>Create a folder in the sidebar, then search for a ticker above to get started.</p>
+      <p>Create a folder under Market Folders, then search for a ticker above to get started.</p>
     </div>
   )
 }
