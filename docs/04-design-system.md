@@ -4,7 +4,7 @@ All tokens live in `src/styles/variables.css` as CSS custom properties. Everythi
 
 ## Fonts and type scale
 
-One family, **Inter**, for everything (`--font-body`; `--font-heading` points at the same font). Inter is built for screens: a tall x-height that stays readable at small sizes, and tabular figures, so prices and percentages line up in columns. It is loaded with a `<link>` in `index.html`.
+One family, **Plus Jakarta Sans**, for everything (`--font-body`; `--font-heading` points at the same font). It has open, friendly shapes that stay readable at small sizes, and tabular figures, so prices and percentages line up in columns. It is loaded with a `<link>` in `index.html`.
 
 `body` sets `font-variant-numeric: tabular-nums`, so every number in the app uses fixed-width digits. There is no separate monospace font.
 
