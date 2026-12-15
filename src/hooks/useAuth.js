@@ -112,7 +112,7 @@ export function useAuth() {
     }
   }
 
-  const signUp = async (email, password, name, username) => {
+  const signUp = async (email, password, name, username, inviteCode) => {
     try {
       // check username uniqueness first
       const { data: existing, error: checkError } = await supabase
@@ -137,7 +137,13 @@ export function useAuth() {
         password,
         options: {
           emailRedirectTo: window.location.origin,
-          data: { name, username: username.toLowerCase().trim() },
+          // invite_code is checked (and used up) server-side by the
+          // before-user-created auth hook, see supabase/migrations/*_invite_codes.sql
+          data: {
+            name,
+            username: username.toLowerCase().trim(),
+            invite_code: (inviteCode || '').trim().toUpperCase(),
+          },
         },
       })
 
