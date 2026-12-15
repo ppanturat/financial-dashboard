@@ -19,6 +19,30 @@ import {
 } from 'lucide-react'
 import { alpha, themeColor } from '../../lib/theme'
 
+type Stance = 'bull' | 'bear' | 'neutral'
+
+const STANCE_STYLE: Record<Stance, { bg: string; border: string; accent: string; label: string }> =
+  {
+    bull: {
+      bg: 'var(--green-bg)',
+      border: 'var(--green-border)',
+      accent: 'var(--green-text)',
+      label: 'Bull case leads',
+    },
+    bear: {
+      bg: 'var(--red-bg)',
+      border: 'var(--red-border)',
+      accent: 'var(--red-text)',
+      label: 'Bear case leads',
+    },
+    neutral: {
+      bg: 'var(--surface-2)',
+      border: 'var(--border)',
+      accent: 'var(--muted)',
+      label: 'Evenly matched',
+    },
+  }
+
 function runFundamentalSweep(metrics: Partial<Metrics> | null | undefined = {}) {
   const sweep: { title: string; type: string; text: string }[] = []
   let flagCount = 0,
@@ -212,16 +236,24 @@ function runFundamentalSweep(metrics: Partial<Metrics> | null | undefined = {}) 
     (summary && VERDICT_HEX[summary.verdict.color]) ?? VERDICT_HEX.neutral,
   )
 
+  // which side the probability check lands on: colours the box (green bull,
+  // red bear, grey when evenly matched)
   let probabilityText
+  let stance: Stance
   if (flagCount > 0) {
+    stance = 'bear'
     probabilityText = `Terminal Red Flag detected. The Bear case heavily outweighs Bull probabilities due to acute structural constraints. Strict capital protection is advised.`
   } else if (bullCount > bearCount * 2) {
+    stance = 'bull'
     probabilityText = `The Bull case probability is highly dominant. The fundamental architecture presents robust, self-sustaining upside with heavily insulated downside risk.`
   } else if (bullCount > bearCount) {
+    stance = 'bull'
     probabilityText = `The Bull case probability remains favorable. Operational strengths outnumber identified risks, supporting a constructive outlook.`
   } else if (bearCount > bullCount) {
+    stance = 'bear'
     probabilityText = `The Bear case probability is currently elevated. Material downside risks and operational constraints demand strict neutrality and defensive sizing.`
   } else {
+    stance = 'neutral'
     probabilityText = `Bear and Bull probabilities are evenly matched. The asset presents a strictly neutral risk/reward profile requiring patient observation.`
   }
 
@@ -229,7 +261,7 @@ function runFundamentalSweep(metrics: Partial<Metrics> | null | undefined = {}) 
     summary?.verdict?.text ??
     'Not enough metrics are available to form a meaningful assessment for this ticker.'
 
-  return { sweep, probabilityText, verdict, score, verdictColor, closer }
+  return { sweep, probabilityText, stance, verdict, score, verdictColor, closer }
 }
 
 // ETF analysis engine
@@ -1246,7 +1278,8 @@ export function RuleBasedAssessmentCard({
   const result = runFundamentalSweep(metrics)
   if (!result) return null
 
-  const { sweep, probabilityText, verdict, score, verdictColor, closer } = result
+  const { sweep, probabilityText, stance, verdict, score, verdictColor, closer } = result
+  const stanceStyle = STANCE_STYLE[stance]
 
   return (
     <div
@@ -1342,10 +1375,12 @@ export function RuleBasedAssessmentCard({
 
       {/* ── Bear vs. Bull Probability Check ── */}
       <div
+        data-testid="probability-check"
+        data-stance={stance}
         style={{
-          background: 'var(--surface-2)',
-          border: '1px solid var(--border)',
-          borderTop: '3px solid var(--muted)',
+          background: stanceStyle.bg,
+          border: `1px solid ${stanceStyle.border}`,
+          borderTop: `3px solid ${stanceStyle.accent}`,
           borderRadius: 8,
           padding: '16px',
           marginBottom: 20,
@@ -1354,15 +1389,40 @@ export function RuleBasedAssessmentCard({
       >
         <div
           style={{
-            fontSize: 'var(--fs-xs)',
-            fontWeight: 700,
-            color: 'var(--muted)',
-            letterSpacing: '.08em',
-            textTransform: 'uppercase',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: 8,
             marginBottom: 6,
           }}
         >
-          Bear vs. Bull Probability Check
+          <span
+            style={{
+              fontSize: 'var(--fs-xs)',
+              fontWeight: 700,
+              color: stanceStyle.accent,
+              letterSpacing: '.08em',
+              textTransform: 'uppercase',
+            }}
+          >
+            Bear vs. Bull Probability Check
+          </span>
+          <span
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 4,
+              fontSize: 'var(--fs-xs)',
+              fontWeight: 700,
+              color: stanceStyle.accent,
+            }}
+          >
+            {stance === 'bull' && <TrendingUp size={14} aria-hidden="true" />}
+            {stance === 'bear' && <TrendingDown size={14} aria-hidden="true" />}
+            {stance === 'neutral' && <Minus size={14} aria-hidden="true" />}
+            {stanceStyle.label}
+          </span>
         </div>
         <div
           style={{
