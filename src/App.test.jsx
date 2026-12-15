@@ -129,6 +129,17 @@ describe('App navigation', () => {
     await expectPage('market:NVDA')
   })
 
+  it('clicking the current tab keeps an open friend portfolio', async () => {
+    start('/u/friend')
+    await expectPage('social')
+    nav('Network')
+    expect(path()).toBe('/u/friend')
+    nav('Portfolio')
+    await expectPage('portfolio')
+    nav('Network')
+    expect(path()).toBe('/network')
+  })
+
   it('selecting a folder shows its first ticker', async () => {
     start()
     fireEvent.click(screen.getAllByText('Energy')[0])
@@ -151,6 +162,7 @@ describe('App URLs', () => {
   it.each([
     ['/portfolio', 'portfolio'],
     ['/network', 'social'],
+    ['/u/friend', 'social'],
     ['/news', 'news'],
   ])('opens %s directly', async (url, expected) => {
     start(url)

@@ -88,7 +88,11 @@ export default function App() {
   if (route.ticker && route.ticker !== lastTicker) setLastTicker(route.ticker)
   const activeTicker = activeTab === 'market' ? (route.ticker ?? '') : lastTicker
 
-  const setActiveTab = (tab) => navigate(tabPath(tab, lastTicker))
+  // re-selecting the current tab does nothing, as before routing (so an open
+  // friend portfolio stays open and no duplicate history entry is added)
+  const setActiveTab = (tab) => {
+    if (tab !== activeTab) navigate(tabPath(tab, lastTicker))
+  }
   // updates the remembered ticker; only changes the URL on the market tab
   const setActiveTicker = (ticker, { replace = false, showMarket = false } = {}) => {
     setLastTicker(ticker)
