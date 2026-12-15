@@ -55,8 +55,8 @@ Each hook owns one slice of state and the Supabase/API calls for it. `App.jsx` c
 |---|---|
 | `useAuth.js` | session, sign in/up/out, password reset + recovery-session detection, password update |
 | `useFolders.ts` | Market View watchlist folders + tickers (`folders` / `portfolio_items` tables) |
-| `usePortfolio.js` | portfolio folders + holdings (`portfolio_folders` / `portfolio_holdings` tables), privacy toggle |
-| `useSocial.js` | profile, followers/following, follow requests, the public activity feed |
+| `usePortfolio.ts` | portfolio folders + holdings (`portfolio_folders` / `portfolio_holdings` tables), privacy toggle |
+| `useSocial.ts` | profile, followers/following, follow requests, the public activity feed |
 | `useSearch.ts` | debounced ticker search (calls `/api/search/{query}`) |
 | `useStockData.js` | fetches chart/metrics/description for the active ticker (calls `/api/data/{ticker}`) |
 | `useModal.ts` | small generic open/close modal state helper |

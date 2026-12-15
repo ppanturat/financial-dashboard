@@ -1,14 +1,16 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
+import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabaseClient'
 import { bulkPricesQuery } from './useMarketQueries'
+import type { Holding, PortfolioFolder } from '../types/db'
 
-export function usePortfolio(session) {
+export function usePortfolio(session: Session | null) {
   const queryClient = useQueryClient()
-  const [portfolioFolders, setPortfolioFolders] = useState([])
-  const [activePortfolioId, setActivePortfolioId] = useState(null)
-  const [holdings, setHoldings] = useState([])
-  const [livePrices, setLivePrices] = useState({})
+  const [portfolioFolders, setPortfolioFolders] = useState<PortfolioFolder[]>([])
+  const [activePortfolioId, setActivePortfolioId] = useState<number | null>(null)
+  const [holdings, setHoldings] = useState<Holding[]>([])
+  const [livePrices, setLivePrices] = useState<Record<string, number>>({})
   const [loadingFolders, setLoadingFolders] = useState(true)
   const [loadingHoldings, setLoadingHoldings] = useState(false)
 
@@ -78,7 +80,7 @@ export function usePortfolio(session) {
   }, [loadHoldings])
 
   // folder actions
-  const createPortfolioFolder = async (name) => {
+  const createPortfolioFolder = async (name: string): Promise<PortfolioFolder | null> => {
     if (!name.trim() || !session) return null
     const { data, error } = await supabase
       .from('portfolio_folders')
@@ -92,7 +94,10 @@ export function usePortfolio(session) {
   }
 
   // import from market view with selected tickers
-  const importMarketFolder = async (folderName, selectedTickers) => {
+  const importMarketFolder = async (
+    folderName: string,
+    selectedTickers: string[],
+  ): Promise<PortfolioFolder | null> => {
     if (!session) return null
 
     // create the portfolio folder
@@ -127,21 +132,26 @@ export function usePortfolio(session) {
     return data
   }
 
-  const renamePortfolioFolder = async (id, name) => {
+  const renamePortfolioFolder = async (id: number, name: string) => {
     if (!name.trim()) return
     const { error } = await supabase.from('portfolio_folders').update({ name }).eq('id', id)
     if (error) throw error
     setPortfolioFolders((f) => f.map((x) => (x.id === id ? { ...x, name } : x)))
   }
 
-  const deletePortfolioFolder = async (id) => {
+  const deletePortfolioFolder = async (id: number) => {
     const { error } = await supabase.from('portfolio_folders').delete().eq('id', id)
     if (error) throw error
     setPortfolioFolders((f) => f.filter((x) => x.id !== id))
   }
 
   // holding actions
-  const saveHolding = async (id, ticker, amount, buyPrice) => {
+  const saveHolding = async (
+    id: number | null | undefined,
+    ticker: string,
+    amount: number,
+    buyPrice: number,
+  ) => {
     if (!activePortfolioId) return
 
     if (id) {
@@ -149,7 +159,7 @@ export function usePortfolio(session) {
     } else {
       await supabase.from('portfolio_holdings').insert([
         {
-          user_id: session.user.id,
+          user_id: session!.user.id,
           folder_id: activePortfolioId,
           ticker: ticker.toUpperCase(),
           amount,
@@ -160,12 +170,12 @@ export function usePortfolio(session) {
     loadHoldings()
   }
 
-  const removeHolding = async (id) => {
+  const removeHolding = async (id: number) => {
     await supabase.from('portfolio_holdings').delete().eq('id', id)
     loadHoldings()
   }
 
-  const togglePortfolioPrivacy = async (folderId, isPublic) => {
+  const togglePortfolioPrivacy = async (folderId: number, isPublic: boolean) => {
     // optimistic update
     setPortfolioFolders((f) =>
       f.map((x) => (x.id === folderId ? { ...x, is_public: isPublic } : x)),
