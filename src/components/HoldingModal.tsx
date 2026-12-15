@@ -1,14 +1,30 @@
 import { useState, useEffect, useRef } from 'react'
 import { useTickerSearch } from '../hooks/useTickerSearch'
 import { X } from 'lucide-react'
+import type { MouseEvent } from 'react'
+import type { Holding, WatchlistFolder } from '../types/db'
 
-export function HoldingModal({ isOpen, holding, marketFolders, onClose, onSave }) {
+interface HoldingModalProps {
+  isOpen: boolean
+  holding: Holding | null
+  marketFolders: WatchlistFolder[]
+  onClose: () => void
+  onSave: (id: number | undefined, ticker: string, amount: number, buyPrice: number) => void
+}
+
+export function HoldingModal({
+  isOpen,
+  holding,
+  marketFolders,
+  onClose,
+  onSave,
+}: HoldingModalProps) {
   const [ticker, setTicker] = useState('')
-  const [amount, setAmount] = useState('')
-  const [buyPrice, setBuyPrice] = useState('')
+  const [amount, setAmount] = useState<string | number>('')
+  const [buyPrice, setBuyPrice] = useState<string | number>('')
 
   const [searchQuery, setSearchQuery] = useState('')
-  const overlayRef = useRef(null)
+  const overlayRef = useRef<HTMLDivElement>(null)
 
   // resets the form when the modal opens for a (possibly different) holding
   useEffect(() => {
@@ -24,7 +40,7 @@ export function HoldingModal({ isOpen, holding, marketFolders, onClose, onSave }
   // close on Escape
   useEffect(() => {
     if (!isOpen) return
-    const handler = (e) => {
+    const handler = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
     }
     window.addEventListener('keydown', handler)
@@ -37,16 +53,16 @@ export function HoldingModal({ isOpen, holding, marketFolders, onClose, onSave }
 
   const handleSave = () => {
     if (!ticker || !amount || !buyPrice) return alert('Please fill in all fields.')
-    onSave(holding?.id, ticker, parseFloat(amount), parseFloat(buyPrice))
+    onSave(holding?.id, ticker, parseFloat(String(amount)), parseFloat(String(buyPrice)))
     onClose()
   }
 
-  const handleSelectTicker = (sym) => {
+  const handleSelectTicker = (sym: string) => {
     setTicker(sym)
     setSearchQuery('')
   }
 
-  const handleOverlayClick = (e) => {
+  const handleOverlayClick = (e: MouseEvent<HTMLDivElement>) => {
     if (e.target === overlayRef.current) onClose()
   }
 
@@ -97,7 +113,7 @@ export function HoldingModal({ isOpen, holding, marketFolders, onClose, onSave }
               </div>
 
               {/* market folder quick-pick */}
-              {!searchQuery && marketFolders?.length > 0 && (
+              {!searchQuery && marketFolders && marketFolders.length > 0 && (
                 <div className="hmodal-folder-section">
                   <span className="hmodal-section-label">Or pick from your watchlists</span>
                   <div className="hmodal-folder-list">

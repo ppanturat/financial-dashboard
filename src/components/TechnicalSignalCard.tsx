@@ -3,7 +3,9 @@ import { useQuery } from '@tanstack/react-query'
 import { evaluateTechnicalSignal } from '../lib/assessmentEngine'
 import { Check, X } from 'lucide-react'
 
-const INFO = {
+type InfoId = 'rsi' | 'sma' | 'volume'
+
+const INFO: Record<InfoId, { what: string; good: string; bad: string }> = {
   rsi: {
     what: 'RSI (Relative Strength Index) measures how fast and how much a price has moved over 14 days, on a 0-100 scale.',
     good: 'Below 30 = oversold. A cross back above 30 within the last 3 days signals momentum turning up from an oversold dip.',
@@ -21,7 +23,15 @@ const INFO = {
   },
 }
 
-function InfoTip({ id, open, onToggle }) {
+function InfoTip({
+  id,
+  open,
+  onToggle,
+}: {
+  id: InfoId
+  open: boolean
+  onToggle: (id: InfoId) => void
+}) {
   const info = INFO[id]
   return (
     <span style={{ position: 'relative', display: 'inline-flex' }}>
@@ -84,7 +94,16 @@ function InfoTip({ id, open, onToggle }) {
   )
 }
 
-function CriterionRow({ id, pass, label, detail, tooltipOpen, onToggleTip }) {
+interface CriterionRowProps {
+  id: InfoId
+  pass: boolean
+  label: string
+  detail: string | null
+  tooltipOpen: InfoId | null
+  onToggleTip: (id: InfoId) => void
+}
+
+function CriterionRow({ id, pass, label, detail, tooltipOpen, onToggleTip }: CriterionRowProps) {
   return (
     <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
       <span
@@ -133,9 +152,9 @@ function CriterionRow({ id, pass, label, detail, tooltipOpen, onToggleTip }) {
   )
 }
 
-export function TechnicalSignalCard({ ticker, isEtf }) {
-  const [tooltipOpen, setTooltipOpen] = useState(null)
-  const cardRef = useRef(null)
+export function TechnicalSignalCard({ ticker, isEtf }: { ticker: string; isEtf: boolean }) {
+  const [tooltipOpen, setTooltipOpen] = useState<InfoId | null>(null)
+  const cardRef = useRef<HTMLDivElement>(null)
 
   const { data: result } = useQuery({
     queryKey: ['technicalSignal', ticker],
@@ -145,8 +164,8 @@ export function TechnicalSignalCard({ ticker, isEtf }) {
 
   useEffect(() => {
     if (!tooltipOpen) return
-    const fn = (e) => {
-      if (cardRef.current && !cardRef.current.contains(e.target)) setTooltipOpen(null)
+    const fn = (e: MouseEvent) => {
+      if (cardRef.current && !cardRef.current.contains(e.target as Node)) setTooltipOpen(null)
     }
     document.addEventListener('mousedown', fn)
     return () => document.removeEventListener('mousedown', fn)
@@ -154,7 +173,7 @@ export function TechnicalSignalCard({ ticker, isEtf }) {
 
   if (isEtf || !result) return null
 
-  const fmtVol = (v) =>
+  const fmtVol = (v: number | null) =>
     v == null
       ? '—'
       : v >= 1e6
@@ -162,7 +181,7 @@ export function TechnicalSignalCard({ ticker, isEtf }) {
         : v >= 1e3
           ? `${(v / 1e3).toFixed(0)}K`
           : v
-  const toggleTip = (id) => setTooltipOpen((p) => (p === id ? null : id))
+  const toggleTip = (id: InfoId) => setTooltipOpen((p) => (p === id ? null : id))
 
   return (
     <div

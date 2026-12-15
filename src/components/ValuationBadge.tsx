@@ -29,7 +29,7 @@ const FLAG_CONFIG = {
   },
 }
 
-export function ValuationBadge({ ticker }) {
+export function ValuationBadge({ ticker }: { ticker: string }) {
   const query = useValuation(ticker)
   const data = query.data ?? null
   // without a ticker nothing is fetched and the badge stays hidden, as before
@@ -41,7 +41,7 @@ export function ValuationBadge({ ticker }) {
   const cfg = FLAG_CONFIG[data.valuation_flag] ?? FLAG_CONFIG['Fair Value']
   const discountPct =
     data.discount_pct != null ? Math.abs(data.discount_pct * 100).toFixed(0) : null
-  const direction = data.discount_pct < 0 ? 'below' : 'above'
+  const direction = (data.discount_pct as number) < 0 ? 'below' : 'above'
   const currentPE = data.current_forward_pe?.toFixed(1)
   const medianPE = data.historical_median_pe?.toFixed(1)
 
