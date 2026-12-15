@@ -118,7 +118,7 @@ export function TerminalRedFlagCard({ result }) {
           </span>
           <span
             style={{
-              fontFamily: 'var(--font-body),monospace',
+              fontFamily: 'var(--font-body)',
               fontSize: 'var(--fs-sm)',
               fontWeight: 700,
               color: result.severity === 'danger' ? '#dc2626' : '#ca8a04',

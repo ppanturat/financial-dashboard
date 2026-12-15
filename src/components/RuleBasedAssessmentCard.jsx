@@ -785,7 +785,7 @@ function EtfFullWidthMetric({ label, value, valueColor, description, borderColor
             fontSize: 'var(--fs-md)',
             fontWeight: 700,
             color: valueColor || 'var(--text)',
-            fontFamily: 'var(--font-body), monospace',
+            fontFamily: 'var(--font-body)',
           }}
         >
           {value}
@@ -909,7 +909,7 @@ function EtfHoldingsBreakdown({ holdings }) {
           <div key={h.ticker || i} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <span
               style={{
-                fontFamily: 'var(--font-body), monospace',
+                fontFamily: 'var(--font-body)',
                 fontSize: 'var(--fs-sm)',
                 fontWeight: 700,
                 color: 'var(--text)',
@@ -940,7 +940,7 @@ function EtfHoldingsBreakdown({ holdings }) {
             </div>
             <span
               style={{
-                fontFamily: 'var(--font-body), monospace',
+                fontFamily: 'var(--font-body)',
                 fontSize: 'var(--fs-sm)',
                 color: 'var(--faint)',
                 minWidth: 42,
@@ -1029,7 +1029,7 @@ function EtfAnalysisCard({ ticker, etfHoldings }) {
           </span>
           <span
             style={{
-              fontFamily: 'var(--font-body), monospace',
+              fontFamily: 'var(--font-body)',
               fontSize: 'var(--fs-md)',
               color: 'var(--faint)',
             }}
@@ -1209,7 +1209,7 @@ export function RuleBasedAssessmentCard({ ticker, metrics, isEtf, etfHoldings, l
           </span>
           <span
             style={{
-              fontFamily: 'var(--font-body), monospace',
+              fontFamily: 'var(--font-body)',
               fontSize: 'var(--fs-md)',
               color: 'var(--faint)',
             }}
@@ -1233,7 +1233,7 @@ export function RuleBasedAssessmentCard({ ticker, metrics, isEtf, etfHoldings, l
           </span>
           <span
             style={{
-              fontFamily: 'var(--font-body), monospace',
+              fontFamily: 'var(--font-body)',
               fontSize: 'var(--fs-md)',
               color: 'var(--faint)',
             }}

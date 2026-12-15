@@ -136,7 +136,7 @@ function TradeCard({ item }) {
           </span>
           <span
             style={{
-              fontFamily: 'var(--font-body),monospace',
+              fontFamily: 'var(--font-body)',
               fontWeight: 700,
               background: 'var(--surface-2)',
               border: '1px solid var(--border-md)',
@@ -168,7 +168,7 @@ function TradeCard({ item }) {
               </span>
               <span
                 style={{
-                  fontFamily: 'var(--font-body),monospace',
+                  fontFamily: 'var(--font-body)',
                   fontSize: 'var(--fs-sm)',
                   fontWeight: 700,
                 }}
@@ -192,7 +192,7 @@ function TradeCard({ item }) {
               </span>
               <span
                 style={{
-                  fontFamily: 'var(--font-body),monospace',
+                  fontFamily: 'var(--font-body)',
                   fontSize: 'var(--fs-sm)',
                   fontWeight: 700,
                 }}
@@ -217,7 +217,7 @@ function TradeCard({ item }) {
                 </span>
                 <span
                   style={{
-                    fontFamily: 'var(--font-body),monospace',
+                    fontFamily: 'var(--font-body)',
                     fontSize: 'var(--fs-sm)',
                     fontWeight: 700,
                   }}
@@ -239,7 +239,7 @@ function TradeCard({ item }) {
                 </span>
                 <span
                   style={{
-                    fontFamily: 'var(--font-body),monospace',
+                    fontFamily: 'var(--font-body)',
                     fontSize: 'var(--fs-sm)',
                     fontWeight: 700,
                     color: isPnlPos ? '#16a34a' : '#dc2626',
@@ -264,7 +264,7 @@ function TradeCard({ item }) {
       <div style={{ textAlign: 'right', flexShrink: 0 }}>
         <div
           style={{
-            fontFamily: 'var(--font-body),monospace',
+            fontFamily: 'var(--font-body)',
             fontSize: 'var(--fs-md)',
             fontWeight: 700,
           }}

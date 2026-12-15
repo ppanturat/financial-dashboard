@@ -296,7 +296,7 @@ function EditProfileModal({ profile, userId, onSave, onClose }) {
                   transform: 'translateY(-50%)',
                   color: 'var(--faint)',
                   fontSize: 'var(--fs-base)',
-                  fontFamily: 'var(--font-body), monospace',
+                  fontFamily: 'var(--font-body)',
                   pointerEvents: 'none',
                 }}
               >
@@ -314,7 +314,7 @@ function EditProfileModal({ profile, userId, onSave, onClose }) {
                 style={{
                   ...inputStyle,
                   paddingLeft: 28,
-                  fontFamily: 'var(--font-body), monospace',
+                  fontFamily: 'var(--font-body)',
                 }}
                 onFocus={(e) => (e.target.style.borderColor = 'var(--accent)')}
                 onBlur={(e) => (e.target.style.borderColor = 'var(--border-md)')}
@@ -426,7 +426,7 @@ function UserRow({ user, right, sub, pinnedAction }) {
           {user.username && (
             <div
               style={{
-                fontFamily: 'var(--font-body), monospace',
+                fontFamily: 'var(--font-body)',
                 fontSize: 'var(--fs-xs)',
                 color: 'var(--faint)',
                 marginTop: 1,
@@ -579,7 +579,7 @@ export function SocialView({ social, portfolioFolders, session, togglePortfolioP
     fontSize: 'var(--fs-base)',
     fontWeight: 800,
     color: 'var(--text)',
-    fontFamily: 'var(--font-body), monospace',
+    fontFamily: 'var(--font-body)',
   }
   const statLabelStyle = {
     fontSize: 'var(--fs-2xs)',
@@ -621,7 +621,7 @@ export function SocialView({ social, portfolioFolders, session, togglePortfolioP
             </div>
             <div
               style={{
-                fontFamily: 'var(--font-body), monospace',
+                fontFamily: 'var(--font-body)',
                 fontSize: 'var(--fs-sm)',
                 color: 'var(--faint)',
                 marginTop: 2,
@@ -734,7 +734,7 @@ export function SocialView({ social, portfolioFolders, session, togglePortfolioP
                         style={{
                           fontSize: 'var(--fs-xs)',
                           color: 'var(--faint)',
-                          fontFamily: 'var(--font-body), monospace',
+                          fontFamily: 'var(--font-body)',
                           marginTop: 1,
                         }}
                       >
