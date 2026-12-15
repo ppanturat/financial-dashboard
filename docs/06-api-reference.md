@@ -2,6 +2,12 @@
 
 The FastAPI backend (`backend/`, served through `api/index.py`). All endpoints are `GET`, all params are query/path params (no request bodies anywhere), and every response is JSON. Base path: `/api` in production, `http://localhost:8000/api` in local dev — see `src/lib/api.js`.
 
+Every response has a Pydantic model in `backend/models.py`, so the full schemas are at `/docs` (Swagger UI) when running locally.
+
+**Validation:** `{ticker}` path params must look like a Yahoo symbol (letters, digits and `. - ^ =`, up to 15 characters, e.g. `BRK-B`, `^GSPC`, `EURUSD=X`); anything else gets a `422` before Yahoo is called. `{query}` for search is 1–64 characters. The bulk endpoints' `tickers` list skips invalid symbols and allows at most 100 tickers (`422` above that).
+
+**CORS:** production needs none (frontend and `/api` share one origin). Allowed cross-origin callers are the Vite dev/preview servers (`localhost`/`127.0.0.1` on ports 5173 and 4173) plus anything in the `ALLOWED_ORIGINS` env var (comma-separated), GET only.
+
 There's no authentication on this backend — it never touches user data, only public market data. User-scoped data (portfolios, follows, etc.) goes through Supabase directly, not through this API.
 
 ## Ticker & market data

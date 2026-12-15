@@ -57,7 +57,7 @@ In local development this split is simulated by running two separate processes: 
 | `VITE_SUPABASE_URL` | frontend (`src/lib/supabaseClient.js`) | Supabase project URL |
 | `VITE_SUPABASE_ANON_KEY` | frontend | Supabase anon/public key — safe to expose client-side, RLS does the actual access control |
 
-The backend currently needs no environment variables — `yfinance` requires no API key. `python-dotenv` is loaded in `backend/main.py` in case that changes later.
+The backend needs no environment variables — `yfinance` requires no API key. Optional: `ALLOWED_ORIGINS` (comma-separated) to allow extra CORS origins beyond local dev. `python-dotenv` is loaded in `backend/main.py` in case that changes later.
 
 If Supabase env vars are missing, `supabaseClient.js` falls back to a **noop client** that returns real `Promise.resolve({ data: null, error })` shapes from every method instead of `undefined`/throwing — this means the app doesn't crash when misconfigured, it just fails auth gracefully with a clear error message instead of an infinite loading spinner.
 
