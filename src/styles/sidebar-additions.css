@@ -14,7 +14,7 @@
 
 /* Hide text labels in collapsed tabs */
 .sidebar.collapsed .sidebar-tabs button {
-  font-size: 18px;
+  font-size: var(--fs-xl);
   padding: 9px 0;
   justify-content: center;
   letter-spacing: 0;
@@ -45,7 +45,7 @@
 
 /* Signout btn in collapsed mode — icon only */
 .sidebar.collapsed .signout-btn {
-  font-size: 16px;
+  font-size: var(--fs-lg);
   padding: 7px;
   text-align: center;
 }
@@ -66,8 +66,8 @@
   border: none;
   border-radius: 7px;
   color: rgba(255, 255, 255, 0.5);
-  font-family: var(--font-body), sans-serif;
-  font-size: 13px;
+  font-family: var(--font-body);
+  font-size: var(--fs-md);
   font-weight: 600;
   padding: 9px 10px;
   text-align: left;
@@ -99,7 +99,7 @@
 }
 
 .sidebar-footer-links a {
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: rgba(255, 255, 255, 0.3);
   text-decoration: none;
   transition: color 0.15s;
@@ -111,5 +111,5 @@
 
 .sidebar-footer-links .sep {
   color: rgba(255, 255, 255, 0.12);
-  font-size: 11px;
+  font-size: var(--fs-xs);
 }

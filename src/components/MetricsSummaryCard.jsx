@@ -30,7 +30,7 @@ function ScoreRing({ score, color }) {
         textAnchor="middle"
         fontSize="15"
         fontWeight="600"
-        fontFamily="DM Mono, monospace"
+        fontFamily="inherit"
         fill={stroke}
       >
         {score}

@@ -89,7 +89,7 @@ export function TradeModal({ isOpen, holding, livePrice, onClose, onSave }) {
     background: 'var(--surface-2)',
     border: '1px solid var(--border-md)',
     borderRadius: 10,
-    fontSize: 14,
+    fontSize: 'var(--fs-base)',
     color: 'var(--text)',
     fontFamily: 'var(--font-body),sans-serif',
     outline: 'none',
@@ -135,16 +135,16 @@ export function TradeModal({ isOpen, holding, livePrice, onClose, onSave }) {
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <span
-              style={{ fontFamily: 'var(--font-body),monospace', fontSize: 18, fontWeight: 800 }}
+              style={{ fontFamily: 'var(--font-body)', fontSize: 'var(--fs-xl)', fontWeight: 800 }}
             >
               {holding.ticker}
             </span>
             {livePrice && (
               <span
                 style={{
-                  fontSize: 12,
+                  fontSize: 'var(--fs-sm)',
                   color: 'var(--faint)',
-                  fontFamily: 'var(--font-body),monospace',
+                  fontFamily: 'var(--font-body)',
                 }}
               >
                 {fmt(livePrice)}
@@ -163,7 +163,7 @@ export function TradeModal({ isOpen, holding, livePrice, onClose, onSave }) {
               alignItems: 'center',
               justifyContent: 'center',
               color: 'var(--muted)',
-              fontSize: 14,
+              fontSize: 'var(--fs-base)',
               cursor: 'pointer',
             }}
           >
@@ -195,7 +195,7 @@ export function TradeModal({ isOpen, holding, livePrice, onClose, onSave }) {
                 borderRadius: 9,
                 border: 'none',
                 cursor: 'pointer',
-                fontSize: 13,
+                fontSize: 'var(--fs-md)',
                 fontWeight: 700,
                 fontFamily: 'var(--font-body),sans-serif',
                 transition: 'all .15s',
@@ -222,7 +222,7 @@ export function TradeModal({ isOpen, holding, livePrice, onClose, onSave }) {
           <div>
             <div
               style={{
-                fontSize: 10,
+                fontSize: 'var(--fs-2xs)',
                 color: 'var(--faint)',
                 fontWeight: 700,
                 textTransform: 'uppercase',
@@ -232,7 +232,7 @@ export function TradeModal({ isOpen, holding, livePrice, onClose, onSave }) {
               Held
             </div>
             <div
-              style={{ fontFamily: 'var(--font-body),monospace', fontSize: 13, fontWeight: 700 }}
+              style={{ fontFamily: 'var(--font-body)', fontSize: 'var(--fs-md)', fontWeight: 700 }}
             >
               {existingShares.toFixed(4)}
             </div>
@@ -240,7 +240,7 @@ export function TradeModal({ isOpen, holding, livePrice, onClose, onSave }) {
           <div>
             <div
               style={{
-                fontSize: 10,
+                fontSize: 'var(--fs-2xs)',
                 color: 'var(--faint)',
                 fontWeight: 700,
                 textTransform: 'uppercase',
@@ -250,7 +250,7 @@ export function TradeModal({ isOpen, holding, livePrice, onClose, onSave }) {
               Avg Cost
             </div>
             <div
-              style={{ fontFamily: 'var(--font-body),monospace', fontSize: 13, fontWeight: 700 }}
+              style={{ fontFamily: 'var(--font-body)', fontSize: 'var(--fs-md)', fontWeight: 700 }}
             >
               {fmt(existingAvg)}
             </div>
@@ -258,7 +258,7 @@ export function TradeModal({ isOpen, holding, livePrice, onClose, onSave }) {
           <div>
             <div
               style={{
-                fontSize: 10,
+                fontSize: 'var(--fs-2xs)',
                 color: 'var(--faint)',
                 fontWeight: 700,
                 textTransform: 'uppercase',
@@ -268,7 +268,7 @@ export function TradeModal({ isOpen, holding, livePrice, onClose, onSave }) {
               Position Value
             </div>
             <div
-              style={{ fontFamily: 'var(--font-body),monospace', fontSize: 13, fontWeight: 700 }}
+              style={{ fontFamily: 'var(--font-body)', fontSize: 'var(--fs-md)', fontWeight: 700 }}
             >
               {fmt(existingShares * (livePrice || existingAvg))}
             </div>
@@ -280,7 +280,7 @@ export function TradeModal({ isOpen, holding, livePrice, onClose, onSave }) {
           <div>
             <label
               style={{
-                fontSize: 11,
+                fontSize: 'var(--fs-xs)',
                 fontWeight: 700,
                 color: 'var(--muted)',
                 textTransform: 'uppercase',
@@ -310,7 +310,7 @@ export function TradeModal({ isOpen, holding, livePrice, onClose, onSave }) {
             <div>
               <label
                 style={{
-                  fontSize: 11,
+                  fontSize: 'var(--fs-xs)',
                   fontWeight: 700,
                   color: 'var(--muted)',
                   textTransform: 'uppercase',
@@ -352,7 +352,7 @@ export function TradeModal({ isOpen, holding, livePrice, onClose, onSave }) {
           >
             <div
               style={{
-                fontSize: 10,
+                fontSize: 'var(--fs-2xs)',
                 color: 'var(--faint)',
                 fontWeight: 700,
                 textTransform: 'uppercase',
@@ -365,11 +365,11 @@ export function TradeModal({ isOpen, holding, livePrice, onClose, onSave }) {
             <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap' }}>
               {isBuy && totalTrade > 0 && (
                 <div>
-                  <div style={{ fontSize: 10, color: 'var(--faint)' }}>Total Cost</div>
+                  <div style={{ fontSize: 'var(--fs-2xs)', color: 'var(--faint)' }}>Total Cost</div>
                   <div
                     style={{
-                      fontFamily: 'var(--font-body),monospace',
-                      fontSize: 13,
+                      fontFamily: 'var(--font-body)',
+                      fontSize: 'var(--fs-md)',
                       fontWeight: 700,
                       color: accent,
                     }}
@@ -379,11 +379,11 @@ export function TradeModal({ isOpen, holding, livePrice, onClose, onSave }) {
                 </div>
               )}
               <div>
-                <div style={{ fontSize: 10, color: 'var(--faint)' }}>New Shares</div>
+                <div style={{ fontSize: 'var(--fs-2xs)', color: 'var(--faint)' }}>New Shares</div>
                 <div
                   style={{
-                    fontFamily: 'var(--font-body),monospace',
-                    fontSize: 13,
+                    fontFamily: 'var(--font-body)',
+                    fontSize: 'var(--fs-md)',
                     fontWeight: 700,
                     color: newShares < 0 ? '#dc2626' : 'var(--text)',
                   }}
@@ -393,11 +393,13 @@ export function TradeModal({ isOpen, holding, livePrice, onClose, onSave }) {
               </div>
               {isBuy && (
                 <div>
-                  <div style={{ fontSize: 10, color: 'var(--faint)' }}>New Avg Cost</div>
+                  <div style={{ fontSize: 'var(--fs-2xs)', color: 'var(--faint)' }}>
+                    New Avg Cost
+                  </div>
                   <div
                     style={{
-                      fontFamily: 'var(--font-body),monospace',
-                      fontSize: 13,
+                      fontFamily: 'var(--font-body)',
+                      fontSize: 'var(--fs-md)',
                       fontWeight: 700,
                     }}
                   >
@@ -412,7 +414,7 @@ export function TradeModal({ isOpen, holding, livePrice, onClose, onSave }) {
         {error && (
           <div
             style={{
-              fontSize: 12,
+              fontSize: 'var(--fs-sm)',
               color: '#dc2626',
               marginBottom: 12,
               padding: '8px 12px',
@@ -436,7 +438,7 @@ export function TradeModal({ isOpen, holding, livePrice, onClose, onSave }) {
               background: 'var(--surface-2)',
               border: '1px solid var(--border-md)',
               color: 'var(--muted)',
-              fontSize: 14,
+              fontSize: 'var(--fs-base)',
               fontWeight: 600,
               fontFamily: 'var(--font-body),sans-serif',
               cursor: 'pointer',
@@ -453,7 +455,7 @@ export function TradeModal({ isOpen, holding, livePrice, onClose, onSave }) {
               background: accent,
               border: 'none',
               color: '#fff',
-              fontSize: 14,
+              fontSize: 'var(--fs-base)',
               fontWeight: 700,
               fontFamily: 'var(--font-body),sans-serif',
               cursor: 'pointer',

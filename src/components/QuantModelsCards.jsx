@@ -31,7 +31,7 @@ function QuantCard({ badge, title, color, mainValue, mainLabel, text, footnote }
       <div>
         <span
           style={{
-            fontSize: 10,
+            fontSize: 'var(--fs-2xs)',
             fontWeight: 700,
             color,
             textTransform: 'uppercase',
@@ -41,7 +41,13 @@ function QuantCard({ badge, title, color, mainValue, mainLabel, text, footnote }
           {badge}
         </span>
         <div
-          style={{ fontSize: 13, fontWeight: 700, color: '#111', lineHeight: 1.3, marginTop: 2 }}
+          style={{
+            fontSize: 'var(--fs-md)',
+            fontWeight: 700,
+            color: '#111',
+            lineHeight: 1.3,
+            marginTop: 2,
+          }}
         >
           {title}
         </div>
@@ -49,13 +55,18 @@ function QuantCard({ badge, title, color, mainValue, mainLabel, text, footnote }
 
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
         <span
-          style={{ fontFamily: 'var(--font-body),monospace', fontSize: 24, fontWeight: 800, color }}
+          style={{
+            fontFamily: 'var(--font-body)',
+            fontSize: 'var(--fs-2xl)',
+            fontWeight: 800,
+            color,
+          }}
         >
           {mainValue}
         </span>
         <span
           style={{
-            fontSize: 11,
+            fontSize: 'var(--fs-xs)',
             fontWeight: 700,
             color,
             background: color + '18',
@@ -68,12 +79,14 @@ function QuantCard({ badge, title, color, mainValue, mainLabel, text, footnote }
         </span>
       </div>
 
-      <p style={{ margin: 0, fontSize: 12.5, color: '#374151', lineHeight: 1.6 }}>{text}</p>
+      <p style={{ margin: 0, fontSize: 'var(--fs-sm)', color: '#374151', lineHeight: 1.6 }}>
+        {text}
+      </p>
       {footnote && (
         <p
           style={{
             margin: 0,
-            fontSize: 10.5,
+            fontSize: 'var(--fs-xs)',
             color: '#6b6a65',
             fontStyle: 'italic',
             lineHeight: 1.5,
@@ -103,7 +116,7 @@ function PiotroskiTestList({ tests }) {
             display: 'flex',
             alignItems: 'center',
             gap: 5,
-            fontSize: 10.5,
+            fontSize: 'var(--fs-xs)',
             color: t.pass ? '#15803d' : '#9ca3af',
           }}
         >
@@ -132,7 +145,7 @@ export function QuantModelsCards({ altmanInputs, piotroskiInputs, beneishInputs,
     <div>
       <div className="section-header" style={{ marginBottom: 12 }}>
         <span className="section-title">Quant Models</span>
-        <span style={{ fontSize: 12, color: 'var(--faint)', fontStyle: 'italic' }}>
+        <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--faint)', fontStyle: 'italic' }}>
           Altman Z · Piotroski F · Beneish M — academic composite models, informational only
         </span>
       </div>
@@ -194,7 +207,7 @@ export function QuantModelsCards({ altmanInputs, piotroskiInputs, beneishInputs,
         >
           <div
             style={{
-              fontSize: 10,
+              fontSize: 'var(--fs-2xs)',
               fontWeight: 700,
               color: f.color,
               textTransform: 'uppercase',

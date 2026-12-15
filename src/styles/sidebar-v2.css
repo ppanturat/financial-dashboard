@@ -62,7 +62,7 @@
 }
 
 .brand-mark {
-  font-size: 20px;
+  font-size: var(--fs-xl);
   color: #fff;
   flex-shrink: 0;
   line-height: 1;
@@ -92,7 +92,7 @@
   border: none;
   cursor: pointer;
   color: rgba(255, 255, 255, 0.3);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   padding: 4px 5px;
   border-radius: 5px;
   transition:
@@ -122,7 +122,7 @@
   border: 1px solid rgba(255, 255, 255, 0.15);
   background: #1e1c1b;
   color: rgba(255, 255, 255, 0.6);
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   cursor: pointer;
   display: none;
   align-items: center;
@@ -167,7 +167,7 @@
   cursor: pointer;
   padding: 10px 10px;
   color: rgba(255, 255, 255, 0.45);
-  font-family: var(--font-body), sans-serif;
+  font-family: var(--font-body);
   font-size: var(--font-sm);
   font-weight: 600;
   text-align: left;
@@ -220,7 +220,7 @@
 }
 
 .sidebar-nav-icon {
-  font-size: 18px;
+  font-size: var(--fs-xl);
   flex-shrink: 0;
   line-height: 1;
   transition: transform 0.15s;
@@ -256,7 +256,7 @@
   background: #1e1c1b;
   border: 1px solid rgba(255, 255, 255, 0.15);
   color: rgba(255, 255, 255, 0.9);
-  font-family: var(--font-body), sans-serif;
+  font-family: var(--font-body);
   font-size: var(--font-sm);
   font-weight: 600;
   white-space: nowrap;
@@ -302,7 +302,7 @@
   display: block;
 }
 .folder-popover-title {
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   color: rgba(255, 255, 255, 0.35);
   text-transform: uppercase;
@@ -323,7 +323,7 @@
   width: 100%;
   text-align: left;
   color: rgba(255, 255, 255, 0.6);
-  font-family: var(--font-body), sans-serif;
+  font-family: var(--font-body);
   font-size: var(--font-sm);
   font-weight: 500;
   transition:
@@ -348,7 +348,7 @@
 
 /* ── Folder label / nav section ───────────────────── */
 .sidebar-label {
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   color: rgba(255, 255, 255, 0.4);
   letter-spacing: 0.12em;
@@ -420,7 +420,7 @@
   background: none;
   border: none;
   color: rgba(255, 255, 255, 0.5);
-  font-family: var(--font-body), sans-serif;
+  font-family: var(--font-body);
   font-size: var(--font-sm);
   font-weight: 500;
   padding: 8px 10px;
@@ -465,7 +465,7 @@
   background: none;
   border: none;
   color: rgba(255, 255, 255, 0.3);
-  font-size: 11px;
+  font-size: var(--fs-xs);
   padding: 4px 5px;
   cursor: pointer;
   border-radius: 4px;
@@ -484,7 +484,7 @@
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 6px;
   color: #fff;
-  font-family: var(--font-body), sans-serif;
+  font-family: var(--font-body);
   font-size: var(--font-sm);
   padding: 6px 10px;
   margin: 3px 6px;
@@ -498,7 +498,7 @@
   border: 1px dashed rgba(255, 255, 255, 0.25);
   border-radius: 7px;
   color: rgba(255, 255, 255, 0.55);
-  font-family: var(--font-body), sans-serif;
+  font-family: var(--font-body);
   font-size: var(--font-sm);
   font-weight: 600;
   padding: 8px 10px;
@@ -573,7 +573,7 @@
 }
 .sidebar-footer-links .sep {
   color: rgba(255, 255, 255, 0.12);
-  font-size: 11px;
+  font-size: var(--fs-xs);
 }
 
 /* ── Sign-out button — proper logout icon ──────────── */
@@ -587,7 +587,7 @@
   border: 1px solid rgba(220, 38, 38, 0.3);
   border-radius: 8px;
   color: rgba(200, 50, 50, 0.8);
-  font-family: var(--font-body), sans-serif;
+  font-family: var(--font-body);
   font-size: var(--font-sm);
   font-weight: 600;
   padding: 8px 12px;
@@ -618,7 +618,7 @@
 
 body,
 html {
-  font-size: 16px;
+  font-size: var(--fs-lg);
 }
 
 /* Content area text */

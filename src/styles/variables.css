@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Chivo:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
+/* Inter is loaded in index.html (<link>, so it downloads in parallel with the CSS) */
 
 /* ==========================================================================
    APP STYLESHEET
@@ -30,8 +30,24 @@
 
 /* ── design tokens ──────────────────────────────── */
 :root {
-  --font-heading: 'Fraunces', serif;
-  --font-body: 'Chivo', sans-serif;
+  /* Inter: built for screens, tall x-height and tabular figures, so prices
+     line up in columns. One family for everything keeps the UI calm. */
+  --font-body:
+    'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-heading: var(--font-body);
+
+  /* type scale: 12px (uppercase micro labels) is the smallest text in the app */
+  --fs-2xs: 12px; /* micro labels (uppercase, letter-spaced) */
+  --fs-xs: 13px;
+  --fs-sm: 14px;
+  --fs-md: 15px;
+  --fs-base: 16px;
+  --fs-lg: 18px;
+  --fs-xl: 20px;
+  --fs-2xl: 24px;
+  --fs-3xl: 30px;
+  --fs-4xl: 36px;
+  --fs-5xl: 44px;
   --bg: #f5f4f1;
   --surface: #ffffff;
   --surface-2: #f0ede8;

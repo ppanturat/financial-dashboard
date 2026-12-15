@@ -111,7 +111,7 @@ function Gauge({ score, accent, label }) {
           fontSize="15"
           fontWeight="700"
           fill="#ef4444"
-          fontFamily="var(--font-body),monospace"
+          fontFamily="inherit"
           textAnchor="start"
           padding-top="20"
         >
@@ -123,7 +123,7 @@ function Gauge({ score, accent, label }) {
           fontSize="15"
           fontWeight="700"
           fill="#22c55e"
-          fontFamily="var(--font-body),monospace"
+          fontFamily="inherit"
           textAnchor="end"
           padding-top="20"
         >
@@ -134,9 +134,9 @@ function Gauge({ score, accent, label }) {
       <div style={{ textAlign: 'center', marginTop: 2 }}>
         <div
           style={{
-            fontSize: 25,
+            fontSize: 'var(--fs-2xl)',
             fontWeight: 800,
-            fontFamily: 'var(--font-body),monospace',
+            fontFamily: 'var(--font-body)',
             color: accent,
             lineHeight: 1,
           }}
@@ -145,7 +145,7 @@ function Gauge({ score, accent, label }) {
         </div>
         <div
           style={{
-            fontSize: 17,
+            fontSize: 'var(--fs-lg)',
             fontWeight: 700,
             color: accent,
             letterSpacing: '.05em',
@@ -175,7 +175,7 @@ function StatPill({ label, value, accent }) {
     >
       <span
         style={{
-          fontSize: 10,
+          fontSize: 'var(--fs-2xs)',
           color: 'var(--faint, #9e9890)',
           fontWeight: 700,
           textTransform: 'uppercase',
@@ -186,8 +186,8 @@ function StatPill({ label, value, accent }) {
       </span>
       <span
         style={{
-          fontFamily: 'var(--font-body),monospace',
-          fontSize: 14,
+          fontFamily: 'var(--font-body)',
+          fontSize: 'var(--fs-base)',
           fontWeight: 700,
           color: accent ?? 'var(--text, #1a1916)',
         }}
@@ -254,7 +254,7 @@ export function FearGreedBanner() {
         <div>
           <div
             style={{
-              fontSize: 12,
+              fontSize: 'var(--fs-sm)',
               fontWeight: 700,
               color: 'var(--faint)',
               textTransform: 'uppercase',
@@ -265,7 +265,7 @@ export function FearGreedBanner() {
           </div>
           <div
             style={{
-              fontSize: 26,
+              fontSize: 'var(--fs-3xl)',
               fontWeight: 800,
               color: cfg.accent,
               marginTop: 2,
@@ -281,7 +281,9 @@ export function FearGreedBanner() {
           <StatPill label="RSI 14D" value={rsi} />
         </div>
 
-        <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)', lineHeight: 1.6 }}>
+        <p
+          style={{ margin: 0, fontSize: 'var(--fs-base)', color: 'var(--muted)', lineHeight: 1.6 }}
+        >
           {cfg.message}
         </p>
       </div>

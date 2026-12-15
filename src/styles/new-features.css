@@ -18,7 +18,7 @@
   border-left: none !important;
   background: #1d1c1a !important;
   color: rgba(255, 255, 255, 0.6) !important;
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   cursor: pointer;
   /* hidden by default, shown only when collapsed */
   display: none;
@@ -42,14 +42,14 @@
 
 /* ── Portfolio: Buy/Sell buttons ── */
 .trade-btn {
-  font-size: 11px !important;
+  font-size: var(--fs-xs) !important;
   font-weight: 700 !important;
   padding: 4px 8px !important;
   border-radius: 6px !important;
   border: 1px solid !important;
   cursor: pointer;
   transition: all 0.12s;
-  font-family: var(--font-body), sans-serif;
+  font-family: var(--font-body);
   line-height: 1.3;
 }
 .trade-btn.buy {
@@ -64,6 +64,6 @@
 @media (max-width: 540px) {
   .trade-btn {
     padding: 3px 5px !important;
-    font-size: 10px !important;
+    font-size: var(--fs-2xs) !important;
   }
 }

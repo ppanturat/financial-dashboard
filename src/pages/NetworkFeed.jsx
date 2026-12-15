@@ -110,7 +110,7 @@ function TradeCard({ item }) {
         {/* Action headline */}
         <div
           style={{
-            fontSize: 13,
+            fontSize: 'var(--fs-md)',
             color: 'var(--text)',
             lineHeight: 1.55,
             display: 'flex',
@@ -122,7 +122,7 @@ function TradeCard({ item }) {
           <strong style={{ fontWeight: 700 }}>{item.user.name || item.user.username}</strong>
           <span
             style={{
-              fontSize: 11,
+              fontSize: 'var(--fs-xs)',
               fontWeight: 700,
               padding: '2px 8px',
               borderRadius: 99,
@@ -135,13 +135,13 @@ function TradeCard({ item }) {
           </span>
           <span
             style={{
-              fontFamily: 'var(--font-body),monospace',
+              fontFamily: 'var(--font-body)',
               fontWeight: 700,
               background: 'var(--surface-2)',
               border: '1px solid var(--border-md)',
               borderRadius: 5,
               padding: '1px 7px',
-              fontSize: 12,
+              fontSize: 'var(--fs-sm)',
             }}
           >
             {item.ticker}
@@ -156,7 +156,7 @@ function TradeCard({ item }) {
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               <span
                 style={{
-                  fontSize: 10,
+                  fontSize: 'var(--fs-2xs)',
                   color: 'var(--faint)',
                   fontWeight: 600,
                   textTransform: 'uppercase',
@@ -166,7 +166,11 @@ function TradeCard({ item }) {
                 Shares
               </span>
               <span
-                style={{ fontFamily: 'var(--font-body),monospace', fontSize: 12, fontWeight: 700 }}
+                style={{
+                  fontFamily: 'var(--font-body)',
+                  fontSize: 'var(--fs-sm)',
+                  fontWeight: 700,
+                }}
               >
                 {item.shares.toFixed(4)}
               </span>
@@ -176,7 +180,7 @@ function TradeCard({ item }) {
             <div style={{ display: 'flex', flexDirection: 'column' }}>
               <span
                 style={{
-                  fontSize: 10,
+                  fontSize: 'var(--fs-2xs)',
                   color: 'var(--faint)',
                   fontWeight: 600,
                   textTransform: 'uppercase',
@@ -186,7 +190,11 @@ function TradeCard({ item }) {
                 Position Value
               </span>
               <span
-                style={{ fontFamily: 'var(--font-body),monospace', fontSize: 12, fontWeight: 700 }}
+                style={{
+                  fontFamily: 'var(--font-body)',
+                  fontSize: 'var(--fs-sm)',
+                  fontWeight: 700,
+                }}
               >
                 {fmtUSD(item.value)}
               </span>
@@ -197,7 +205,7 @@ function TradeCard({ item }) {
               <div style={{ display: 'flex', flexDirection: 'column' }}>
                 <span
                   style={{
-                    fontSize: 10,
+                    fontSize: 'var(--fs-2xs)',
                     color: 'var(--faint)',
                     fontWeight: 600,
                     textTransform: 'uppercase',
@@ -208,8 +216,8 @@ function TradeCard({ item }) {
                 </span>
                 <span
                   style={{
-                    fontFamily: 'var(--font-body),monospace',
-                    fontSize: 12,
+                    fontFamily: 'var(--font-body)',
+                    fontSize: 'var(--fs-sm)',
                     fontWeight: 700,
                   }}
                 >
@@ -219,7 +227,7 @@ function TradeCard({ item }) {
               <div style={{ display: 'flex', flexDirection: 'column' }}>
                 <span
                   style={{
-                    fontSize: 10,
+                    fontSize: 'var(--fs-2xs)',
                     color: 'var(--faint)',
                     fontWeight: 600,
                     textTransform: 'uppercase',
@@ -230,8 +238,8 @@ function TradeCard({ item }) {
                 </span>
                 <span
                   style={{
-                    fontFamily: 'var(--font-body),monospace',
-                    fontSize: 12,
+                    fontFamily: 'var(--font-body)',
+                    fontSize: 'var(--fs-sm)',
                     fontWeight: 700,
                     color: isPnlPos ? '#16a34a' : '#dc2626',
                   }}
@@ -246,17 +254,17 @@ function TradeCard({ item }) {
         </div>
 
         {/* Footer */}
-        <div style={{ fontSize: 11, color: 'var(--faint)', marginTop: 6 }}>
+        <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--faint)', marginTop: 6 }}>
           {item.folder.name} · {timeAgo(item.createdAt)}
         </div>
       </div>
 
       {/* price at time of trade */}
       <div style={{ textAlign: 'right', flexShrink: 0 }}>
-        <div style={{ fontFamily: 'var(--font-body),monospace', fontSize: 13, fontWeight: 700 }}>
+        <div style={{ fontFamily: 'var(--font-body)', fontSize: 'var(--fs-md)', fontWeight: 700 }}>
           {fmtUSD(item.avgCost)}
         </div>
-        <div style={{ fontSize: 10, color: 'var(--faint)', marginTop: 2 }}>
+        <div style={{ fontSize: 'var(--fs-2xs)', color: 'var(--faint)', marginTop: 2 }}>
           {isBuy ? 'bought at' : 'sold at'}
         </div>
       </div>
@@ -286,7 +294,7 @@ function PortfolioCard({ item }) {
       <div style={{ flex: 1, minWidth: 0 }}>
         <div
           style={{
-            fontSize: 13,
+            fontSize: 'var(--fs-md)',
             color: 'var(--text)',
             lineHeight: 1.5,
             display: 'flex',
@@ -296,7 +304,9 @@ function PortfolioCard({ item }) {
           }}
         >
           <strong style={{ fontWeight: 700 }}>{item.user.name || item.user.username}</strong>
-          <span style={{ fontSize: 11, color: 'var(--muted)' }}>opened a public portfolio</span>
+          <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--muted)' }}>
+            opened a public portfolio
+          </span>
           <span
             style={{
               fontWeight: 700,
@@ -304,18 +314,18 @@ function PortfolioCard({ item }) {
               border: '1px solid var(--border-md)',
               borderRadius: 5,
               padding: '1px 7px',
-              fontSize: 12,
+              fontSize: 'var(--fs-sm)',
             }}
           >
             "{item.folder.name}"
           </span>
         </div>
-        <div style={{ fontSize: 11, color: 'var(--faint)', marginTop: 4 }}>
+        <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--faint)', marginTop: 4 }}>
           {item.holdingCount} holding{item.holdingCount !== 1 ? 's' : ''} ·{' '}
           {timeAgo(item.createdAt)}
         </div>
       </div>
-      <span style={{ fontSize: 20, flexShrink: 0 }}>📁</span>
+      <span style={{ fontSize: 'var(--fs-xl)', flexShrink: 0 }}>📁</span>
     </div>
   )
 }
@@ -323,20 +333,36 @@ function PortfolioCard({ item }) {
 function EmptyFeed({ followedCount }) {
   return (
     <div style={{ textAlign: 'center', padding: '56px 20px', color: 'var(--faint)' }}>
-      <div style={{ fontSize: 40, marginBottom: 14 }}>👥</div>
+      <div style={{ fontSize: 'var(--fs-5xl)', marginBottom: 14 }}>👥</div>
       {followedCount === 0 ? (
         <>
-          <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--muted)', marginBottom: 6 }}>
+          <div
+            style={{
+              fontSize: 'var(--fs-lg)',
+              fontWeight: 700,
+              color: 'var(--muted)',
+              marginBottom: 6,
+            }}
+          >
             No one followed yet
           </div>
-          <div style={{ fontSize: 13 }}>Follow investors above to see their trades here.</div>
+          <div style={{ fontSize: 'var(--fs-md)' }}>
+            Follow investors above to see their trades here.
+          </div>
         </>
       ) : (
         <>
-          <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--muted)', marginBottom: 6 }}>
+          <div
+            style={{
+              fontSize: 'var(--fs-lg)',
+              fontWeight: 700,
+              color: 'var(--muted)',
+              marginBottom: 6,
+            }}
+          >
             No activity yet
           </div>
-          <div style={{ fontSize: 13 }}>
+          <div style={{ fontSize: 'var(--fs-md)' }}>
             Investors you follow haven't shared any public portfolios yet.
           </div>
         </>
@@ -412,7 +438,7 @@ export function NetworkFeed({ social }) {
     borderRadius: 8,
     border: 'none',
     cursor: 'pointer',
-    fontSize: 12,
+    fontSize: 'var(--fs-sm)',
     fontWeight: 600,
     fontFamily: 'var(--font-body),sans-serif',
     transition: 'all .15s',
@@ -425,10 +451,10 @@ export function NetworkFeed({ social }) {
     <div style={{ paddingBottom: 48 }}>
       {/* Header */}
       <div style={{ marginBottom: 18 }}>
-        <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: 'var(--text)' }}>
+        <h2 style={{ margin: 0, fontSize: 'var(--fs-xl)', fontWeight: 800, color: 'var(--text)' }}>
           Network Feed
         </h2>
-        <p style={{ margin: '3px 0 0', fontSize: 12, color: 'var(--faint)' }}>
+        <p style={{ margin: '3px 0 0', fontSize: 'var(--fs-sm)', color: 'var(--faint)' }}>
           {followedUsers.length > 0
             ? `Trades from ${followedUsers.length} investor${followedUsers.length > 1 ? 's' : ''} you follow`
             : 'Follow investors above to see their trades here'}
@@ -483,7 +509,12 @@ export function NetworkFeed({ social }) {
       {/* Filtered empty */}
       {!loadingPrices && allItems.length > 0 && items.length === 0 && (
         <div
-          style={{ textAlign: 'center', padding: '32px 20px', color: 'var(--faint)', fontSize: 13 }}
+          style={{
+            textAlign: 'center',
+            padding: '32px 20px',
+            color: 'var(--faint)',
+            fontSize: 'var(--fs-md)',
+          }}
         >
           No {filterType} activity found.
         </div>

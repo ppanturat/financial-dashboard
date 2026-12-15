@@ -37,9 +37,9 @@ function InfoTip({ id, open, onToggle }) {
           flexShrink: 0,
           background: open ? 'rgba(0,0,0,0.12)' : 'rgba(0,0,0,0.05)',
           border: '1px solid rgba(0,0,0,0.12)',
-          fontSize: 10,
+          fontSize: 'var(--fs-2xs)',
           fontWeight: 700,
-          fontFamily: 'serif',
+          fontFamily: 'var(--font-body)',
           color: open ? 'var(--text)' : 'var(--faint)',
           cursor: 'pointer',
           display: 'flex',
@@ -66,11 +66,15 @@ function InfoTip({ id, open, onToggle }) {
             pointerEvents: 'none',
           }}
         >
-          <div style={{ fontSize: 12, lineHeight: 1.5, marginBottom: 8 }}>{info.what}</div>
-          <div style={{ fontSize: 12, lineHeight: 1.5, color: '#86efac', marginBottom: 4 }}>
+          <div style={{ fontSize: 'var(--fs-sm)', lineHeight: 1.5, marginBottom: 8 }}>
+            {info.what}
+          </div>
+          <div
+            style={{ fontSize: 'var(--fs-sm)', lineHeight: 1.5, color: '#86efac', marginBottom: 4 }}
+          >
             <strong>Good:</strong> {info.good}
           </div>
-          <div style={{ fontSize: 12, lineHeight: 1.5, color: '#fca5a5' }}>
+          <div style={{ fontSize: 'var(--fs-sm)', lineHeight: 1.5, color: '#fca5a5' }}>
             <strong>Bad:</strong> {info.bad}
           </div>
         </div>
@@ -92,7 +96,7 @@ function CriterionRow({ id, pass, label, detail, tooltipOpen, onToggleTip }) {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          fontSize: 11,
+          fontSize: 'var(--fs-xs)',
           fontWeight: 700,
           color: '#fff',
           background: pass ? '#15803d' : '#9ca3af',
@@ -106,7 +110,7 @@ function CriterionRow({ id, pass, label, detail, tooltipOpen, onToggleTip }) {
             display: 'flex',
             alignItems: 'center',
             gap: 6,
-            fontSize: 13,
+            fontSize: 'var(--fs-md)',
             fontWeight: 600,
             color: 'var(--text)',
           }}
@@ -115,7 +119,9 @@ function CriterionRow({ id, pass, label, detail, tooltipOpen, onToggleTip }) {
           <InfoTip id={id} open={tooltipOpen === id} onToggle={onToggleTip} />
         </div>
         {detail && (
-          <div style={{ fontSize: 12, color: 'var(--faint)', marginTop: 1 }}>{detail}</div>
+          <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--faint)', marginTop: 1 }}>
+            {detail}
+          </div>
         )}
       </div>
     </div>
@@ -178,7 +184,7 @@ export function TechnicalSignalCard({ ticker, isEtf }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <span
             style={{
-              fontSize: 10,
+              fontSize: 'var(--fs-2xs)',
               fontWeight: 700,
               color: '#fff',
               background: 'var(--accent)',
@@ -192,8 +198,8 @@ export function TechnicalSignalCard({ ticker, isEtf }) {
           </span>
           <span
             style={{
-              fontFamily: 'var(--font-body), monospace',
-              fontSize: 13,
+              fontFamily: 'var(--font-body)',
+              fontSize: 'var(--fs-md)',
               color: 'var(--faint)',
             }}
           >
@@ -202,7 +208,7 @@ export function TechnicalSignalCard({ ticker, isEtf }) {
         </div>
         <span
           style={{
-            fontSize: 12,
+            fontSize: 'var(--fs-sm)',
             fontWeight: 700,
             padding: '6px 14px',
             borderRadius: 24,

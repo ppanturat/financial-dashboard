@@ -81,7 +81,7 @@ function SourceBadge({ source }) {
         display: 'inline-flex',
         alignItems: 'center',
         gap: 3,
-        fontSize: 10,
+        fontSize: 'var(--fs-2xs)',
         fontWeight: 700,
         textTransform: 'uppercase',
         letterSpacing: '0.06em',
@@ -92,7 +92,7 @@ function SourceBadge({ source }) {
         padding: '2px 6px',
       }}
     >
-      {isCredible && <span style={{ fontSize: 8 }}>★</span>}
+      {isCredible && <span style={{ fontSize: 'var(--fs-2xs)' }}>★</span>}
       {source}
     </span>
   )
@@ -121,7 +121,7 @@ function NewsCard({ item, isLast }) {
         }}
       >
         <SourceBadge source={source} />
-        <span style={{ fontSize: 11, color: 'var(--faint)' }}>{time}</span>
+        <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--faint)' }}>{time}</span>
       </div>
 
       {/* Headline */}
@@ -131,7 +131,7 @@ function NewsCard({ item, isLast }) {
         rel="noopener noreferrer"
         style={{
           display: 'block',
-          fontSize: 14,
+          fontSize: 'var(--fs-base)',
           fontWeight: 700,
           color: 'var(--text)',
           textDecoration: 'none',
@@ -149,7 +149,7 @@ function NewsCard({ item, isLast }) {
         <p
           style={{
             margin: 0,
-            fontSize: 13,
+            fontSize: 'var(--fs-md)',
             color: '#6b6a65',
             lineHeight: 1.6,
           }}
@@ -218,7 +218,9 @@ export function StockNewsFeed({ ticker }) {
           marginBottom: 4,
         }}
       >
-        <h3 style={{ margin: 0, fontSize: 14, fontWeight: 700, color: 'var(--text)' }}>
+        <h3
+          style={{ margin: 0, fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--text)' }}
+        >
           {ticker} · Latest News
         </h3>
         {!loading && (
@@ -228,7 +230,7 @@ export function StockNewsFeed({ ticker }) {
               background: 'none',
               border: 'none',
               cursor: 'pointer',
-              fontSize: 11,
+              fontSize: 'var(--fs-xs)',
               color: 'var(--accent)',
               padding: '2px 6px',
               borderRadius: 4,
@@ -238,7 +240,7 @@ export function StockNewsFeed({ ticker }) {
           </button>
         )}
       </div>
-      <p style={{ margin: '0 0 12px', fontSize: 12, color: 'var(--faint)' }}>
+      <p style={{ margin: '0 0 12px', fontSize: 'var(--fs-sm)', color: 'var(--faint)' }}>
         Pre-written summaries from source publishers.
       </p>
 
@@ -252,7 +254,7 @@ export function StockNewsFeed({ ticker }) {
             background: '#fef2f2',
             border: '1px solid #fca5a5',
             borderRadius: 6,
-            fontSize: 13,
+            fontSize: 'var(--fs-md)',
             color: '#dc2626',
           }}
         >
@@ -261,7 +263,7 @@ export function StockNewsFeed({ ticker }) {
       )}
 
       {!loading && !error && news.length === 0 && (
-        <p style={{ fontSize: 13, color: 'var(--faint)', margin: 0 }}>
+        <p style={{ fontSize: 'var(--fs-md)', color: 'var(--faint)', margin: 0 }}>
           No recent news found for {ticker}.
         </p>
       )}

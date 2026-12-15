@@ -181,7 +181,7 @@ export default function App() {
           background: 'var(--bg, #f5f3ee)',
         }}
       >
-        <span style={{ opacity: 0.4, fontSize: 16 }}>Loading…</span>
+        <span style={{ opacity: 0.4, fontSize: 'var(--fs-lg)' }}>Loading…</span>
       </div>
     )
   if (!session)

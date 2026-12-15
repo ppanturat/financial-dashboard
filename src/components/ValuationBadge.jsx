@@ -69,7 +69,7 @@ export function ValuationBadge({ ticker }) {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            fontSize: 12,
+            fontSize: 'var(--fs-sm)',
             fontWeight: 700,
             color: cfg.color,
             flexShrink: 0,
@@ -77,14 +77,16 @@ export function ValuationBadge({ ticker }) {
         >
           {cfg.icon}
         </div>
-        <span style={{ fontSize: 12, fontWeight: 700, color: cfg.color }}>{cfg.label}</span>
+        <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: cfg.color }}>
+          {cfg.label}
+        </span>
       </div>
 
       <div style={{ display: 'flex', gap: 12 }}>
         <div>
           <div
             style={{
-              fontSize: 10,
+              fontSize: 'var(--fs-2xs)',
               color: '#6b6a65',
               fontWeight: 600,
               textTransform: 'uppercase',
@@ -95,8 +97,8 @@ export function ValuationBadge({ ticker }) {
           </div>
           <div
             style={{
-              fontFamily: 'var(--font-body),monospace',
-              fontSize: 13,
+              fontFamily: 'var(--font-body)',
+              fontSize: 'var(--fs-md)',
               fontWeight: 700,
               color: cfg.color,
             }}
@@ -108,7 +110,7 @@ export function ValuationBadge({ ticker }) {
         <div>
           <div
             style={{
-              fontSize: 10,
+              fontSize: 'var(--fs-2xs)',
               color: '#6b6a65',
               fontWeight: 600,
               textTransform: 'uppercase',
@@ -119,8 +121,8 @@ export function ValuationBadge({ ticker }) {
           </div>
           <div
             style={{
-              fontFamily: 'var(--font-body),monospace',
-              fontSize: 13,
+              fontFamily: 'var(--font-body)',
+              fontSize: 'var(--fs-md)',
               fontWeight: 700,
               color: '#111',
             }}
@@ -134,7 +136,7 @@ export function ValuationBadge({ ticker }) {
             <div>
               <div
                 style={{
-                  fontSize: 10,
+                  fontSize: 'var(--fs-2xs)',
                   color: '#6b6a65',
                   fontWeight: 600,
                   textTransform: 'uppercase',
@@ -145,8 +147,8 @@ export function ValuationBadge({ ticker }) {
               </div>
               <div
                 style={{
-                  fontFamily: 'var(--font-body),monospace',
-                  fontSize: 13,
+                  fontFamily: 'var(--font-body)',
+                  fontSize: 'var(--fs-md)',
                   fontWeight: 700,
                   color: cfg.color,
                 }}
@@ -158,7 +160,9 @@ export function ValuationBadge({ ticker }) {
         )}
       </div>
 
-      <p style={{ margin: 0, fontSize: 12, color: '#6b6a65', lineHeight: 1.5 }}>{cfg.detail}</p>
+      <p style={{ margin: 0, fontSize: 'var(--fs-sm)', color: '#6b6a65', lineHeight: 1.5 }}>
+        {cfg.detail}
+      </p>
     </div>
   )
 }
