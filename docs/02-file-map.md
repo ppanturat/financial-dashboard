@@ -19,7 +19,7 @@ One file per tab/screen.
 | `AuthPage.jsx` | no session | `useAuth` (signIn/signUp/resetPassword) |
 | `SetNewPasswordPage.jsx` | a password-recovery session is active (user clicked the reset-password email link) | `useAuth` (updatePassword) |
 | `MarketView.tsx` | "Market View" tab | `useStockData`, `api.js` (chart/metrics/valuation/technicals), `assessmentEngine.js`, `metricsSummary.js` |
-| `PortfolioView.jsx` | "Portfolio" tab | `usePortfolio`, `api.js` (bulk_prices, dividends) |
+| `PortfolioView.tsx` | "Portfolio" tab | `usePortfolio`, `api.js` (bulk_prices, dividends) |
 | `SocialView.jsx` | "Network" tab | `useSocial`, `usePortfolio` (for the Portfolios stat/privacy toggle), embeds `NetworkFeed` |
 | `NetworkFeed.tsx` | rendered inside `SocialView`, not a standalone tab | `useSocial`'s `feed`/`feedHoldings` |
 | `GlobalIntelligence.tsx` | "News Feed" tab | `api.js` (market-news) |

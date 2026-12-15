@@ -6,10 +6,18 @@ import { fetchThbRate, fmtCurrency as fmt } from '../lib/formatters'
 import { CHART_COLORS as COLORS } from '../lib/constants'
 import { Avatar } from '../components/Avatar'
 import { AssetRow, PieLegend, GrowthChart, DividendChart } from './PortfolioView'
+import type { Holding, PortfolioFolder, Profile } from '../types/db'
 
-const NO_PRICES = {}
+const NO_PRICES: Record<string, number> = {}
 
-export function UserPortfolioPage({ user, feed, feedHoldings, onBack }) {
+interface UserPortfolioPageProps {
+  user: Profile
+  feed: PortfolioFolder[]
+  feedHoldings: Holding[]
+  onBack: () => void
+}
+
+export function UserPortfolioPage({ user, feed, feedHoldings, onBack }: UserPortfolioPageProps) {
   const [currency, setCurrency] = useState('USD')
   const [thbRate, setThbRate] = useState(34.5)
 
@@ -31,13 +39,13 @@ export function UserPortfolioPage({ user, feed, feedHoldings, onBack }) {
 
   const pieData = holdings
     .map((h) => {
-      const amount = parseFloat(h.amount) || 0
-      const buyPrice = parseFloat(h.buy_price) || 0
+      const amount = parseFloat(String(h.amount)) || 0
+      const buyPrice = parseFloat(String(h.buy_price)) || 0
       const raw =
         livePrices?.[h.ticker] ??
         livePrices?.[h.ticker?.toUpperCase()] ??
         livePrices?.[h.ticker?.toLowerCase()]
-      const livePrice = raw !== undefined ? parseFloat(raw) : buyPrice
+      const livePrice = raw !== undefined ? parseFloat(String(raw)) : buyPrice
       const currentValue = amount * livePrice
       const costBasis = amount * buyPrice
       const profitLoss = currentValue - costBasis
@@ -135,7 +143,7 @@ export function UserPortfolioPage({ user, feed, feedHoldings, onBack }) {
                     ))}
                   </Pie>
                   <ChartTooltip
-                    formatter={(v, name) => [fmt(v, currency, thbRate), name]}
+                    formatter={(v, name) => [fmt(v as number, currency, thbRate), name]}
                     contentStyle={{
                       background: 'var(--surface)',
                       border: '1px solid var(--border-md)',
