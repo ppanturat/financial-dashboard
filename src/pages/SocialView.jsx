@@ -1,7 +1,9 @@
 import { useState, useRef } from 'react'
+import { useLocation, useNavigate } from 'react-router'
 import { supabase } from '../lib/supabaseClient'
 import { NetworkFeed } from './NetworkFeed'
 import { UserPortfolioPage } from './UserPortfolioPage'
+import { matchesProfile, parseRoute, profilePath } from '../lib/routes'
 import { Avatar } from '../components/Avatar'
 
 // shared primitives
@@ -543,7 +545,12 @@ function ListModal({ title, count, onClose, children }) {
 
 export function SocialView({ social, portfolioFolders, session, togglePortfolioPrivacy }) {
   const [editing, setEditing] = useState(false)
-  const [viewingUser, setViewingUser] = useState(null)
+  // a followed investor's portfolio lives at /u/:username, so it can be linked to
+  const navigate = useNavigate()
+  const { profile: profileSlug } = parseRoute(useLocation().pathname)
+  const viewingUser =
+    (profileSlug && social.followedUsers?.find((u) => matchesProfile(u, profileSlug))) || null
+  const setViewingUser = (u) => navigate(u ? profilePath(u) : '/network')
   const [listModal, setListModal] = useState(null) // 'following' | 'followers' | 'portfolios' | null
 
   const profile = social.profile

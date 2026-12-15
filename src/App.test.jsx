@@ -151,6 +151,7 @@ describe('App URLs', () => {
   it.each([
     ['/portfolio', 'portfolio'],
     ['/network', 'social'],
+    ['/u/friend', 'social'],
     ['/news', 'news'],
   ])('opens %s directly', async (url, expected) => {
     start(url)
