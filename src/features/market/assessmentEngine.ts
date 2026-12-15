@@ -60,6 +60,10 @@ export interface FundamentalSweep {
 }
 
 export interface TechnicalSignal {
+  /** false when there wasn't enough price history to judge (or the API failed) */
+  available: boolean
+  /** date of the last completed session the signal is based on (YYYY-MM-DD) */
+  asOf: string | null
   rsiCrossedUp: boolean
   aboveSMA50: boolean
   volumeSpike: boolean
@@ -587,6 +591,8 @@ function calculateRSISeries(closes: number[], period = 14): number[] {
 // fetches technicals and returns each criterion + the final signal
 export async function evaluateTechnicalSignal(ticker: string): Promise<TechnicalSignal> {
   const empty: TechnicalSignal = {
+    available: false,
+    asOf: null,
     rsiCrossedUp: false,
     aboveSMA50: false,
     volumeSpike: false,
@@ -599,9 +605,16 @@ export async function evaluateTechnicalSignal(ticker: string): Promise<Technical
   }
   try {
     const data = await api.technicals(ticker)
-    // the backend can emit null closes; arithmetic below treats them as before
-    const closes = (data?.closes ?? []) as number[]
-    const volumes = data?.volumes ?? []
+    // drop days with a missing close: a null would count as 0 in the averages
+    const rows: { close: number; volume: number; date: string | null }[] = []
+    ;(data?.closes ?? []).forEach((close, i) => {
+      const volume = data?.volumes?.[i]
+      if (typeof close === 'number' && Number.isFinite(close) && typeof volume === 'number') {
+        rows.push({ close, volume, date: data?.dates?.[i] ?? null })
+      }
+    })
+    const closes = rows.map((r) => r.close)
+    const volumes = rows.map((r) => r.volume)
 
     // need 50 days for SMA-50, 21 days (20 + today) for volume avg
     if (closes.length < 50 || volumes.length < 21) return empty
@@ -628,6 +641,8 @@ export async function evaluateTechnicalSignal(ticker: string): Promise<Technical
     const volumeSpike = avgVolume20 != null && todayVolume >= avgVolume20 * 1.1
 
     return {
+      available: true,
+      asOf: rows[rows.length - 1].date,
       rsiCrossedUp,
       aboveSMA50,
       volumeSpike,

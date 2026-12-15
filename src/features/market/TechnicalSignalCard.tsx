@@ -8,7 +8,7 @@ type InfoId = 'rsi' | 'sma' | 'volume'
 const INFO: Record<InfoId, { what: string; good: string; bad: string }> = {
   rsi: {
     what: 'RSI (Relative Strength Index) measures how fast and how much a price has moved over 14 days, on a 0-100 scale.',
-    good: 'Below 30 = oversold. A cross back above 30 within the last 3 days signals momentum turning up from an oversold dip.',
+    good: 'Below 30 = oversold. A cross back above 30 within the last 3 sessions signals momentum turning up from an oversold dip.',
     bad: 'Staying below 30, or never crossing back up, means selling pressure is still in control.',
   },
   sma: {
@@ -17,7 +17,7 @@ const INFO: Record<InfoId, { what: string; good: string; bad: string }> = {
     bad: 'Price below the SMA-50 suggests the medium-term trend is still down.',
   },
   volume: {
-    what: "Today's trading volume compared to the 20-day average volume.",
+    what: "The last completed session's trading volume compared to the 20-day average volume.",
     good: 'Volume ≥ 110% of average means the move is backed by unusually strong participation, not a quiet drift.',
     bad: "Volume at or below average means there's less conviction behind the price move.",
   },
@@ -181,6 +181,12 @@ export function TechnicalSignalCard({ ticker, isEtf }: { ticker: string; isEtf: 
         : v >= 1e3
           ? `${(v / 1e3).toFixed(0)}K`
           : v
+  const fmtDate = (iso: string) =>
+    new Date(`${iso}T12:00:00Z`).toLocaleDateString(undefined, {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    })
   const toggleTip = (id: InfoId) => setTooltipOpen((p) => (p === id ? null : id))
 
   return (
@@ -243,44 +249,65 @@ export function TechnicalSignalCard({ ticker, isEtf }: { ticker: string; isEtf: 
             border: `1px solid ${result.signal ? 'color-mix(in srgb, var(--green-text) 27%, transparent)' : 'var(--border-md)'}`,
           }}
         >
-          {result.signal ? 'Buy Signal Active' : 'No Signal'}
+          {!result.available ? 'No Data' : result.signal ? 'Buy Signal Active' : 'No Signal'}
         </span>
       </div>
 
-      <div style={{ display: 'grid', gap: 14 }}>
-        <CriterionRow
-          id="rsi"
-          pass={result.rsiCrossedUp}
-          label="14-day RSI crossed above 30 in the last 3 days"
-          detail={result.rsi != null ? `Current RSI: ${result.rsi.toFixed(1)}` : null}
-          tooltipOpen={tooltipOpen}
-          onToggleTip={toggleTip}
-        />
-        <CriterionRow
-          id="sma"
-          pass={result.aboveSMA50}
-          label="Price above the 50-day SMA"
-          detail={
-            result.sma50 != null
-              ? `Price ${result.currentPrice?.toFixed(2)} vs SMA ${result.sma50.toFixed(2)}`
-              : null
-          }
-          tooltipOpen={tooltipOpen}
-          onToggleTip={toggleTip}
-        />
-        <CriterionRow
-          id="volume"
-          pass={result.volumeSpike}
-          label="Volume ≥ 110% of the 20-day average"
-          detail={
-            result.avgVolume20 != null
-              ? `Today ${fmtVol(result.todayVolume)} vs avg ${fmtVol(result.avgVolume20)}`
-              : null
-          }
-          tooltipOpen={tooltipOpen}
-          onToggleTip={toggleTip}
-        />
-      </div>
+      {!result.available ? (
+        <p style={{ margin: 0, fontSize: 'var(--fs-sm)', color: 'var(--muted)', lineHeight: 1.6 }}>
+          Not enough daily price history to check this trigger right now. It needs at least 50
+          trading days of closes and volume.
+        </p>
+      ) : (
+        <>
+          <div style={{ display: 'grid', gap: 14 }}>
+            <CriterionRow
+              id="rsi"
+              pass={result.rsiCrossedUp}
+              label="14-day RSI crossed above 30 in the last 3 sessions"
+              detail={result.rsi != null ? `Current RSI: ${result.rsi.toFixed(1)}` : null}
+              tooltipOpen={tooltipOpen}
+              onToggleTip={toggleTip}
+            />
+            <CriterionRow
+              id="sma"
+              pass={result.aboveSMA50}
+              label="Price above the 50-day SMA"
+              detail={
+                result.sma50 != null
+                  ? `Close ${result.currentPrice?.toFixed(2)} vs SMA ${result.sma50.toFixed(2)}`
+                  : null
+              }
+              tooltipOpen={tooltipOpen}
+              onToggleTip={toggleTip}
+            />
+            <CriterionRow
+              id="volume"
+              pass={result.volumeSpike}
+              label="Volume ≥ 110% of the 20-day average"
+              detail={
+                result.avgVolume20 != null
+                  ? `Last session ${fmtVol(result.todayVolume)} vs avg ${fmtVol(result.avgVolume20)}`
+                  : null
+              }
+              tooltipOpen={tooltipOpen}
+              onToggleTip={toggleTip}
+            />
+          </div>
+          {result.asOf && (
+            <p
+              style={{
+                margin: '16px 0 0',
+                fontSize: 'var(--fs-xs)',
+                color: 'var(--faint)',
+              }}
+            >
+              Based on daily closes through {fmtDate(result.asOf)}. Today&apos;s session counts once
+              the market closes.
+            </p>
+          )}
+        </>
+      )}
     </div>
   )
 }
