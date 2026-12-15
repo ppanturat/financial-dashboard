@@ -11,6 +11,7 @@ import json
 import os
 from pathlib import Path
 
+import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
 
@@ -193,3 +194,19 @@ def test_all_timeframe_requests_max_history_in_weekly_bars(client, monkeypatch):
     assert res.status_code == 200
     assert res.json()["chart"]
     assert ("max", "1wk") in calls
+
+
+def test_technicals_leave_out_todays_bar_until_the_close():
+    from datetime import datetime
+
+    from backend.routers.stocks import NEW_YORK, _drop_in_progress_bar
+
+    idx = pd.date_range("2026-12-11", periods=3, freq="B", tz=NEW_YORK)  # Fri, Mon, Tue
+    hist = pd.DataFrame({"Close": [1.0, 2.0, 3.0], "Volume": [10, 20, 5]}, index=idx)
+    during = datetime(2026, 12, 15, 11, 0, tzinfo=NEW_YORK)
+    after = datetime(2026, 12, 15, 16, 5, tzinfo=NEW_YORK)
+    next_morning = datetime(2026, 12, 16, 9, 0, tzinfo=NEW_YORK)
+    assert len(_drop_in_progress_bar(hist, during)) == 2
+    assert len(_drop_in_progress_bar(hist, after)) == 3
+    assert len(_drop_in_progress_bar(hist, next_morning)) == 3
+    assert _drop_in_progress_bar(hist.iloc[:0], during).empty
