@@ -1,9 +1,22 @@
 import { useState, useEffect, useRef } from 'react'
 import { METRIC_DEFS } from '../lib/constants'
 import { fmt, getMetricColor } from '../lib/formatters'
+import type { Metrics } from '../types/api'
+
+type MetricDef = (typeof METRIC_DEFS)[number]
+type MetricValue = Metrics[keyof Metrics] | undefined
+
+interface MetricCardProps {
+  def: MetricDef
+  value: MetricValue
+  isEtf: boolean
+  loading: boolean
+  tooltipOpen: string | null
+  onToggleTip: (key: string) => void
+}
 
 // scale bar for tooltip
-function ScaleBar({ scale }) {
+function ScaleBar({ scale }: { scale?: string }) {
   if (!scale) return null
   // parse the scale string into segments
   const segments = scale
@@ -45,9 +58,9 @@ function ScaleBar({ scale }) {
 }
 
 // single metric card
-function MetricCard({ def, value, isEtf, loading, tooltipOpen, onToggleTip }) {
+function MetricCard({ def, value, isEtf, loading, tooltipOpen, onToggleTip }: MetricCardProps) {
   const color = isEtf ? '' : getMetricColor(value, def.colorType)
-  const cardElRef = useRef(null)
+  const cardElRef = useRef<HTMLDivElement>(null)
   const isTooltipOpen = tooltipOpen === def.key
 
   // clamped horizontal shift (px) applied on top of the tooltip's default
@@ -215,16 +228,22 @@ function MetricCard({ def, value, isEtf, loading, tooltipOpen, onToggleTip }) {
 }
 
 // main
-export function MetricsGrid({ metrics, isEtf, loading }) {
-  const [tooltipOpen, setTooltipOpen] = useState(null)
+interface MetricsGridProps {
+  metrics: Metrics | null
+  isEtf: boolean
+  loading: boolean
+}
+
+export function MetricsGrid({ metrics, isEtf, loading }: MetricsGridProps) {
+  const [tooltipOpen, setTooltipOpen] = useState<string | null>(null)
   const [category, setCategory] = useState('Key')
-  const gridRef = useRef(null)
+  const gridRef = useRef<HTMLDivElement>(null)
 
   // close tooltip on outside click
   useEffect(() => {
     if (!tooltipOpen) return
-    const fn = (e) => {
-      if (gridRef.current && !gridRef.current.contains(e.target)) {
+    const fn = (e: MouseEvent) => {
+      if (gridRef.current && !gridRef.current.contains(e.target as Node)) {
         setTooltipOpen(null)
       }
     }
@@ -232,7 +251,7 @@ export function MetricsGrid({ metrics, isEtf, loading }) {
     return () => document.removeEventListener('mousedown', fn)
   }, [tooltipOpen])
 
-  const toggleTip = (key) => setTooltipOpen((p) => (p === key ? null : key))
+  const toggleTip = (key: string) => setTooltipOpen((p) => (p === key ? null : key))
 
   const categories = ['Key', ...new Set(METRIC_DEFS.map((d) => d.category))]
   const visibleDefs =
@@ -301,7 +320,7 @@ export function MetricsGrid({ metrics, isEtf, loading }) {
           <MetricCard
             key={def.key}
             def={def}
-            value={metrics?.[def.key]}
+            value={metrics?.[def.key as keyof Metrics]}
             isEtf={isEtf}
             loading={loading}
             tooltipOpen={tooltipOpen}
