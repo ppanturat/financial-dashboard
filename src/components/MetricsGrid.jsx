@@ -14,7 +14,7 @@ function ScaleBar({ scale }) {
     <div style={{ marginTop: 10 }}>
       <div
         style={{
-          fontSize: 11,
+          fontSize: 'var(--fs-xs)',
           fontWeight: 700,
           color: 'rgba(255,255,255,0.45)',
           textTransform: 'uppercase',
@@ -28,9 +28,9 @@ function ScaleBar({ scale }) {
         <div
           key={i}
           style={{
-            fontSize: 12,
+            fontSize: 'var(--fs-sm)',
             color: 'rgba(255,255,255,0.65)',
-            fontFamily: 'var(--font-body),monospace',
+            fontFamily: 'var(--font-body)',
             lineHeight: 1.5,
             marginBottom: 2,
             paddingLeft: 8,
@@ -98,7 +98,7 @@ function MetricCard({ def, value, isEtf, loading, tooltipOpen, onToggleTip }) {
       <div className="metric-top">
         <span
           className="metric-label"
-          style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.04em' }}
+          style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, letterSpacing: '0.04em' }}
         >
           {def.label}
         </span>
@@ -118,7 +118,7 @@ function MetricCard({ def, value, isEtf, loading, tooltipOpen, onToggleTip }) {
               borderRadius: '50%',
               background: tooltipOpen === def.key ? 'rgba(0,0,0,0.12)' : 'rgba(0,0,0,0.05)',
               border: '1px solid rgba(0,0,0,0.12)',
-              fontSize: 11,
+              fontSize: 'var(--fs-xs)',
               fontWeight: 700,
               color: tooltipOpen === def.key ? 'var(--text)' : 'var(--faint)',
               cursor: 'pointer',
@@ -126,7 +126,7 @@ function MetricCard({ def, value, isEtf, loading, tooltipOpen, onToggleTip }) {
               alignItems: 'center',
               justifyContent: 'center',
               flexShrink: 0,
-              fontFamily: 'serif',
+              fontFamily: 'var(--font-body)',
               transition: 'background .12s, color .12s',
             }}
           >
@@ -139,7 +139,7 @@ function MetricCard({ def, value, isEtf, loading, tooltipOpen, onToggleTip }) {
       <div
         className="metric-value"
         style={{
-          fontSize: 22,
+          fontSize: 'var(--fs-2xl)',
           fontWeight: 600,
           letterSpacing: '-0.02em',
           lineHeight: 1.1,
@@ -149,7 +149,7 @@ function MetricCard({ def, value, isEtf, loading, tooltipOpen, onToggleTip }) {
         {loading ? (
           <span className="skeleton-val">—</span>
         ) : isEtf ? (
-          <span className="skeleton-val" style={{ fontSize: 14 }}>
+          <span className="skeleton-val" style={{ fontSize: 'var(--fs-base)' }}>
             N/A
           </span>
         ) : (
@@ -192,10 +192,19 @@ function MetricCard({ def, value, isEtf, loading, tooltipOpen, onToggleTip }) {
             }}
           />
 
-          <div style={{ fontSize: 13, fontWeight: 700, color: '#fff', marginBottom: 6 }}>
+          <div
+            style={{ fontSize: 'var(--fs-md)', fontWeight: 700, color: '#fff', marginBottom: 6 }}
+          >
             {def.label}
           </div>
-          <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6, color: 'rgba(255,255,255,0.88)' }}>
+          <p
+            style={{
+              margin: 0,
+              fontSize: 'var(--fs-md)',
+              lineHeight: 1.6,
+              color: 'rgba(255,255,255,0.88)',
+            }}
+          >
             {def.meaning}
           </p>
           <ScaleBar scale={def.scale} />
@@ -236,19 +245,19 @@ export function MetricsGrid({ metrics, isEtf, loading }) {
       <div className="section-header">
         <span
           className="section-title"
-          style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.1em' }}
+          style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, letterSpacing: '0.1em' }}
         >
           Key Metrics
         </span>
         {isEtf && (
-          <span className="etf-notice" style={{ fontSize: 13 }}>
+          <span className="etf-notice" style={{ fontSize: 'var(--fs-md)' }}>
             ETF — Individual financial metrics not applicable
           </span>
         )}
         {!isEtf && (
-          <span style={{ fontSize: 12, color: 'var(--faint)', fontStyle: 'italic' }}>
-            Click <strong style={{ fontFamily: 'serif', fontStyle: 'normal' }}>i</strong> on any
-            metric for explanation &amp; scale
+          <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--faint)', fontStyle: 'italic' }}>
+            Click <strong style={{ fontFamily: 'var(--font-body)', fontStyle: 'normal' }}>i</strong>{' '}
+            on any metric for explanation &amp; scale
           </span>
         )}
       </div>
@@ -266,7 +275,7 @@ export function MetricsGrid({ metrics, isEtf, loading }) {
                 border: `1px solid ${category === cat ? 'transparent' : 'var(--border-md)'}`,
                 background: category === cat ? 'var(--accent)' : 'var(--surface-2)',
                 color: category === cat ? '#fff' : 'var(--text)',
-                fontSize: 12,
+                fontSize: 'var(--fs-sm)',
                 fontWeight: 600,
                 fontFamily: 'var(--font-body), sans-serif',
                 transition: 'all .15s',

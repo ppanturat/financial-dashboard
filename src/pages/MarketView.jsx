@@ -63,7 +63,7 @@ export function MarketView({ activeTicker, foldersLoading }) {
             </h3>
             <span
               style={{
-                fontSize: 13,
+                fontSize: 'var(--fs-md)',
                 color: 'var(--faint)',
                 transform: profileOpen ? 'rotate(180deg)' : 'rotate(0deg)',
                 transition: 'transform .2s',

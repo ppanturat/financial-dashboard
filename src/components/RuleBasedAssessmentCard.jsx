@@ -771,7 +771,7 @@ function EtfFullWidthMetric({ label, value, valueColor, description, borderColor
       >
         <span
           style={{
-            fontSize: 12,
+            fontSize: 'var(--fs-sm)',
             fontWeight: 700,
             color: 'var(--muted)',
             textTransform: 'uppercase',
@@ -782,17 +782,19 @@ function EtfFullWidthMetric({ label, value, valueColor, description, borderColor
         </span>
         <span
           style={{
-            fontSize: 13,
+            fontSize: 'var(--fs-md)',
             fontWeight: 700,
             color: valueColor || 'var(--text)',
-            fontFamily: 'var(--font-body), monospace',
+            fontFamily: 'var(--font-body)',
           }}
         >
           {value}
         </span>
       </div>
       {description && (
-        <div style={{ fontSize: 13, color: 'var(--text)', lineHeight: 1.6, opacity: 0.9 }}>
+        <div
+          style={{ fontSize: 'var(--fs-md)', color: 'var(--text)', lineHeight: 1.6, opacity: 0.9 }}
+        >
           {description}
         </div>
       )}
@@ -818,10 +820,10 @@ function RiskSignal({ label, detail, severity }) {
     >
       <Icon size={14} color={color} style={{ flexShrink: 0, marginTop: 1 }} aria-hidden="true" />
       <div>
-        <div style={{ fontSize: 13, fontWeight: 700, color }}>{label}</div>
+        <div style={{ fontSize: 'var(--fs-md)', fontWeight: 700, color }}>{label}</div>
         <div
           style={{
-            fontSize: 12,
+            fontSize: 'var(--fs-sm)',
             color: 'var(--text)',
             marginTop: 4,
             lineHeight: 1.5,
@@ -858,7 +860,7 @@ function AssessmentBadge({ type }) {
         background: style.bg,
         border: `1px solid ${style.border}`,
         color: style.color,
-        fontSize: 10,
+        fontSize: 'var(--fs-2xs)',
         fontWeight: 700,
         textTransform: 'uppercase',
         letterSpacing: '.05em',
@@ -892,7 +894,7 @@ function EtfHoldingsBreakdown({ holdings }) {
     <div style={{ marginTop: 24 }}>
       <div
         style={{
-          fontSize: 11,
+          fontSize: 'var(--fs-xs)',
           fontWeight: 700,
           color: 'var(--muted)',
           letterSpacing: '.08em',
@@ -907,8 +909,8 @@ function EtfHoldingsBreakdown({ holdings }) {
           <div key={h.ticker || i} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <span
               style={{
-                fontFamily: 'var(--font-body), monospace',
-                fontSize: 12,
+                fontFamily: 'var(--font-body)',
+                fontSize: 'var(--fs-sm)',
                 fontWeight: 700,
                 color: 'var(--text)',
                 minWidth: 52,
@@ -938,8 +940,8 @@ function EtfHoldingsBreakdown({ holdings }) {
             </div>
             <span
               style={{
-                fontFamily: 'var(--font-body), monospace',
-                fontSize: 12,
+                fontFamily: 'var(--font-body)',
+                fontSize: 'var(--fs-sm)',
                 color: 'var(--faint)',
                 minWidth: 42,
                 textAlign: 'right',
@@ -951,7 +953,7 @@ function EtfHoldingsBreakdown({ holdings }) {
             {h.name && (
               <span
                 style={{
-                  fontSize: 12,
+                  fontSize: 'var(--fs-sm)',
                   color: 'var(--faint)',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
@@ -1013,7 +1015,7 @@ function EtfAnalysisCard({ ticker, etfHoldings }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <span
             style={{
-              fontSize: 10,
+              fontSize: 'var(--fs-2xs)',
               fontWeight: 700,
               color: '#fff',
               background: '#111',
@@ -1027,8 +1029,8 @@ function EtfAnalysisCard({ ticker, etfHoldings }) {
           </span>
           <span
             style={{
-              fontFamily: 'var(--font-body), monospace',
-              fontSize: 13,
+              fontFamily: 'var(--font-body)',
+              fontSize: 'var(--fs-md)',
               color: 'var(--faint)',
             }}
           >
@@ -1037,7 +1039,7 @@ function EtfAnalysisCard({ ticker, etfHoldings }) {
         </div>
         <span
           style={{
-            fontSize: 12,
+            fontSize: 'var(--fs-sm)',
             fontWeight: 700,
             padding: '6px 14px',
             borderRadius: 24,
@@ -1054,7 +1056,7 @@ function EtfAnalysisCard({ ticker, etfHoldings }) {
       <div style={{ marginBottom: 24 }}>
         <p
           style={{
-            fontSize: 14.5,
+            fontSize: 'var(--fs-base)',
             color: 'var(--text)',
             lineHeight: 1.65,
             margin: '0 0 8px',
@@ -1064,7 +1066,14 @@ function EtfAnalysisCard({ ticker, etfHoldings }) {
           {meta.tagline}
         </p>
         {profile?.name && (
-          <p style={{ fontSize: 13, color: 'var(--muted)', margin: 0, fontStyle: 'italic' }}>
+          <p
+            style={{
+              fontSize: 'var(--fs-md)',
+              color: 'var(--muted)',
+              margin: 0,
+              fontStyle: 'italic',
+            }}
+          >
             {profile.name}
             {profile.benchmark ? ` · Tracks: ${profile.benchmark}` : ''}
             {profile.style ? ` · ${profile.style}` : ''}
@@ -1104,7 +1113,7 @@ function EtfAnalysisCard({ ticker, etfHoldings }) {
         <div style={{ marginBottom: 24 }}>
           <div
             style={{
-              fontSize: 11,
+              fontSize: 'var(--fs-xs)',
               fontWeight: 700,
               color: 'var(--muted)',
               letterSpacing: '.08em',
@@ -1125,7 +1134,7 @@ function EtfAnalysisCard({ ticker, etfHoldings }) {
       {/* ── Best suited for ── */}
       <div
         style={{
-          fontSize: 13.5,
+          fontSize: 'var(--fs-md)',
           color: 'var(--text)',
           lineHeight: 1.6,
           background: 'var(--surface-2, rgba(255,255,255,0.03))',
@@ -1186,7 +1195,7 @@ export function RuleBasedAssessmentCard({ ticker, metrics, isEtf, etfHoldings, l
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <span
             style={{
-              fontSize: 10,
+              fontSize: 'var(--fs-2xs)',
               fontWeight: 700,
               color: '#fff',
               background: 'var(--accent)',
@@ -1200,8 +1209,8 @@ export function RuleBasedAssessmentCard({ ticker, metrics, isEtf, etfHoldings, l
           </span>
           <span
             style={{
-              fontFamily: 'var(--font-body), monospace',
-              fontSize: 13,
+              fontFamily: 'var(--font-body)',
+              fontSize: 'var(--fs-md)',
               color: 'var(--faint)',
             }}
           >
@@ -1211,7 +1220,7 @@ export function RuleBasedAssessmentCard({ ticker, metrics, isEtf, etfHoldings, l
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <span
             style={{
-              fontSize: 12,
+              fontSize: 'var(--fs-sm)',
               fontWeight: 700,
               padding: '6px 14px',
               borderRadius: 24,
@@ -1224,8 +1233,8 @@ export function RuleBasedAssessmentCard({ ticker, metrics, isEtf, etfHoldings, l
           </span>
           <span
             style={{
-              fontFamily: 'var(--font-body), monospace',
-              fontSize: 13,
+              fontFamily: 'var(--font-body)',
+              fontSize: 'var(--fs-md)',
               color: 'var(--faint)',
             }}
           >
@@ -1239,7 +1248,14 @@ export function RuleBasedAssessmentCard({ ticker, metrics, isEtf, etfHoldings, l
         {sweep.map((item, idx) => (
           <div key={idx} style={{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
             <AssessmentBadge type={item.type} />
-            <div style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--text)', opacity: 0.95 }}>
+            <div
+              style={{
+                fontSize: 'var(--fs-base)',
+                lineHeight: 1.6,
+                color: 'var(--text)',
+                opacity: 0.95,
+              }}
+            >
               <strong style={{ color: 'var(--text)' }}>{item.title}:</strong> {item.text}
             </div>
           </div>
@@ -1260,7 +1276,7 @@ export function RuleBasedAssessmentCard({ ticker, metrics, isEtf, etfHoldings, l
       >
         <div
           style={{
-            fontSize: 11,
+            fontSize: 'var(--fs-xs)',
             fontWeight: 700,
             color: 'var(--muted)',
             letterSpacing: '.08em',
@@ -1270,7 +1286,14 @@ export function RuleBasedAssessmentCard({ ticker, metrics, isEtf, etfHoldings, l
         >
           Bear vs. Bull Probability Check
         </div>
-        <div style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--text)', opacity: 0.9 }}>
+        <div
+          style={{
+            fontSize: 'var(--fs-base)',
+            lineHeight: 1.6,
+            color: 'var(--text)',
+            opacity: 0.9,
+          }}
+        >
           {probabilityText}
         </div>
       </div>
@@ -1280,7 +1303,7 @@ export function RuleBasedAssessmentCard({ ticker, metrics, isEtf, etfHoldings, l
         style={{
           paddingTop: 20,
           borderTop: '1px solid var(--border)',
-          fontSize: 14.5,
+          fontSize: 'var(--fs-base)',
           lineHeight: 1.65,
           color: 'var(--text)',
         }}

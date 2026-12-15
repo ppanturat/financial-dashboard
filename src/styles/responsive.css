@@ -60,7 +60,7 @@
     width: 220px;
   }
   .price-value {
-    font-size: 28px;
+    font-size: var(--fs-3xl);
   }
 }
 
@@ -73,7 +73,7 @@
     background: none;
     border: 1px solid var(--border-md);
     border-radius: 6px;
-    font-size: 15px;
+    font-size: var(--fs-lg);
     padding: 6px 9px;
     cursor: pointer;
     color: var(--text);
@@ -159,19 +159,19 @@
 /* standard phone portrait */
 @media (max-width: 480px) {
   .price-value {
-    font-size: 24px;
+    font-size: var(--fs-2xl);
   }
   .price-ticker {
-    font-size: 12px;
+    font-size: var(--fs-sm);
   }
   .price-delta {
-    font-size: 12px;
+    font-size: var(--fs-sm);
   }
   .metrics-grid {
     grid-template-columns: repeat(2, 1fr);
   }
   .metric-value {
-    font-size: 18px;
+    font-size: var(--fs-xl);
   }
 
   /* stack score ring below badge on very small phones */
@@ -194,7 +194,7 @@
   /* timeframe buttons smaller */
   .tf-btn {
     padding: 5px 8px;
-    font-size: 11px;
+    font-size: var(--fs-xs);
   }
 
   /* auth card tighter padding */
@@ -228,7 +228,7 @@
     grid-template-columns: 1fr;
   }
   .price-value {
-    font-size: 22px;
+    font-size: var(--fs-2xl);
   }
   .header {
     gap: 8px;
@@ -252,8 +252,8 @@
   color: rgba(255, 255, 255, 0.5);
   padding: 10px;
   text-align: left;
-  font-family: var(--font-body), sans-serif;
-  font-size: 14px;
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
   font-weight: 600;
   border-radius: 8px;
   cursor: pointer;
@@ -277,7 +277,7 @@
   gap: 16px;
 }
 .port-title {
-  font-size: 14px;
+  font-size: var(--fs-base);
   font-weight: 700;
   color: var(--muted);
   text-transform: uppercase;
@@ -328,8 +328,8 @@
   background: none;
   border: none;
   padding: 7px 14px;
-  font-family: var(--font-body), monospace;
-  font-size: 12px;
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--muted);
   cursor: pointer;
@@ -362,22 +362,22 @@
   flex-shrink: 0;
 }
 .pie-legend-ticker {
-  font-family: var(--font-body), monospace;
-  font-size: 12px;
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
   font-weight: 700;
   color: var(--text);
   flex: 1;
 }
 .pie-legend-pct {
-  font-family: var(--font-body), monospace;
-  font-size: 12px;
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 
 /* chart subtitle */
 .chart-sub {
-  font-size: 12px;
+  font-size: var(--fs-sm);
   color: var(--muted);
   margin: -4px 0 12px;
   padding: 0 16px;
@@ -395,7 +395,7 @@
 }
 
 .font-mono {
-  font-family: var(--font-body), monospace;
+  font-family: var(--font-body);
 }
 .font-bold {
   font-weight: 700;
@@ -462,7 +462,7 @@
   flex-shrink: 0;
 }
 .hmodal-title {
-  font-size: 17px;
+  font-size: var(--fs-lg);
   font-weight: 700;
   color: var(--text);
   margin: 0;
@@ -472,7 +472,7 @@
   border: none;
   cursor: pointer;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--fs-base);
   padding: 4px 8px;
   border-radius: 6px;
   transition: all 0.15s;
@@ -501,7 +501,7 @@
 }
 
 .hmodal-label {
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   color: var(--muted);
   text-transform: uppercase;
@@ -516,8 +516,8 @@
   border: 1px solid var(--border-md);
   border-radius: 8px;
   color: var(--text);
-  font-family: var(--font-body), monospace;
-  font-size: 14px;
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
   padding: 10px 12px;
   outline: none;
   transition: border-color 0.15s;
@@ -536,7 +536,7 @@
 }
 
 .hmodal-ticker-display {
-  font-size: 16px;
+  font-size: var(--fs-lg);
   font-weight: 700;
   letter-spacing: 0.04em;
 }
@@ -574,14 +574,14 @@
   background: var(--surface);
 }
 .hmodal-search-sym {
-  font-family: var(--font-body), monospace;
-  font-size: 13px;
+  font-family: var(--font-body);
+  font-size: var(--fs-md);
   font-weight: 700;
   color: var(--text);
   min-width: 56px;
 }
 .hmodal-search-name {
-  font-size: 12px;
+  font-size: var(--fs-sm);
   color: var(--muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -589,14 +589,14 @@
 }
 .hmodal-search-empty {
   padding: 12px;
-  font-size: 13px;
+  font-size: var(--fs-md);
   color: var(--muted);
   font-style: italic;
 }
 
 /* folder quick-pick */
 .hmodal-section-label {
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   color: var(--muted);
   text-transform: uppercase;
@@ -615,7 +615,7 @@
   gap: 6px;
 }
 .hmodal-folder-name {
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--faint);
   text-transform: uppercase;
@@ -631,8 +631,8 @@
   border: 1px solid var(--border-md);
   border-radius: 6px;
   padding: 4px 10px;
-  font-family: var(--font-body), monospace;
-  font-size: 12px;
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--text);
   cursor: pointer;
@@ -648,7 +648,7 @@
   color: #fff;
 }
 .hmodal-empty-note {
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--faint);
   font-style: italic;
 }
@@ -668,8 +668,8 @@
   border: 1px solid var(--border-md);
   border-radius: 8px;
   color: var(--muted);
-  font-family: var(--font-body), sans-serif;
-  font-size: 14px;
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
   font-weight: 500;
   padding: 9px 18px;
   cursor: pointer;
@@ -684,8 +684,8 @@
   border: none;
   border-radius: 8px;
   color: #fff;
-  font-family: var(--font-body), sans-serif;
-  font-size: 14px;
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
   font-weight: 700;
   padding: 10px 24px;
   cursor: pointer;

@@ -62,16 +62,16 @@
   min-height: 300px;
 }
 .empty-icon {
-  font-size: 28px;
+  font-size: var(--fs-3xl);
   color: var(--faint);
 }
 .empty-state h3 {
-  font-size: 18px;
+  font-size: var(--fs-xl);
   font-weight: 600;
   color: var(--text);
 }
 .empty-state p {
-  font-size: 14px;
+  font-size: var(--fs-base);
   color: var(--muted);
   max-width: 300px;
   line-height: 1.6;
@@ -93,14 +93,14 @@
   line-height: 1;
 }
 .price-ticker {
-  font-family: var(--font-body), monospace;
-  font-size: 14px;
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
   font-weight: 500;
   color: var(--muted);
   align-self: center;
 }
 .etf-badge {
-  font-size: 9px;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   color: #fff;
   background: var(--muted);
@@ -111,8 +111,8 @@
   align-self: center;
 }
 .price-value {
-  font-family: var(--font-body), monospace;
-  font-size: 32px;
+  font-family: var(--font-body);
+  font-size: var(--fs-4xl);
   font-weight: 400;
   letter-spacing: -0.03em;
   color: var(--text);
@@ -123,8 +123,8 @@
   color: var(--faint);
 }
 .price-delta {
-  font-family: var(--font-body), monospace;
-  font-size: 14px;
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
   font-weight: 400;
   line-height: 1;
   align-self: center;
@@ -149,8 +149,8 @@
 .tf-btn {
   background: none;
   border: none;
-  font-family: var(--font-body), monospace;
-  font-size: 12px;
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
   color: var(--muted);
   padding: 5px 12px;
   border-radius: 5px;
@@ -179,7 +179,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: var(--fs-md);
   color: var(--muted);
 }
 
@@ -191,14 +191,14 @@
   flex-wrap: wrap;
 }
 .section-title {
-  font-size: 12px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   color: var(--faint);
   text-transform: uppercase;
   letter-spacing: 0.1em;
 }
 .etf-notice {
-  font-size: 12px;
+  font-size: var(--fs-sm);
   color: var(--faint);
   font-style: italic;
 }
@@ -238,7 +238,7 @@
   position: relative;
 }
 .metric-label {
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   color: var(--muted);
   text-transform: uppercase;
@@ -263,7 +263,7 @@
   border-radius: 50%;
   background: rgba(0, 0, 0, 0.05);
   border: 1px solid var(--border-md);
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   color: var(--faint);
   cursor: pointer;
@@ -271,7 +271,7 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  font-family: serif;
+  font-family: var(--font-heading);
   transition: background 0.12s;
 }
 .metric-info-btn:hover {
@@ -280,8 +280,8 @@
 }
 
 .metric-value {
-  font-family: var(--font-body), monospace;
-  font-size: 20px;
+  font-family: var(--font-body);
+  font-size: var(--fs-xl);
   font-weight: 500;
   color: var(--text);
   letter-spacing: -0.02em;
@@ -334,15 +334,15 @@
    in MetricCard (uses the card's own bounding rect + window width) — see
    MetricsGrid.jsx. */
 .tt-meaning {
-  font-size: 12px;
+  font-size: var(--fs-sm);
   line-height: 1.5;
   margin-bottom: 8px;
   color: rgba(255, 255, 255, 0.9);
 }
 .tt-scale {
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: rgba(255, 255, 255, 0.5);
-  font-family: var(--font-body), monospace;
+  font-family: var(--font-body);
   line-height: 1.6;
 }
 
@@ -354,7 +354,7 @@
   padding: 16px 18px;
 }
 .desc-title {
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   color: var(--muted);
   text-transform: uppercase;
@@ -362,7 +362,7 @@
   margin-bottom: 8px;
 }
 .desc-text {
-  font-size: 13px;
+  font-size: var(--fs-md);
   color: var(--muted);
   line-height: 1.65;
 }
@@ -389,7 +389,7 @@
 }
 .summary-badge {
   display: inline-block;
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   color: #fff;
   background: var(--accent);
@@ -400,8 +400,8 @@
   width: fit-content;
 }
 .summary-sub {
-  font-family: var(--font-body), monospace;
-  font-size: 11px;
+  font-family: var(--font-body);
+  font-size: var(--fs-xs);
   color: var(--faint);
 }
 
@@ -420,7 +420,7 @@
   gap: 3px;
 }
 .verdict-label {
-  font-size: 14px;
+  font-size: var(--fs-base);
   font-weight: 700;
 }
 .verdict-label.green {
@@ -436,13 +436,13 @@
   color: var(--muted);
 }
 .verdict-score {
-  font-family: var(--font-body), monospace;
-  font-size: 11px;
+  font-family: var(--font-body);
+  font-size: var(--fs-xs);
   color: var(--faint);
 }
 
 .summary-verdict-text {
-  font-size: 13px;
+  font-size: var(--fs-md);
   line-height: 1.65;
   margin-bottom: 18px;
   padding: 12px 14px;
@@ -494,13 +494,13 @@
   flex-shrink: 0;
 }
 .dim-label {
-  font-size: 12px;
+  font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--text);
   white-space: nowrap;
 }
 .dim-badge {
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   padding: 2px 7px;
   border-radius: 4px;
@@ -528,7 +528,7 @@
   border: 1px solid var(--border-md);
 }
 .dim-note {
-  font-size: 12px;
+  font-size: var(--fs-sm);
   color: var(--muted);
   line-height: 1.55;
   flex: 1;
@@ -558,7 +558,7 @@
   flex-wrap: wrap;
 }
 .ai-badge {
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   color: #fff;
   background: var(--accent);
@@ -568,12 +568,12 @@
   letter-spacing: 0.05em;
 }
 .ai-sub {
-  font-family: var(--font-body), monospace;
-  font-size: 12px;
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
   color: var(--faint);
 }
 .ai-body {
-  font-size: 14px;
+  font-size: var(--fs-base);
   color: var(--text);
   line-height: 1.65;
   font-weight: 500;

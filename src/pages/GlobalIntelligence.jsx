@@ -84,7 +84,7 @@ function SourceBadge({ source }) {
     <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
       <span
         style={{
-          fontSize: 10,
+          fontSize: 'var(--fs-2xs)',
           fontWeight: 700,
           textTransform: 'uppercase',
           letterSpacing: '0.07em',
@@ -104,7 +104,7 @@ function SourceBadge({ source }) {
       {TIER1.has(source) && (
         <span
           style={{
-            fontSize: 9,
+            fontSize: 'var(--fs-2xs)',
             fontWeight: 700,
             color: badge.color,
             background: badge.bg,
@@ -119,7 +119,7 @@ function SourceBadge({ source }) {
       {TIER2.has(source) && (
         <span
           style={{
-            fontSize: 9,
+            fontSize: 'var(--fs-2xs)',
             fontWeight: 700,
             color: badge.color,
             background: badge.bg,
@@ -163,14 +163,16 @@ function NewsCard({ item }) {
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
         <SourceBadge source={source} />
-        <span style={{ fontSize: 11, color: 'var(--faint)', marginLeft: 'auto' }}>{time}</span>
+        <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--faint)', marginLeft: 'auto' }}>
+          {time}
+        </span>
       </div>
       <a
         href={item.url || '#'}
         target="_blank"
         rel="noopener noreferrer"
         style={{
-          fontSize: 14,
+          fontSize: 'var(--fs-base)',
           fontWeight: 700,
           color: 'var(--text)',
           textDecoration: 'none',
@@ -186,7 +188,7 @@ function NewsCard({ item }) {
         <p
           style={{
             margin: 0,
-            fontSize: 12,
+            fontSize: 'var(--fs-sm)',
             color: '#6b7280',
             lineHeight: 1.6,
             borderLeft: '2px solid var(--border-md)',
@@ -206,9 +208,13 @@ function NewsSection({ title, subtitle, items, accent = 'var(--text)' }) {
   return (
     <div style={{ marginBottom: 24 }}>
       <div style={{ marginBottom: 12 }}>
-        <h3 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: accent }}>{title}</h3>
+        <h3 style={{ margin: 0, fontSize: 'var(--fs-lg)', fontWeight: 800, color: accent }}>
+          {title}
+        </h3>
         {subtitle && (
-          <p style={{ margin: '2px 0 0', fontSize: 11, color: 'var(--faint)' }}>{subtitle}</p>
+          <p style={{ margin: '2px 0 0', fontSize: 'var(--fs-xs)', color: 'var(--faint)' }}>
+            {subtitle}
+          </p>
         )}
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -311,16 +317,18 @@ export function GlobalIntelligence() {
         }}
       >
         <div>
-          <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: 'var(--text)' }}>
+          <h2
+            style={{ margin: 0, fontSize: 'var(--fs-xl)', fontWeight: 800, color: 'var(--text)' }}
+          >
             Market Intelligence
           </h2>
-          <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--faint)' }}>
+          <p style={{ margin: '2px 0 0', fontSize: 'var(--fs-sm)', color: 'var(--faint)' }}>
             Interest rates · CPI · Earnings · Tech sector · Macro trends
           </p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           {lastUpdated && (
-            <span style={{ fontSize: 11, color: 'var(--faint)' }}>
+            <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--faint)' }}>
               {lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
             </span>
           )}
@@ -332,7 +340,7 @@ export function GlobalIntelligence() {
               border: '1px solid var(--border-md)',
               borderRadius: 6,
               cursor: loading ? 'not-allowed' : 'pointer',
-              fontSize: 12,
+              fontSize: 'var(--fs-sm)',
               fontWeight: 600,
               color: loading ? 'var(--faint)' : 'var(--text)',
               padding: '5px 11px',
@@ -351,7 +359,7 @@ export function GlobalIntelligence() {
             background: '#fef2f2',
             border: '1px solid #fca5a5',
             borderRadius: 8,
-            fontSize: 13,
+            fontSize: 'var(--fs-md)',
             color: '#dc2626',
             textAlign: 'center',
           }}
@@ -381,11 +389,25 @@ export function GlobalIntelligence() {
             accent="var(--muted)"
           />
           {news.length === 0 && (
-            <div style={{ padding: 40, textAlign: 'center', fontSize: 14, color: 'var(--faint)' }}>
+            <div
+              style={{
+                padding: 40,
+                textAlign: 'center',
+                fontSize: 'var(--fs-base)',
+                color: 'var(--faint)',
+              }}
+            >
               No news found. Try refreshing.
             </div>
           )}
-          <p style={{ fontSize: 11, color: 'var(--faint)', textAlign: 'center', marginTop: 8 }}>
+          <p
+            style={{
+              fontSize: 'var(--fs-xs)',
+              color: 'var(--faint)',
+              textAlign: 'center',
+              marginTop: 8,
+            }}
+          >
             Summaries written by source publishers via yfinance · Not financial advice
           </p>
         </>

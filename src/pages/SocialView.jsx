@@ -30,7 +30,7 @@ function SectionLabel({ children, count }) {
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
       <span
         style={{
-          fontSize: 11,
+          fontSize: 'var(--fs-xs)',
           fontWeight: 700,
           color: 'var(--muted)',
           letterSpacing: '.1em',
@@ -42,7 +42,7 @@ function SectionLabel({ children, count }) {
       {count != null && (
         <span
           style={{
-            fontSize: 10,
+            fontSize: 'var(--fs-2xs)',
             background: 'var(--surface-2)',
             color: 'var(--faint)',
             border: '1px solid var(--border-md)',
@@ -62,7 +62,7 @@ function Badge({ color = '#16a34a', bg = '#f0fdf4', border = '#bbf7d0', children
   return (
     <span
       style={{
-        fontSize: 10,
+        fontSize: 'var(--fs-2xs)',
         fontWeight: 600,
         color,
         background: bg,
@@ -137,7 +137,7 @@ function AvatarUploader({ name, currentUrl, userId, onUploaded }) {
             alignItems: 'center',
             justifyContent: 'center',
             cursor: uploading ? 'not-allowed' : 'pointer',
-            fontSize: 12,
+            fontSize: 'var(--fs-sm)',
             color: '#fff',
           }}
           title="Change photo"
@@ -145,7 +145,7 @@ function AvatarUploader({ name, currentUrl, userId, onUploaded }) {
           {uploading ? '…' : <Pencil size={12} aria-hidden="true" />}
         </button>
       </div>
-      <span style={{ fontSize: 11, color: 'var(--faint)' }}>
+      <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--faint)' }}>
         {uploading ? 'Uploading…' : 'Click the pencil to change photo'}
       </span>
       <input
@@ -174,7 +174,7 @@ function EditProfileModal({ profile, userId, onSave, onClose }) {
     background: 'var(--surface-2)',
     border: '1px solid var(--border-md)',
     borderRadius: 10,
-    fontSize: 14,
+    fontSize: 'var(--fs-base)',
     color: 'var(--text)',
     fontFamily: 'var(--font-body), sans-serif',
     outline: 'none',
@@ -223,7 +223,7 @@ function EditProfileModal({ profile, userId, onSave, onClose }) {
             marginBottom: 20,
           }}
         >
-          <span style={{ fontSize: 16, fontWeight: 700 }}>Edit Profile</span>
+          <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 700 }}>Edit Profile</span>
           <button
             onClick={onClose}
             style={{
@@ -236,7 +236,7 @@ function EditProfileModal({ profile, userId, onSave, onClose }) {
               alignItems: 'center',
               justifyContent: 'center',
               color: 'var(--muted)',
-              fontSize: 14,
+              fontSize: 'var(--fs-base)',
               cursor: 'pointer',
             }}
           >
@@ -253,7 +253,7 @@ function EditProfileModal({ profile, userId, onSave, onClose }) {
           <div>
             <label
               style={{
-                fontSize: 11,
+                fontSize: 'var(--fs-xs)',
                 fontWeight: 700,
                 color: 'var(--muted)',
                 letterSpacing: '.08em',
@@ -276,7 +276,7 @@ function EditProfileModal({ profile, userId, onSave, onClose }) {
           <div>
             <label
               style={{
-                fontSize: 11,
+                fontSize: 'var(--fs-xs)',
                 fontWeight: 700,
                 color: 'var(--muted)',
                 letterSpacing: '.08em',
@@ -295,8 +295,8 @@ function EditProfileModal({ profile, userId, onSave, onClose }) {
                   top: '50%',
                   transform: 'translateY(-50%)',
                   color: 'var(--faint)',
-                  fontSize: 14,
-                  fontFamily: 'var(--font-body), monospace',
+                  fontSize: 'var(--fs-base)',
+                  fontFamily: 'var(--font-body)',
                   pointerEvents: 'none',
                 }}
               >
@@ -314,7 +314,7 @@ function EditProfileModal({ profile, userId, onSave, onClose }) {
                 style={{
                   ...inputStyle,
                   paddingLeft: 28,
-                  fontFamily: 'var(--font-body), monospace',
+                  fontFamily: 'var(--font-body)',
                 }}
                 onFocus={(e) => (e.target.style.borderColor = 'var(--accent)')}
                 onBlur={(e) => (e.target.style.borderColor = 'var(--border-md)')}
@@ -332,7 +332,7 @@ function EditProfileModal({ profile, userId, onSave, onClose }) {
               background: 'var(--surface-2)',
               border: '1px solid var(--border-md)',
               color: 'var(--muted)',
-              fontSize: 14,
+              fontSize: 'var(--fs-base)',
               fontWeight: 600,
               fontFamily: 'var(--font-body), sans-serif',
               cursor: 'pointer',
@@ -350,7 +350,7 @@ function EditProfileModal({ profile, userId, onSave, onClose }) {
               background: 'var(--accent)',
               border: 'none',
               color: '#fff',
-              fontSize: 14,
+              fontSize: 'var(--fs-base)',
               fontWeight: 600,
               fontFamily: 'var(--font-body), sans-serif',
               cursor: saving ? 'not-allowed' : 'pointer',
@@ -378,7 +378,7 @@ function PrivacyToggle({ isPublic, onClick }) {
         cursor: 'pointer',
         border: 'none',
         fontFamily: 'var(--font-body), sans-serif',
-        fontSize: 12,
+        fontSize: 'var(--fs-sm)',
         fontWeight: 600,
         transition: 'all .15s',
         flexShrink: 0,
@@ -413,7 +413,7 @@ function UserRow({ user, right, sub, pinnedAction }) {
         <div style={{ flex: 1, minWidth: 0 }}>
           <div
             style={{
-              fontSize: 13,
+              fontSize: 'var(--fs-md)',
               fontWeight: 700,
               color: 'var(--text)',
               overflow: 'hidden',
@@ -426,8 +426,8 @@ function UserRow({ user, right, sub, pinnedAction }) {
           {user.username && (
             <div
               style={{
-                fontFamily: 'var(--font-body), monospace',
-                fontSize: 11,
+                fontFamily: 'var(--font-body)',
+                fontSize: 'var(--fs-xs)',
                 color: 'var(--faint)',
                 marginTop: 1,
               }}
@@ -500,11 +500,11 @@ function ListModal({ title, count, onClose, children }) {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ fontSize: 16, fontWeight: 700 }}>{title}</span>
+            <span style={{ fontSize: 'var(--fs-lg)', fontWeight: 700 }}>{title}</span>
             {count != null && (
               <span
                 style={{
-                  fontSize: 10,
+                  fontSize: 'var(--fs-2xs)',
                   background: 'var(--surface-2)',
                   color: 'var(--faint)',
                   border: '1px solid var(--border-md)',
@@ -529,7 +529,7 @@ function ListModal({ title, count, onClose, children }) {
               alignItems: 'center',
               justifyContent: 'center',
               color: 'var(--muted)',
-              fontSize: 14,
+              fontSize: 'var(--fs-base)',
               cursor: 'pointer',
             }}
           >
@@ -576,13 +576,13 @@ export function SocialView({ social, portfolioFolders, session, togglePortfolioP
     font: 'inherit',
   }
   const statValueStyle = {
-    fontSize: 14,
+    fontSize: 'var(--fs-base)',
     fontWeight: 800,
     color: 'var(--text)',
-    fontFamily: 'var(--font-body), monospace',
+    fontFamily: 'var(--font-body)',
   }
   const statLabelStyle = {
-    fontSize: 10,
+    fontSize: 'var(--fs-2xs)',
     color: 'var(--faint)',
     fontWeight: 600,
     textTransform: 'uppercase',
@@ -609,7 +609,7 @@ export function SocialView({ social, portfolioFolders, session, togglePortfolioP
           <div style={{ flex: '1 1 160px', minWidth: 160 }}>
             <div
               style={{
-                fontSize: 17,
+                fontSize: 'var(--fs-lg)',
                 fontWeight: 800,
                 color: 'var(--text)',
                 overflow: 'hidden',
@@ -621,8 +621,8 @@ export function SocialView({ social, portfolioFolders, session, togglePortfolioP
             </div>
             <div
               style={{
-                fontFamily: 'var(--font-body), monospace',
-                fontSize: 12,
+                fontFamily: 'var(--font-body)',
+                fontSize: 'var(--fs-sm)',
                 color: 'var(--faint)',
                 marginTop: 2,
               }}
@@ -675,7 +675,7 @@ export function SocialView({ social, portfolioFolders, session, togglePortfolioP
               background: 'var(--surface-2)',
               border: '1px solid var(--border-md)',
               color: 'var(--text)',
-              fontSize: 13,
+              fontSize: 'var(--fs-md)',
               fontWeight: 600,
               fontFamily: 'var(--font-body), sans-serif',
               cursor: 'pointer',
@@ -724,15 +724,17 @@ export function SocialView({ social, portfolioFolders, session, togglePortfolioP
                     size={36}
                   />
                   <div style={{ flex: 1, minWidth: 80 }}>
-                    <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)' }}>
+                    <div
+                      style={{ fontSize: 'var(--fs-md)', fontWeight: 600, color: 'var(--text)' }}
+                    >
                       {reqProfile.name || 'Investor'}
                     </div>
                     {reqProfile.username && (
                       <div
                         style={{
-                          fontSize: 11,
+                          fontSize: 'var(--fs-xs)',
                           color: 'var(--faint)',
-                          fontFamily: 'var(--font-body), monospace',
+                          fontFamily: 'var(--font-body)',
                           marginTop: 1,
                         }}
                       >
@@ -750,7 +752,7 @@ export function SocialView({ social, portfolioFolders, session, togglePortfolioP
                         background: 'var(--surface)',
                         border: '1px solid var(--border-md)',
                         color: 'var(--muted)',
-                        fontSize: 12,
+                        fontSize: 'var(--fs-sm)',
                         fontWeight: 600,
                         fontFamily: 'var(--font-body), sans-serif',
                       }}
@@ -766,7 +768,7 @@ export function SocialView({ social, portfolioFolders, session, togglePortfolioP
                         background: 'var(--accent)',
                         border: 'none',
                         color: '#fff',
-                        fontSize: 12,
+                        fontSize: 'var(--fs-sm)',
                         fontWeight: 600,
                         fontFamily: 'var(--font-body), sans-serif',
                       }}
@@ -794,7 +796,7 @@ export function SocialView({ social, portfolioFolders, session, togglePortfolioP
           {!social.followedUsers?.length ? (
             <p
               style={{
-                fontSize: 13,
+                fontSize: 'var(--fs-md)',
                 color: 'var(--faint)',
                 fontStyle: 'italic',
                 textAlign: 'center',
@@ -839,7 +841,7 @@ export function SocialView({ social, portfolioFolders, session, togglePortfolioP
                           background: 'var(--surface-2)',
                           border: '1px solid var(--border-md)',
                           color: 'var(--text)',
-                          fontSize: 12,
+                          fontSize: 'var(--fs-sm)',
                           fontWeight: 600,
                           fontFamily: 'var(--font-body), sans-serif',
                           transition: 'all .15s',
@@ -859,7 +861,7 @@ export function SocialView({ social, portfolioFolders, session, togglePortfolioP
                         background: 'var(--surface)',
                         border: '1px solid var(--border-md)',
                         color: 'var(--muted)',
-                        fontSize: 12,
+                        fontSize: 'var(--fs-sm)',
                         fontWeight: 600,
                         fontFamily: 'var(--font-body), sans-serif',
                         transition: 'all .15s',
@@ -893,7 +895,7 @@ export function SocialView({ social, portfolioFolders, session, togglePortfolioP
           {!social.followers?.length ? (
             <p
               style={{
-                fontSize: 13,
+                fontSize: 'var(--fs-md)',
                 color: 'var(--faint)',
                 fontStyle: 'italic',
                 textAlign: 'center',
@@ -918,7 +920,7 @@ export function SocialView({ social, portfolioFolders, session, togglePortfolioP
                           padding: '6px 12px',
                           borderRadius: 8,
                           flexShrink: 0,
-                          fontSize: 12,
+                          fontSize: 'var(--fs-sm)',
                           fontWeight: 600,
                           fontFamily: 'var(--font-body), sans-serif',
                           background: '#f0fdf4',
@@ -934,7 +936,7 @@ export function SocialView({ social, portfolioFolders, session, togglePortfolioP
                           padding: '6px 12px',
                           borderRadius: 8,
                           flexShrink: 0,
-                          fontSize: 12,
+                          fontSize: 'var(--fs-sm)',
                           fontWeight: 600,
                           fontFamily: 'var(--font-body), sans-serif',
                           background: 'var(--surface-2)',
@@ -955,7 +957,7 @@ export function SocialView({ social, portfolioFolders, session, togglePortfolioP
                           background: 'var(--accent)',
                           border: 'none',
                           color: '#fff',
-                          fontSize: 12,
+                          fontSize: 'var(--fs-sm)',
                           fontWeight: 600,
                           fontFamily: 'var(--font-body), sans-serif',
                         }}
@@ -980,7 +982,7 @@ export function SocialView({ social, portfolioFolders, session, togglePortfolioP
           {!portfolioFolders?.length ? (
             <p
               style={{
-                fontSize: 13,
+                fontSize: 'var(--fs-md)',
                 color: 'var(--faint)',
                 fontStyle: 'italic',
                 textAlign: 'center',
@@ -1016,7 +1018,7 @@ export function SocialView({ social, portfolioFolders, session, togglePortfolioP
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div
                     style={{
-                      fontSize: 13,
+                      fontSize: 'var(--fs-md)',
                       fontWeight: 600,
                       color: 'var(--text)',
                       overflow: 'hidden',
@@ -1026,7 +1028,7 @@ export function SocialView({ social, portfolioFolders, session, togglePortfolioP
                   >
                     {folder.name}
                   </div>
-                  <div style={{ fontSize: 11, color: 'var(--faint)', marginTop: 2 }}>
+                  <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--faint)', marginTop: 2 }}>
                     {folder.is_public ? 'Visible to followers' : 'Only visible to you'}
                   </div>
                 </div>

@@ -2,19 +2,25 @@
 
 All tokens live in `src/styles/variables.css` as CSS custom properties. Everything else — inline styles included — references these variables rather than hardcoding values, so a re-theme only means editing this one file (aside from a handful of semantic colors used ad hoc, e.g. green/red for P&L, which are documented below).
 
-## Fonts
+## Fonts and type scale
 
-```css
---font-heading: 'Fraunces', serif;   /* headings, large numbers, editorial feel */
---font-body:    'Chivo', sans-serif; /* everything else: labels, body text, buttons */
-```
+One family, **Inter**, for everything (`--font-body`; `--font-heading` points at the same font). Inter is built for screens: a tall x-height that stays readable at small sizes, and tabular figures, so prices and percentages line up in columns. It is loaded with a `<link>` in `index.html`.
 
-Loaded from Google Fonts in `variables.css`:
-```css
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Chivo:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
-```
+`body` sets `font-variant-numeric: tabular-nums`, so every number in the app uses fixed-width digits. There is no separate monospace font.
 
-**Monospace convention:** tickers, prices, percentages, and anything tabular uses `var(--font-body)` set as the font-family but rendered via a `.font-mono` class or inline `fontFamily: "var(--font-body), monospace"` — this isn't a true monospace font, it's `font-variant-numeric: tabular-nums` behavior layered on Chivo so numbers align in columns without needing an actual monospace typeface.
+Font sizes come from a scale in `variables.css`. Use the tokens in CSS (`font-size: var(--fs-sm)`) and in inline styles (`fontSize: 'var(--fs-sm)'`). Recharts axis ticks are SVG attributes, which can't read CSS variables, so they use plain numbers (12 or 13).
+
+| Token | Size | Use |
+|---|---|---|
+| `--fs-2xs` | 12px | uppercase micro labels (the smallest text in the app) |
+| `--fs-xs` | 13px | captions, secondary meta |
+| `--fs-sm` | 14px | dense UI text, chips, table cells |
+| `--fs-md` | 15px | body text in cards |
+| `--fs-base` | 16px | default body, inputs |
+| `--fs-lg` | 18px | card titles |
+| `--fs-xl` | 20px | section headings |
+| `--fs-2xl` | 24px | key figures |
+| `--fs-3xl` / `--fs-4xl` / `--fs-5xl` | 30 / 36 / 44px | page-level numbers (balance, price) |
 
 ## Color tokens
 

@@ -32,7 +32,7 @@ export function PriceRow({
             <span
               key={segment}
               style={{
-                fontSize: 9,
+                fontSize: 'var(--fs-2xs)',
                 fontWeight: 700,
                 color: style.text,
                 background: style.bg,

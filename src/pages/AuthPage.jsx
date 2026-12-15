@@ -9,7 +9,7 @@ const inputStyle = {
   border: '1px solid var(--border-md)',
   background: 'var(--surface-2)',
   color: 'var(--text)',
-  fontSize: 14,
+  fontSize: 'var(--fs-base)',
   fontFamily: 'var(--font-body), sans-serif',
   outline: 'none',
   boxSizing: 'border-box',
@@ -21,12 +21,21 @@ function Field({ error, hint, children }) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
       {children}
       {error ? (
-        <span style={{ fontSize: 12, color: '#ef4444', fontWeight: 500, paddingLeft: 2 }}>
+        <span
+          style={{ fontSize: 'var(--fs-sm)', color: '#ef4444', fontWeight: 500, paddingLeft: 2 }}
+        >
           {error}
         </span>
       ) : (
         hint && (
-          <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 500, paddingLeft: 2 }}>
+          <span
+            style={{
+              fontSize: 'var(--fs-sm)',
+              color: 'var(--muted)',
+              fontWeight: 500,
+              paddingLeft: 2,
+            }}
+          >
             {hint}
           </span>
         )
@@ -68,7 +77,7 @@ function PasswordField({ value, onChange, placeholder, autoComplete, error, onFo
           cursor: 'pointer',
           padding: 2,
           color: 'var(--muted)',
-          fontSize: 16,
+          fontSize: 'var(--fs-lg)',
           lineHeight: 1,
           display: 'flex',
           alignItems: 'center',
@@ -123,7 +132,7 @@ function ErrorBanner({ message }) {
         border: '1px solid #fecaca',
         borderRadius: 8,
         padding: '10px 13px',
-        fontSize: 13,
+        fontSize: 'var(--fs-md)',
         color: '#dc2626',
         fontWeight: 500,
       }}
@@ -361,7 +370,7 @@ export function AuthPage({ onSignIn, onSignUp, onResetPassword }) {
           </p>
           <p
             style={{
-              fontSize: 13,
+              fontSize: 'var(--fs-md)',
               color: 'var(--muted)',
               margin: '8px 0 16px',
               textAlign: 'center',
@@ -444,7 +453,7 @@ export function AuthPage({ onSignIn, onSignUp, onResetPassword }) {
           </p>
           <p
             style={{
-              fontSize: 13,
+              fontSize: 'var(--fs-md)',
               color: 'var(--muted)',
               margin: '8px 0 16px',
               textAlign: 'center',
@@ -537,7 +546,7 @@ export function AuthPage({ onSignIn, onSignUp, onResetPassword }) {
                 padding: 0,
                 alignSelf: 'flex-end',
                 color: 'var(--muted)',
-                fontSize: 12,
+                fontSize: 'var(--fs-sm)',
                 cursor: 'pointer',
                 marginTop: -6,
               }}
@@ -566,7 +575,7 @@ export function AuthPage({ onSignIn, onSignUp, onResetPassword }) {
                   border: '1px solid var(--border-md)',
                   borderRadius: 8,
                   fontFamily: 'var(--font-body), sans-serif',
-                  fontSize: 15,
+                  fontSize: 'var(--fs-lg)',
                   fontWeight: 600,
                   padding: 11,
                   cursor: loading ? 'not-allowed' : 'pointer',
@@ -616,7 +625,7 @@ export function AuthPage({ onSignIn, onSignUp, onResetPassword }) {
                     top: '50%',
                     transform: 'translateY(-50%)',
                     color: 'var(--muted)',
-                    fontSize: 14,
+                    fontSize: 'var(--fs-base)',
                     pointerEvents: 'none',
                   }}
                 >

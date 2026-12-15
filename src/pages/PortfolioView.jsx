@@ -35,7 +35,7 @@ const ROW_BTN_STYLE = {
   background: 'var(--surface-2)',
   border: '1px solid var(--border-md)',
   color: 'var(--muted)',
-  fontSize: 12,
+  fontSize: 'var(--fs-sm)',
   fontWeight: 600,
   fontFamily: 'var(--font-body), sans-serif',
   display: 'inline-flex',
@@ -48,7 +48,7 @@ export function AssetRow({ holding: h, color, currency, thbRate, onTrade, onEdit
   const pnlColor = h.profitLoss >= 0 ? 'var(--green)' : 'var(--red)'
   const colStyle = { display: 'flex', flexDirection: 'column', gap: 2, alignItems: 'flex-end' }
   const microLabel = {
-    fontSize: 10,
+    fontSize: 'var(--fs-2xs)',
     color: 'var(--faint)',
     fontWeight: 600,
     textTransform: 'uppercase',
@@ -87,7 +87,7 @@ export function AssetRow({ holding: h, color, currency, thbRate, onTrade, onEdit
             <span style={microLabel}>Value</span>
             <span
               className="font-mono"
-              style={{ fontWeight: 700, fontSize: 13, whiteSpace: 'nowrap' }}
+              style={{ fontWeight: 700, fontSize: 'var(--fs-md)', whiteSpace: 'nowrap' }}
             >
               {fmt(h.currentValue, currency, thbRate)}
             </span>
@@ -96,13 +96,18 @@ export function AssetRow({ holding: h, color, currency, thbRate, onTrade, onEdit
             <span style={microLabel}>P&amp;L</span>
             <span
               className="font-mono"
-              style={{ fontWeight: 600, fontSize: 13, color: pnlColor, whiteSpace: 'nowrap' }}
+              style={{
+                fontWeight: 600,
+                fontSize: 'var(--fs-md)',
+                color: pnlColor,
+                whiteSpace: 'nowrap',
+              }}
             >
               {h.profitLoss >= 0 ? '+' : '-'}
               {fmt(Math.abs(h.profitLoss), currency, thbRate)}
             </span>
           </div>
-          <span style={{ fontSize: 11, color: 'var(--faint)', flexShrink: 0 }}>
+          <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--faint)', flexShrink: 0 }}>
             {open ? '▲' : '▼'}
           </span>
         </div>
@@ -120,7 +125,7 @@ export function AssetRow({ holding: h, color, currency, thbRate, onTrade, onEdit
             <div>
               <div
                 style={{
-                  fontSize: 10,
+                  fontSize: 'var(--fs-2xs)',
                   color: 'var(--faint)',
                   textTransform: 'uppercase',
                   letterSpacing: '.05em',
@@ -128,14 +133,17 @@ export function AssetRow({ holding: h, color, currency, thbRate, onTrade, onEdit
               >
                 Shares
               </div>
-              <div className="font-mono" style={{ fontSize: 13, color: 'var(--muted)' }}>
+              <div
+                className="font-mono"
+                style={{ fontSize: 'var(--fs-md)', color: 'var(--muted)' }}
+              >
                 {parseFloat(h.amount).toLocaleString(undefined, { maximumFractionDigits: 6 })}
               </div>
             </div>
             <div>
               <div
                 style={{
-                  fontSize: 10,
+                  fontSize: 'var(--fs-2xs)',
                   color: 'var(--faint)',
                   textTransform: 'uppercase',
                   letterSpacing: '.05em',
@@ -143,14 +151,14 @@ export function AssetRow({ holding: h, color, currency, thbRate, onTrade, onEdit
               >
                 Avg Cost
               </div>
-              <div className="font-mono" style={{ fontSize: 13 }}>
+              <div className="font-mono" style={{ fontSize: 'var(--fs-md)' }}>
                 {fmt(h.buy_price, currency, thbRate)}
               </div>
             </div>
             <div>
               <div
                 style={{
-                  fontSize: 10,
+                  fontSize: 'var(--fs-2xs)',
                   color: 'var(--faint)',
                   textTransform: 'uppercase',
                   letterSpacing: '.05em',
@@ -158,14 +166,14 @@ export function AssetRow({ holding: h, color, currency, thbRate, onTrade, onEdit
               >
                 Live Price
               </div>
-              <div className="font-mono" style={{ fontSize: 13 }}>
+              <div className="font-mono" style={{ fontSize: 'var(--fs-md)' }}>
                 {fmt(h.livePrice, currency, thbRate)}
               </div>
             </div>
             <div>
               <div
                 style={{
-                  fontSize: 10,
+                  fontSize: 'var(--fs-2xs)',
                   color: 'var(--faint)',
                   textTransform: 'uppercase',
                   letterSpacing: '.05em',
@@ -173,7 +181,7 @@ export function AssetRow({ holding: h, color, currency, thbRate, onTrade, onEdit
               >
                 P&amp;L %
               </div>
-              <div className="font-mono" style={{ fontSize: 13, color: pnlColor }}>
+              <div className="font-mono" style={{ fontSize: 'var(--fs-md)', color: pnlColor }}>
                 {h.profitLossPct >= 0 ? '+' : ''}
                 {h.profitLossPct.toFixed(2)}%
               </div>
@@ -321,13 +329,13 @@ function RangeButton({ label, active, onClick }) {
         background: active ? 'var(--accent)' : 'transparent',
         border: 'none',
         padding: '5px 11px',
-        fontSize: '11px',
+        fontSize: 'var(--fs-xs)',
         borderRadius: '6px',
         cursor: 'pointer',
         color: active ? '#fff' : 'var(--muted)',
         fontWeight: active ? '700' : '500',
         transition: 'all 0.15s',
-        fontFamily: 'DM Mono, monospace',
+        fontFamily: 'var(--font-body)',
         letterSpacing: '.03em',
       }}
     >
@@ -341,7 +349,7 @@ function StatPill({ label, value, highlight }) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
       <span
         style={{
-          fontSize: 10,
+          fontSize: 'var(--fs-2xs)',
           fontWeight: 700,
           color: 'var(--faint)',
           textTransform: 'uppercase',
@@ -352,8 +360,8 @@ function StatPill({ label, value, highlight }) {
       </span>
       <span
         style={{
-          fontSize: 13,
-          fontFamily: 'DM Mono, monospace',
+          fontSize: 'var(--fs-md)',
+          fontFamily: 'var(--font-body)',
           fontWeight: 600,
           color: highlight || 'var(--text)',
         }}
@@ -470,13 +478,13 @@ export function GrowthChart({ costBasis, currentValue, defaultCurrency, thbRate 
             <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
             <XAxis
               dataKey="label"
-              tick={{ fontSize: 10, fill: 'var(--faint)', fontFamily: 'DM Mono, monospace' }}
+              tick={{ fontSize: 12, fill: 'var(--faint)', fontFamily: 'var(--font-body)' }}
               axisLine={false}
               tickLine={false}
               interval="preserveStartEnd"
             />
             <YAxis
-              tick={{ fontSize: 10, fill: 'var(--faint)', fontFamily: 'DM Mono, monospace' }}
+              tick={{ fontSize: 12, fill: 'var(--faint)', fontFamily: 'var(--font-body)' }}
               axisLine={false}
               tickLine={false}
               width={68}
@@ -489,7 +497,7 @@ export function GrowthChart({ costBasis, currentValue, defaultCurrency, thbRate 
                 background: 'var(--surface)',
                 border: '1px solid var(--border-md)',
                 borderRadius: 8,
-                fontSize: 12,
+                fontSize: 'var(--fs-sm)',
               }}
             />
             <ReferenceLine
@@ -499,8 +507,8 @@ export function GrowthChart({ costBasis, currentValue, defaultCurrency, thbRate 
               label={{
                 value: 'Cost',
                 fill: 'var(--faint)',
-                fontSize: 10,
-                fontFamily: 'DM Mono, monospace',
+                fontSize: 'var(--fs-2xs)',
+                fontFamily: 'var(--font-body)',
               }}
             />
             <Area
@@ -663,12 +671,12 @@ export function DividendChart({ holdings, defaultCurrency, thbRate }) {
               <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
               <XAxis
                 dataKey="month"
-                tick={{ fontSize: 10, fill: 'var(--faint)', fontFamily: 'DM Mono, monospace' }}
+                tick={{ fontSize: 12, fill: 'var(--faint)', fontFamily: 'var(--font-body)' }}
                 axisLine={false}
                 tickLine={false}
               />
               <YAxis
-                tick={{ fontSize: 10, fill: 'var(--faint)', fontFamily: 'DM Mono, monospace' }}
+                tick={{ fontSize: 12, fill: 'var(--faint)', fontFamily: 'var(--font-body)' }}
                 axisLine={false}
                 tickLine={false}
                 width={60}
@@ -685,7 +693,7 @@ export function DividendChart({ holdings, defaultCurrency, thbRate }) {
                   background: 'var(--surface)',
                   border: '1px solid var(--border-md)',
                   borderRadius: 8,
-                  fontSize: 12,
+                  fontSize: 'var(--fs-sm)',
                 }}
               />
               <Bar dataKey="amount" fill="url(#divBarGrad)" radius={[4, 4, 0, 0]} maxBarSize={32} />
@@ -699,7 +707,7 @@ export function DividendChart({ holdings, defaultCurrency, thbRate }) {
               <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" horizontal={false} />
               <XAxis
                 type="number"
-                tick={{ fontSize: 10, fill: 'var(--faint)', fontFamily: 'DM Mono, monospace' }}
+                tick={{ fontSize: 12, fill: 'var(--faint)', fontFamily: 'var(--font-body)' }}
                 axisLine={false}
                 tickLine={false}
                 tickFormatter={(v) =>
@@ -710,9 +718,9 @@ export function DividendChart({ holdings, defaultCurrency, thbRate }) {
                 type="category"
                 dataKey="ticker"
                 tick={{
-                  fontSize: 11,
+                  fontSize: 13,
                   fill: 'var(--muted)',
-                  fontFamily: 'DM Mono, monospace',
+                  fontFamily: 'var(--font-body)',
                   fontWeight: 600,
                 }}
                 axisLine={false}
@@ -728,7 +736,7 @@ export function DividendChart({ holdings, defaultCurrency, thbRate }) {
                   background: 'var(--surface)',
                   border: '1px solid var(--border-md)',
                   borderRadius: 8,
-                  fontSize: 12,
+                  fontSize: 'var(--fs-sm)',
                 }}
               />
               <Bar
@@ -911,7 +919,7 @@ export function PortfolioView({
                       background: 'var(--surface)',
                       border: '1px solid var(--border-md)',
                       borderRadius: 8,
-                      fontSize: 12,
+                      fontSize: 'var(--fs-sm)',
                     }}
                   />
                 </PieChart>
@@ -955,13 +963,15 @@ export function PortfolioView({
                   marginTop: 4,
                 }}
               >
-                <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text)' }}>Total</span>
+                <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--text)' }}>
+                  Total
+                </span>
                 <div style={{ display: 'flex', gap: 16, alignItems: 'baseline' }}>
                   <span
                     style={{
-                      fontFamily: 'var(--font-body), monospace',
+                      fontFamily: 'var(--font-body)',
                       fontWeight: 800,
-                      fontSize: 13,
+                      fontSize: 'var(--fs-md)',
                       color: 'var(--text)',
                     }}
                   >
@@ -969,9 +979,9 @@ export function PortfolioView({
                   </span>
                   <span
                     style={{
-                      fontFamily: 'var(--font-body), monospace',
+                      fontFamily: 'var(--font-body)',
                       fontWeight: 700,
-                      fontSize: 13,
+                      fontSize: 'var(--fs-md)',
                       color: totalPnL >= 0 ? 'var(--green)' : 'var(--red)',
                     }}
                   >

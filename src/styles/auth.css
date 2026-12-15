@@ -46,18 +46,18 @@
   box-shadow: 0 4px 28px rgba(0, 0, 0, 0.07);
 }
 .auth-logo {
-  font-size: 32px;
+  font-size: var(--fs-4xl);
   color: var(--accent);
   margin-bottom: 16px;
 }
 .auth-card h2 {
-  font-size: 22px;
+  font-size: var(--fs-2xl);
   font-weight: 700;
   margin-bottom: 8px;
   letter-spacing: -0.02em;
 }
 .auth-sub {
-  font-size: 14px;
+  font-size: var(--fs-base);
   color: var(--muted);
   margin-bottom: 28px;
   line-height: 1.5;
@@ -74,8 +74,8 @@
   background: var(--surface-2);
   border: 1px solid var(--border-md);
   border-radius: 8px;
-  font-family: var(--font-body), sans-serif;
-  font-size: 14px;
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
   color: var(--text);
   outline: none;
   transition: border-color 0.15s;

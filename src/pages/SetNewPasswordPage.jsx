@@ -8,7 +8,7 @@ const inputStyle = {
   border: '1px solid var(--border-md)',
   background: 'var(--surface-2)',
   color: 'var(--text)',
-  fontSize: 14,
+  fontSize: 'var(--fs-base)',
   fontFamily: 'var(--font-body), sans-serif',
   outline: 'none',
   boxSizing: 'border-box',
@@ -88,7 +88,7 @@ export function SetNewPasswordPage({ onUpdatePassword, onSignOut }) {
                 border: '1px solid #fecaca',
                 borderRadius: 8,
                 padding: '10px 13px',
-                fontSize: 13,
+                fontSize: 'var(--fs-md)',
                 color: '#dc2626',
                 fontWeight: 500,
               }}

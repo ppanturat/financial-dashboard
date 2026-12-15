@@ -52,7 +52,7 @@
   overflow: hidden;
 }
 .header-vault-name {
-  font-size: 13px;
+  font-size: var(--fs-md);
   font-weight: 600;
   color: var(--muted);
   white-space: nowrap;
@@ -87,8 +87,8 @@
 .chip-ticker {
   background: none;
   border: none;
-  font-family: var(--font-body), monospace;
-  font-size: 12px;
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
   font-weight: 500;
   color: var(--muted);
   padding: 5px 8px;
@@ -102,7 +102,7 @@
   border: none;
   border-left: 1px solid rgba(0, 0, 0, 0.07);
   color: var(--faint);
-  font-size: 9px;
+  font-size: var(--fs-2xs);
   padding: 5px 7px;
   cursor: pointer;
   line-height: 1;
@@ -144,7 +144,7 @@
   align-items: center;
   padding: 0 8px 0 10px;
   color: var(--faint);
-  font-size: 17px;
+  font-size: var(--fs-lg);
   flex-shrink: 0;
 }
 .search-box input {
@@ -152,8 +152,8 @@
   background: none;
   border: none;
   outline: none;
-  font-family: var(--font-body), sans-serif;
-  font-size: 13px;
+  font-family: var(--font-body);
+  font-size: var(--fs-md);
   color: var(--text);
   padding: 8px 0;
   min-width: 0;
@@ -165,7 +165,7 @@
   background: none;
   border: none;
   color: var(--faint);
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   padding: 8px 10px;
   cursor: pointer;
   transition: color 0.12s;
@@ -204,15 +204,15 @@
   background: var(--surface-2);
 }
 .drop-symbol {
-  font-family: var(--font-body), monospace;
-  font-size: 13px;
+  font-family: var(--font-body);
+  font-size: var(--fs-md);
   font-weight: 600;
   color: var(--text);
   min-width: 54px;
   flex-shrink: 0;
 }
 .drop-name {
-  font-size: 12px;
+  font-size: var(--fs-sm);
   color: var(--muted);
   flex: 1;
   overflow: hidden;
@@ -221,7 +221,7 @@
   min-width: 0;
 }
 .drop-type {
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   color: var(--faint);
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -229,7 +229,7 @@
 }
 .drop-empty {
   padding: 12px 10px;
-  font-size: 12px;
+  font-size: var(--fs-sm);
   color: var(--muted);
   cursor: pointer;
 }

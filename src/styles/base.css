@@ -35,13 +35,17 @@
   padding: 0;
 }
 html {
-  font-size: 16px;
+  font-size: var(--fs-lg);
   -webkit-text-size-adjust: 100%;
 }
 body {
-  font-family: var(--font-body), sans-serif;
+  font-family: var(--font-body);
   background: var(--bg);
   color: var(--text);
+  font-size: var(--fs-base);
+  line-height: 1.5;
+  /* tabular figures: digits share one width, so prices and % line up */
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   min-height: 100svh; /* safe viewport on mobile */
   /* safety net: a future mis-positioned absolute/fixed element (tooltips,
@@ -57,5 +61,5 @@ h3,
 h4,
 h5,
 h6 {
-  font-family: var(--font-heading), serif;
+  font-family: var(--font-heading);
 }

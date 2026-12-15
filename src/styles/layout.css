@@ -55,7 +55,7 @@
   padding: 12px 20px;
   background: var(--card-bg, #fff);
   border-top: 1px solid var(--border-color, #eaeaea);
-  font-size: 12px;
+  font-size: var(--fs-sm);
   color: var(--text-muted, #888);
   flex-shrink: 0;
 }

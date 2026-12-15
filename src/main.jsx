@@ -20,7 +20,7 @@ class AppErrorBoundary extends Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div style={{ padding: 40, fontFamily: 'monospace' }}>
+        <div style={{ padding: 40, fontFamily: 'var(--font-body)' }}>
           <h2>Something went wrong.</h2>
           <pre style={{ color: 'red', whiteSpace: 'pre-wrap' }}>{this.state.error?.message}</pre>
           <button onClick={() => window.location.reload()}>Reload</button>

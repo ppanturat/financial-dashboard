@@ -83,7 +83,13 @@ function NavItem({ tab, active, collapsed, onClick, folders, activeFolderId, onS
               {f.name}
             </button>
           ))}
-          <div style={{ padding: '6px 10px 2px', fontSize: 11, color: 'rgba(255,255,255,0.25)' }}>
+          <div
+            style={{
+              padding: '6px 10px 2px',
+              fontSize: 'var(--fs-xs)',
+              color: 'rgba(255,255,255,0.25)',
+            }}
+          >
             Click the arrow to expand the sidebar for more options
           </div>
         </div>

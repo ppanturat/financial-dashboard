@@ -54,7 +54,7 @@ function AlertCard({ severity, title, text, children }) {
         <div style={{ flex: 1 }}>
           <span
             style={{
-              fontSize: 10,
+              fontSize: 'var(--fs-2xs)',
               fontWeight: 700,
               color: cfg.color,
               textTransform: 'uppercase',
@@ -63,12 +63,16 @@ function AlertCard({ severity, title, text, children }) {
           >
             {cfg.badgeLabel}
           </span>
-          <div style={{ fontSize: 13, fontWeight: 700, color: '#111', lineHeight: 1.3 }}>
+          <div
+            style={{ fontSize: 'var(--fs-md)', fontWeight: 700, color: '#111', lineHeight: 1.3 }}
+          >
             {title}
           </div>
         </div>
       </div>
-      <p style={{ margin: 0, fontSize: 13, color: '#374151', lineHeight: 1.65 }}>{text}</p>
+      <p style={{ margin: 0, fontSize: 'var(--fs-md)', color: '#374151', lineHeight: 1.65 }}>
+        {text}
+      </p>
       {children}
     </div>
   )
@@ -103,7 +107,7 @@ export function TerminalRedFlagCard({ result }) {
         >
           <span
             style={{
-              fontSize: 10,
+              fontSize: 'var(--fs-2xs)',
               color: '#6b6a65',
               fontWeight: 600,
               textTransform: 'uppercase',
@@ -114,8 +118,8 @@ export function TerminalRedFlagCard({ result }) {
           </span>
           <span
             style={{
-              fontFamily: 'var(--font-body),monospace',
-              fontSize: 12,
+              fontFamily: 'var(--font-body)',
+              fontSize: 'var(--fs-sm)',
               fontWeight: 700,
               color: result.severity === 'danger' ? '#dc2626' : '#ca8a04',
             }}

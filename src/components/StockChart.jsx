@@ -34,7 +34,7 @@ export function StockChart({ chartData, graphColor, timeframe, loading }) {
           <XAxis
             dataKey="timestamp"
             tickFormatter={(v) => formatXAxis(v, timeframe)}
-            tick={{ fontSize: 11, fill: '#9ca3af', fontFamily: 'DM Mono, monospace' }}
+            tick={{ fontSize: 12, fill: '#9ca3af', fontFamily: 'var(--font-body)' }}
             tickLine={false}
             axisLine={false}
             interval="preserveStartEnd"
@@ -42,7 +42,7 @@ export function StockChart({ chartData, graphColor, timeframe, loading }) {
           />
           <YAxis
             domain={['auto', 'auto']}
-            tick={{ fontSize: 11, fill: '#9ca3af', fontFamily: 'DM Mono, monospace' }}
+            tick={{ fontSize: 12, fill: '#9ca3af', fontFamily: 'var(--font-body)' }}
             tickLine={false}
             axisLine={false}
             tickFormatter={(v) => `$${v}`}
@@ -55,8 +55,12 @@ export function StockChart({ chartData, graphColor, timeframe, loading }) {
               borderRadius: '8px',
               padding: '8px 12px',
             }}
-            labelStyle={{ color: '#9ca3af', fontSize: '11px', marginBottom: '2px' }}
-            itemStyle={{ color: graphColor, fontSize: '13px', fontFamily: 'DM Mono, monospace' }}
+            labelStyle={{ color: '#9ca3af', fontSize: 'var(--fs-xs)', marginBottom: '2px' }}
+            itemStyle={{
+              color: graphColor,
+              fontSize: 'var(--fs-md)',
+              fontFamily: 'var(--font-body)',
+            }}
             formatter={(v) => [`$${v.toFixed(2)}`, 'Price']}
           />
           <Line

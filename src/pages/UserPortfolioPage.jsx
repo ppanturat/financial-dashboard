@@ -69,7 +69,7 @@ export function UserPortfolioPage({ user, feed, feedHoldings, onBack }) {
               background: 'var(--surface-2)',
               border: '1px solid var(--border-md)',
               color: 'var(--text)',
-              fontSize: 13,
+              fontSize: 'var(--fs-md)',
               fontWeight: 600,
               fontFamily: 'var(--font-body), sans-serif',
               flexShrink: 0,
@@ -140,7 +140,7 @@ export function UserPortfolioPage({ user, feed, feedHoldings, onBack }) {
                       background: 'var(--surface)',
                       border: '1px solid var(--border-md)',
                       borderRadius: 8,
-                      fontSize: 12,
+                      fontSize: 'var(--fs-sm)',
                     }}
                   />
                 </PieChart>
@@ -153,7 +153,7 @@ export function UserPortfolioPage({ user, feed, feedHoldings, onBack }) {
                 textAlign: 'center',
                 padding: '30px 0',
                 color: 'var(--muted)',
-                fontSize: 13,
+                fontSize: 'var(--fs-md)',
               }}
             >
               {loading ? 'Loading…' : 'No public holdings.'}
@@ -172,7 +172,7 @@ export function UserPortfolioPage({ user, feed, feedHoldings, onBack }) {
                   <div
                     style={{
                       padding: '10px 20px 4px',
-                      fontSize: 11,
+                      fontSize: 'var(--fs-xs)',
                       fontWeight: 700,
                       color: 'var(--faint)',
                       textTransform: 'uppercase',
