@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { evaluateTechnicalSignal } from '../lib/assessmentEngine'
 
 const INFO = {
@@ -122,29 +123,14 @@ function CriterionRow({ id, pass, label, detail, tooltipOpen, onToggleTip }) {
 }
 
 export function TechnicalSignalCard({ ticker, isEtf }) {
-  const [result, setResult] = useState(null)
-  const [loading, setLoading] = useState(true)
   const [tooltipOpen, setTooltipOpen] = useState(null)
   const cardRef = useRef(null)
 
-  useEffect(() => {
-    if (!ticker || isEtf) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setLoading(false)
-      return
-    }
-    setLoading(true)
-    let cancelled = false
-    evaluateTechnicalSignal(ticker).then((r) => {
-      if (!cancelled) {
-        setResult(r)
-        setLoading(false)
-      }
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [ticker, isEtf])
+  const { data: result } = useQuery({
+    queryKey: ['technicalSignal', ticker],
+    queryFn: () => evaluateTechnicalSignal(ticker),
+    enabled: Boolean(ticker) && !isEtf,
+  })
 
   useEffect(() => {
     if (!tooltipOpen) return
@@ -155,7 +141,7 @@ export function TechnicalSignalCard({ ticker, isEtf }) {
     return () => document.removeEventListener('mousedown', fn)
   }, [tooltipOpen])
 
-  if (isEtf || loading || !result) return null
+  if (isEtf || !result) return null
 
   const fmtVol = (v) =>
     v == null
