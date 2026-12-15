@@ -6,8 +6,8 @@ What every source file does and how it connects to the rest of the app.
 
 | File | Purpose |
 |---|---|
-| `src/main.jsx` | React root. Wraps `<App />` in an error boundary that catches render crashes and shows a fallback instead of a blank white screen. |
-| `src/App.jsx` | The whole app's state and routing lives here. Owns the active tab, active ticker/folder, and wires every hook to every page. Decides which top-level page renders: `AuthPage`, `SetNewPasswordPage`, or the main dashboard (`MarketView` / `PortfolioView` / `SocialView` behind `Sidebar` + `Header`). |
+| `src/main.tsx` | React root. Wraps `<App />` in an error boundary that catches render crashes and shows a fallback instead of a blank white screen. |
+| `src/App.tsx` | The whole app's state and routing lives here. Owns the active tab, active ticker/folder, and wires every hook to every page. Decides which top-level page renders: `AuthPage`, `SetNewPasswordPage`, or the main dashboard (`MarketView` / `PortfolioView` / `SocialView` behind `Sidebar` + `Header`). |
 | `api/index.py` | Vercel entrypoint. Puts the repo root on `sys.path` and exposes `app` from `backend/main.py`. |
 
 ## Pages (`src/pages/`)
@@ -49,7 +49,7 @@ One file per tab/screen.
 
 ## Hooks (`src/hooks/`)
 
-Each hook owns one slice of state and the Supabase/API calls for it. `App.jsx` calls all of them at the top level and passes the results down as props.
+Each hook owns one slice of state and the Supabase/API calls for it. `App.tsx` calls all of them at the top level and passes the results down as props.
 
 | File | Owns |
 |---|---|

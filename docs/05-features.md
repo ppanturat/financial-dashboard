@@ -48,7 +48,7 @@ One merged tab — this used to be two separate tabs ("Network" for the activity
 1. "Forgot password?" on the login form → email input → `onResetPassword` (Supabase `resetPasswordForEmail`)
 2. Confirmation screen with a 60-second countdown before "Resend" is enabled
 3. User clicks the emailed link → Supabase establishes a **recovery session** and fires a `PASSWORD_RECOVERY` auth event
-4. `useAuth.js` listens for that event and flips a `passwordRecovery` flag; `App.jsx` checks this flag *before* rendering the normal dashboard and shows `SetNewPasswordPage.jsx` instead — this step is easy to miss (a recovery session looks like a normal logged-in session otherwise) and was specifically implemented to close that gap
+4. `useAuth.js` listens for that event and flips a `passwordRecovery` flag; `App.tsx` checks this flag *before* rendering the normal dashboard and shows `SetNewPasswordPage.jsx` instead — this step is easy to miss (a recovery session looks like a normal logged-in session otherwise) and was specifically implemented to close that gap
 5. New password + confirm, submit, success screen, back to normal sign-in
 
 ## News Feed
