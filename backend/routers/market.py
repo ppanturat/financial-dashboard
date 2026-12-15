@@ -6,16 +6,19 @@ import yfinance as yf
 from fastapi import APIRouter
 
 from ..helpers import sf
+from ..models import MacroResponse, SearchResponse
+from ..validation import SearchQuery
 
 router = APIRouter(prefix="/api")
 
 
-@router.get("/search/{query}")
-def search_ticker(query: str):
-    url = f"https://query2.finance.yahoo.com/v1/finance/search?q={query}&quotesCount=8"
+@router.get("/search/{query}", response_model=SearchResponse, response_model_exclude_unset=True)
+def search_ticker(query: SearchQuery):
+    url = "https://query2.finance.yahoo.com/v1/finance/search"
+    params = {"q": query, "quotesCount": 8}
     headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
     try:
-        res = requests.get(url, headers=headers, timeout=5)
+        res = requests.get(url, params=params, headers=headers, timeout=5)
         return {
             "results": [
                 q for q in res.json().get("quotes", []) if q.get("quoteType") in ["EQUITY", "ETF"]
@@ -41,7 +44,7 @@ def _calc_rsi(closes: pd.Series, period: int = 14) -> float | None:
     return sf(rsi.iloc[-1], 2)
 
 
-@router.get("/macro")
+@router.get("/macro", response_model=MacroResponse, response_model_exclude_unset=True)
 def get_macro_data():
     try:
         voo = yf.Ticker("VOO")
