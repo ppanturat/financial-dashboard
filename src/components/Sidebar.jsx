@@ -1,5 +1,14 @@
 import { useState, useEffect } from 'react'
-import { Download, LogOut, Pencil, Plus, Trash2, X } from 'lucide-react'
+import {
+  Download,
+  LogOut,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Pencil,
+  Plus,
+  Trash2,
+  X,
+} from 'lucide-react'
 import { Logo } from './Logo'
 import { NAV } from '../lib/nav'
 import styles from './Sidebar.module.css'
@@ -27,6 +36,8 @@ export function Sidebar({
   onRenameFolder,
   onDeleteFolder,
   onSignOut,
+  collapsed,
+  onToggleCollapse,
 }) {
   const [editingId, setEditingId] = useState(null)
   const [editName, setEditName] = useState('')
@@ -90,25 +101,46 @@ export function Sidebar({
   const email = session?.user?.email ?? ''
 
   return (
-    <aside className={`sidebar ${styles.sidebar} ${isOpen ? styles.open : ''}`}>
+    <aside
+      className={`sidebar ${styles.sidebar} ${isOpen ? styles.open : ''} ${collapsed ? styles.collapsed : ''}`}
+    >
       <div className={styles.brand}>
         <Logo className={styles.logo} />
         <span className={styles.brandName}>Stock Checker</span>
+        <button
+          className={styles.collapseBtn}
+          onClick={onToggleCollapse}
+          title="Collapse sidebar"
+          aria-label="Collapse sidebar"
+        >
+          <PanelLeftClose size={18} aria-hidden="true" />
+        </button>
         <button className={styles.closeBtn} onClick={onClose} aria-label="Close menu">
           <X size={20} aria-hidden="true" />
         </button>
       </div>
 
       <nav className={styles.navList} aria-label="Main">
+        {collapsed && (
+          <button
+            className={styles.navBtn}
+            onClick={onToggleCollapse}
+            title="Expand sidebar"
+            aria-label="Expand sidebar"
+          >
+            <PanelLeftOpen size={20} strokeWidth={1.9} aria-hidden="true" />
+          </button>
+        )}
         {NAV.map((tab) => (
           <button
             key={tab.id}
             className={`${styles.navBtn} ${activeTab === tab.id ? styles.active : ''}`}
             aria-current={activeTab === tab.id ? 'page' : undefined}
+            title={collapsed ? tab.label : undefined}
             onClick={() => setActiveTab(tab.id)}
           >
             <tab.icon size={20} strokeWidth={1.9} aria-hidden="true" />
-            <span>{tab.label}</span>
+            <span className={styles.label}>{tab.label}</span>
           </button>
         ))}
       </nav>
@@ -279,7 +311,7 @@ export function Sidebar({
       )}
 
       <footer className={styles.footer}>
-        <div className={styles.account}>
+        <div className={styles.account} title={email}>
           <span className={styles.avatar} aria-hidden="true">
             {email.charAt(0).toUpperCase() || '?'}
           </span>
@@ -304,9 +336,9 @@ export function Sidebar({
             GitHub
           </a>
         </div>
-        <button className={styles.signOut} onClick={onSignOut}>
+        <button className={styles.signOut} onClick={onSignOut} title="Sign Out">
           <LogOut size={16} aria-hidden="true" />
-          Sign Out
+          <span className={styles.label}>Sign Out</span>
         </button>
       </footer>
     </aside>

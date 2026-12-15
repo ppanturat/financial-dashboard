@@ -58,7 +58,7 @@
   letter-spacing: -0.02em;
 }
 .auth-sub {
-  font-size: var(--fs-base);
+  font-size: var(--fs-lg);
   color: var(--muted);
   margin-bottom: 28px;
   line-height: 1.5;

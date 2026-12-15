@@ -37,18 +37,19 @@
     sans-serif;
   --font-heading: var(--font-body);
 
-  /* type scale: 12px (uppercase micro labels) is the smallest text in the app */
-  --fs-2xs: 12px; /* micro labels (uppercase, letter-spaced) */
-  --fs-xs: 13px;
-  --fs-sm: 14px;
-  --fs-md: 15px;
-  --fs-base: 16px;
-  --fs-lg: 18px;
-  --fs-xl: 20px;
-  --fs-2xl: 24px;
-  --fs-3xl: 30px;
-  --fs-4xl: 36px;
-  --fs-5xl: 44px;
+  /* type scale, tuned against Stripe / Linear / Robinhood dashboards:
+     15px body, 11px uppercase micro labels as the smallest text */
+  --fs-2xs: 11px; /* micro labels (uppercase, letter-spaced) */
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-md: 14px;
+  --fs-base: 15px;
+  --fs-lg: 16px;
+  --fs-xl: 18px;
+  --fs-2xl: 22px;
+  --fs-3xl: 26px;
+  --fs-4xl: 32px;
+  --fs-5xl: 40px;
   --bg: #f4f5f8;
   --surface: #ffffff;
   --surface-2: #f1f3f7;
