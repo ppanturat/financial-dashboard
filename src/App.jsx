@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, lazy, Suspense } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 import { supabase } from './lib/supabaseClient'
 import { useAuth } from './hooks/useAuth'
@@ -10,10 +10,17 @@ import { useSocial } from './hooks/useSocial'
 
 import { AuthPage } from './pages/AuthPage'
 import { SetNewPasswordPage } from './pages/SetNewPasswordPage'
-import { MarketView } from './pages/MarketView'
-import { PortfolioView } from './pages/PortfolioView'
-import { SocialView } from './pages/SocialView'
-import { GlobalIntelligence } from './pages/GlobalIntelligence'
+
+// each tab is its own chunk, so the sign-in page and the first tab load
+// without the code (and chart library) of every other tab
+const MarketView = lazy(() => import('./pages/MarketView').then((m) => ({ default: m.MarketView })))
+const PortfolioView = lazy(() =>
+  import('./pages/PortfolioView').then((m) => ({ default: m.PortfolioView })),
+)
+const SocialView = lazy(() => import('./pages/SocialView').then((m) => ({ default: m.SocialView })))
+const GlobalIntelligence = lazy(() =>
+  import('./pages/GlobalIntelligence').then((m) => ({ default: m.GlobalIntelligence })),
+)
 
 import { Sidebar } from './components/Sidebar'
 import { Header } from './components/Header'
@@ -294,33 +301,35 @@ export default function App() {
         />
 
         <div className="content">
-          {activeTab === 'intelligence' && <GlobalIntelligence />}
+          <Suspense fallback={null}>
+            {activeTab === 'intelligence' && <GlobalIntelligence />}
 
-          {activeTab === 'market' && (
-            <MarketView activeTicker={activeTicker} foldersLoading={foldersLoading} />
-          )}
+            {activeTab === 'market' && (
+              <MarketView activeTicker={activeTicker} foldersLoading={foldersLoading} />
+            )}
 
-          {activeTab === 'portfolio' && (
-            <PortfolioView
-              activePortfolioId={activePortfolioId}
-              holdings={holdings}
-              livePrices={livePrices}
-              loadingHoldings={loadingHoldings}
-              marketFolders={folders}
-              saveHolding={saveHolding}
-              removeHolding={removeHolding}
-              openConfirmModal={confirm}
-            />
-          )}
+            {activeTab === 'portfolio' && (
+              <PortfolioView
+                activePortfolioId={activePortfolioId}
+                holdings={holdings}
+                livePrices={livePrices}
+                loadingHoldings={loadingHoldings}
+                marketFolders={folders}
+                saveHolding={saveHolding}
+                removeHolding={removeHolding}
+                openConfirmModal={confirm}
+              />
+            )}
 
-          {activeTab === 'social' && (
-            <SocialView
-              social={social}
-              portfolioFolders={portfolioFolders}
-              session={session}
-              togglePortfolioPrivacy={togglePortfolioPrivacy}
-            />
-          )}
+            {activeTab === 'social' && (
+              <SocialView
+                social={social}
+                portfolioFolders={portfolioFolders}
+                session={session}
+                togglePortfolioPrivacy={togglePortfolioPrivacy}
+              />
+            )}
+          </Suspense>
         </div>
       </main>
     </div>

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { screen, fireEvent, cleanup } from '@testing-library/react'
+import { screen, fireEvent, cleanup, waitFor } from '@testing-library/react'
 import { useLocation, useNavigate } from 'react-router'
 
 // data hooks are mocked: these tests cover navigation, not data loading
@@ -78,7 +78,9 @@ vi.mock('./pages/GlobalIntelligence', () => ({
 import App from './App'
 import { renderApp } from './test/renderApp'
 
-const page = () => screen.getByTestId('page').textContent
+const page = () => screen.queryByTestId('page')?.textContent
+// tabs are lazy-loaded, so wait for the page to appear
+const expectPage = (text) => waitFor(() => expect(page()).toBe(text))
 const path = () => screen.getByTestId('path').textContent
 
 // shows the router's current path next to the app
@@ -103,46 +105,46 @@ beforeEach(() => {
 afterEach(cleanup)
 
 describe('App navigation', () => {
-  it('opens the market tab on the first ticker of the first folder', () => {
+  it('opens the market tab on the first ticker of the first folder', async () => {
     start()
-    expect(page()).toBe('market:AAPL')
+    await expectPage('market:AAPL')
   })
 
-  it('switches tickers from the header chips', () => {
+  it('switches tickers from the header chips', async () => {
     start()
     chip('NVDA')
-    expect(page()).toBe('market:NVDA')
+    await expectPage('market:NVDA')
   })
 
-  it('switches tabs from the sidebar and keeps the market ticker', () => {
+  it('switches tabs from the sidebar and keeps the market ticker', async () => {
     start()
     chip('NVDA')
     nav('Portfolio')
-    expect(page()).toBe('portfolio')
+    await expectPage('portfolio')
     nav('Network')
-    expect(page()).toBe('social')
+    await expectPage('social')
     nav('News Feed')
-    expect(page()).toBe('news')
+    await expectPage('news')
     nav('Market View')
-    expect(page()).toBe('market:NVDA')
+    await expectPage('market:NVDA')
   })
 
-  it('selecting a folder shows its first ticker', () => {
+  it('selecting a folder shows its first ticker', async () => {
     start()
     fireEvent.click(screen.getAllByText('Energy')[0])
-    expect(page()).toBe('market:XOM')
+    await expectPage('market:XOM')
   })
 })
 
 describe('App URLs', () => {
-  it('replaces / with the first ticker URL', () => {
+  it('replaces / with the first ticker URL', async () => {
     start('/')
     expect(path()).toBe('/stock/AAPL')
   })
 
-  it('opens a deep-linked stock without replacing it', () => {
+  it('opens a deep-linked stock without replacing it', async () => {
     start('/stock/tsla')
-    expect(page()).toBe('market:TSLA')
+    await expectPage('market:TSLA')
     expect(path()).toBe('/stock/tsla')
   })
 
@@ -150,13 +152,13 @@ describe('App URLs', () => {
     ['/portfolio', 'portfolio'],
     ['/network', 'social'],
     ['/news', 'news'],
-  ])('opens %s directly', (url, expected) => {
+  ])('opens %s directly', async (url, expected) => {
     start(url)
-    expect(page()).toBe(expected)
+    await expectPage(expected)
     expect(path()).toBe(url)
   })
 
-  it('puts tab and ticker changes in the URL', () => {
+  it('puts tab and ticker changes in the URL', async () => {
     start()
     chip('NVDA')
     expect(path()).toBe('/stock/NVDA')
@@ -166,19 +168,19 @@ describe('App URLs', () => {
     expect(path()).toBe('/stock/NVDA')
   })
 
-  it('goes back through tickers and tabs with browser history', () => {
+  it('goes back through tickers and tabs with browser history', async () => {
     start()
     chip('NVDA')
     nav('Portfolio')
     fireEvent.click(screen.getByText('history-back'))
-    expect(page()).toBe('market:NVDA')
+    await expectPage('market:NVDA')
     fireEvent.click(screen.getByText('history-back'))
-    expect(page()).toBe('market:AAPL')
+    await expectPage('market:AAPL')
   })
 
-  it('sends unknown paths to the market view', () => {
+  it('sends unknown paths to the market view', async () => {
     start('/does-not-exist')
     expect(path()).toBe('/stock/AAPL')
-    expect(page()).toBe('market:AAPL')
+    await expectPage('market:AAPL')
   })
 })
