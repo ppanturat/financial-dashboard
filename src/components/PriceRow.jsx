@@ -51,23 +51,25 @@ export function PriceRow({
           )
         })}
 
-        {currentPrice != null ? (
-          <span className="price-value">
-            $
-            {currentPrice.toLocaleString('en-US', {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2,
-            })}
-          </span>
-        ) : (
-          <span className="price-value price-skeleton">——</span>
-        )}
+        <span className="price-main">
+          {currentPrice != null ? (
+            <span className="price-value">
+              $
+              {currentPrice.toLocaleString('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })}
+            </span>
+          ) : (
+            <span className="price-value price-skeleton">——</span>
+          )}
 
-        {priceChange !== null && (
-          <span className={`price-delta ${priceChange >= 0 ? 'up' : 'down'}`}>
-            {priceChange >= 0 ? '▲' : '▼'} {Math.abs(priceChange).toFixed(2)}%
-          </span>
-        )}
+          {priceChange !== null && (
+            <span className={`price-delta ${priceChange >= 0 ? 'up' : 'down'}`}>
+              {priceChange >= 0 ? '▲' : '▼'} {Math.abs(priceChange).toFixed(2)}%
+            </span>
+          )}
+        </span>
       </div>
 
       <div className="tf-group">

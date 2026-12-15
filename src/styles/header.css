@@ -67,8 +67,8 @@
   overflow: hidden;
 }
 .header-vault-name {
-  font-size: var(--fs-md);
-  font-weight: 600;
+  font-size: var(--fs-lg);
+  font-weight: 700;
   color: var(--muted);
   white-space: nowrap;
   flex-shrink: 0;
@@ -103,8 +103,8 @@
   background: none;
   border: none;
   font-family: var(--font-body);
-  font-size: var(--fs-sm);
-  font-weight: 500;
+  font-size: var(--fs-md);
+  font-weight: 700;
   color: var(--muted);
   padding: 5px 8px;
   cursor: pointer;

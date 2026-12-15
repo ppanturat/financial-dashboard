@@ -8,19 +8,19 @@ One family, **Plus Jakarta Sans**, for everything (`--font-body`; `--font-headin
 
 `body` sets `font-variant-numeric: tabular-nums`, so every number in the app uses fixed-width digits. There is no separate monospace font.
 
-Font sizes come from a scale in `variables.css`. Use the tokens in CSS (`font-size: var(--fs-sm)`) and in inline styles (`fontSize: 'var(--fs-sm)'`). Recharts axis ticks are SVG attributes, which can't read CSS variables, so they use plain numbers (12 or 13).
+Font sizes come from a scale in `variables.css`, tuned against Stripe, Linear and Robinhood (15px body). Use the tokens in CSS (`font-size: var(--fs-sm)`) and in inline styles (`fontSize: 'var(--fs-sm)'`). Recharts axis ticks are SVG attributes, which can't read CSS variables, so they use plain numbers (12 or 13).
 
 | Token | Size | Use |
 |---|---|---|
-| `--fs-2xs` | 12px | uppercase micro labels (the smallest text in the app) |
-| `--fs-xs` | 13px | captions, secondary meta |
-| `--fs-sm` | 14px | dense UI text, chips, table cells |
-| `--fs-md` | 15px | body text in cards |
-| `--fs-base` | 16px | default body, inputs |
-| `--fs-lg` | 18px | card titles |
-| `--fs-xl` | 20px | section headings |
-| `--fs-2xl` | 24px | key figures |
-| `--fs-3xl` / `--fs-4xl` / `--fs-5xl` | 30 / 36 / 44px | page-level numbers (balance, price) |
+| `--fs-2xs` | 11px | uppercase micro labels (the smallest text in the app) |
+| `--fs-xs` | 12px | captions, secondary meta |
+| `--fs-sm` | 13px | dense UI text, chips, table cells |
+| `--fs-md` | 14px | body text in cards |
+| `--fs-base` | 15px | default body, inputs |
+| `--fs-lg` | 16px | card titles |
+| `--fs-xl` | 18px | section headings |
+| `--fs-2xl` | 22px | key figures |
+| `--fs-3xl` / `--fs-4xl` / `--fs-5xl` | 26 / 32 / 40px | page-level numbers (balance, price) |
 
 ## Color tokens
 

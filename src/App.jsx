@@ -102,6 +102,23 @@ export default function App() {
 
   const [activeFolderId, setActiveFolderId] = useState(null)
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  // collapsed icon-only sidebar on wide screens, remembered between visits
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem('sc_sidebar_collapsed') === 'true'
+    } catch {
+      return false
+    }
+  })
+  const toggleSidebarCollapsed = () =>
+    setSidebarCollapsed((c) => {
+      try {
+        localStorage.setItem('sc_sidebar_collapsed', String(!c))
+      } catch {
+        /* private browsing: not remembered, which is fine */
+      }
+      return !c
+    })
 
   const { modal, confirm, close: closeModal, execute: executeModal } = useModal()
   const search = useSearch()
@@ -219,6 +236,8 @@ export default function App() {
       <Sidebar
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
+        collapsed={sidebarCollapsed}
+        onToggleCollapse={toggleSidebarCollapsed}
         session={session}
         activeTab={activeTab}
         setActiveTab={(tab) => {

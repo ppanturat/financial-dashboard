@@ -37,6 +37,7 @@
   min-height: 0; /* for flex children to scroll */
   min-width: 0;
   scroll-behavior: smooth;
+  font-size: var(--fs-base);
 }
 .content::-webkit-scrollbar {
   width: 4px;
@@ -71,7 +72,7 @@
   color: var(--text);
 }
 .empty-state p {
-  font-size: var(--fs-base);
+  font-size: var(--fs-lg);
   color: var(--muted);
   max-width: 300px;
   line-height: 1.6;
@@ -110,9 +111,21 @@
   text-transform: uppercase;
   align-self: center;
 }
+.price-main {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+/* phones: ticker + badges on one line, price + change together below */
+@media (max-width: 600px) {
+  .price-main {
+    flex-basis: 100%;
+  }
+}
 .price-value {
   font-family: var(--font-body);
-  font-size: var(--fs-4xl);
+  font-size: var(--fs-3xl);
   font-weight: 400;
   letter-spacing: -0.03em;
   color: var(--text);
@@ -124,7 +137,7 @@
 }
 .price-delta {
   font-family: var(--font-body);
-  font-size: var(--fs-base);
+  font-size: var(--fs-lg);
   font-weight: 400;
   line-height: 1;
   align-self: center;
@@ -191,11 +204,10 @@
   flex-wrap: wrap;
 }
 .section-title {
-  font-size: var(--fs-sm);
+  font-size: var(--fs-xl);
   font-weight: 700;
-  color: var(--faint);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  color: var(--text);
+  letter-spacing: -0.01em;
 }
 .etf-notice {
   font-size: var(--fs-sm);
@@ -238,7 +250,7 @@
   position: relative;
 }
 .metric-label {
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-md);
   font-weight: 700;
   color: var(--muted);
   text-transform: uppercase;
@@ -263,7 +275,7 @@
   border-radius: 50%;
   background: rgba(0, 0, 0, 0.05);
   border: 1px solid var(--border-md);
-  font-size: var(--fs-2xs);
+  font-size: var(--fs-md);
   font-weight: 700;
   color: var(--faint);
   cursor: pointer;
@@ -281,7 +293,7 @@
 
 .metric-value {
   font-family: var(--font-body);
-  font-size: var(--fs-xl);
+  font-size: var(--fs-2xl);
   font-weight: 500;
   color: var(--text);
   letter-spacing: -0.02em;
@@ -354,17 +366,16 @@
   padding: 16px 18px;
 }
 .desc-title {
-  font-size: var(--fs-xs);
+  font-size: var(--fs-lg);
   font-weight: 700;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
+  color: var(--text);
+  letter-spacing: -0.01em;
   margin-bottom: 8px;
 }
 .desc-text {
-  font-size: var(--fs-md);
+  font-size: var(--fs-base);
   color: var(--muted);
-  line-height: 1.65;
+  line-height: 1.7;
 }
 
 /* ── metrics summary card ───────────────────────── */
@@ -589,117 +600,6 @@
 }
 
 /* ==========================================================================
-   TEXT SIZE OVERRIDES (moved from the old sidebar-v2.css)
-   Target: 15–16px body, 13px minimum for UI labels
-   ========================================================================== */
-
-body,
-html {
-  font-size: var(--fs-lg);
-}
-
-/* Content area text */
-.content {
-  font-size: var(--fs-lg);
-}
-
-/* Metric cards */
-.metric-label {
-  font-size: var(--fs-md) !important;
-}
-.metric-value {
-  font-size: var(--fs-2xl) !important;
-}
-.metric-info-btn {
-  font-size: var(--fs-md) !important;
-}
-.metric-tooltip p {
-  font-size: var(--fs-md) !important;
-}
-
-/* Section titles */
-.section-title {
-  font-size: var(--fs-lg) !important;
-}
-.desc-title {
-  font-size: var(--fs-lg) !important;
-  font-weight: 700;
-}
-.desc-text {
-  font-size: var(--fs-lg) !important;
-  line-height: 1.7;
-}
-
-/* Price row */
-.price-value {
-  font-size: var(--fs-3xl) !important;
-}
-.price-delta {
-  font-size: var(--fs-lg) !important;
-}
-.ticker-name {
-  font-size: var(--fs-xl) !important;
-}
-
-/* Assessment cards */
-.sweep-title {
-  font-size: var(--fs-lg) !important;
-}
-.sweep-text {
-  font-size: var(--fs-lg) !important;
-  line-height: 1.7;
-}
-
-/* Header */
-.header-vault-name {
-  font-size: var(--fs-lg) !important;
-  font-weight: 700;
-}
-
-/* Search */
-.search-input {
-  font-size: var(--fs-lg) !important;
-}
-
-/* Buttons globally */
-.btn-primary {
-  font-size: var(--fs-lg) !important;
-}
-.btn-text {
-  font-size: var(--fs-lg) !important;
-}
-
-/* Empty state */
-.empty-state h3 {
-  font-size: var(--fs-xl) !important;
-}
-.empty-state p {
-  font-size: var(--fs-lg) !important;
-}
-
-/* Auth */
-.auth-card h2 {
-  font-size: var(--fs-2xl) !important;
-}
-.auth-sub {
-  font-size: var(--fs-lg) !important;
-}
-
-/* Ticker chips */
-.chip-ticker {
-  font-size: var(--fs-md) !important;
-  font-weight: 700;
-}
-
-/* news feed */
-article a {
-  font-size: var(--fs-lg) !important;
-}
-article p {
-  font-size: var(--fs-lg) !important;
-}
-
-/* ==========================================================================
    FIX: Random green lines in MarketView
    These are caused by border-left on AdoptionRedFlagCards bleeding through
    when rendered as direct flex children of the content column.
@@ -731,4 +631,28 @@ article p {
 .skeleton {
   background: rgba(0, 0, 0, 0.07);
   animation: skeleton-pulse 1.5s ease-in-out infinite;
+}
+
+/* text sizes for elements with no other base rule */
+.metric-tooltip p {
+  font-size: var(--fs-md);
+}
+.ticker-name {
+  font-size: var(--fs-xl);
+}
+.sweep-title {
+  font-size: var(--fs-lg);
+}
+.sweep-text {
+  font-size: var(--fs-lg);
+  line-height: 1.7;
+}
+.search-input {
+  font-size: var(--fs-lg);
+}
+article a {
+  font-size: var(--fs-lg);
+}
+article p {
+  font-size: var(--fs-lg);
 }
