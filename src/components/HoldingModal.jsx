@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-
-const BASE_URL = window.location.hostname === 'localhost' ? 'http://localhost:8000/api' : '/api'
+import { useTickerSearch } from '../hooks/useTickerSearch'
 
 export function HoldingModal({ isOpen, holding, marketFolders, onClose, onSave }) {
   const [ticker, setTicker] = useState('')
@@ -8,8 +7,6 @@ export function HoldingModal({ isOpen, holding, marketFolders, onClose, onSave }
   const [buyPrice, setBuyPrice] = useState('')
 
   const [searchQuery, setSearchQuery] = useState('')
-  const [searchResults, setSearchResults] = useState([])
-  const [isSearching, setIsSearching] = useState(false)
   const overlayRef = useRef(null)
 
   // resets the form when the modal opens for a (possibly different) holding
@@ -20,7 +17,6 @@ export function HoldingModal({ isOpen, holding, marketFolders, onClose, onSave }
       setAmount(holding?.amount || '')
       setBuyPrice(holding?.buy_price || '')
       setSearchQuery('')
-      setSearchResults([])
     }
   }, [isOpen, holding])
 
@@ -34,29 +30,7 @@ export function HoldingModal({ isOpen, holding, marketFolders, onClose, onSave }
     return () => window.removeEventListener('keydown', handler)
   }, [isOpen, onClose])
 
-  // debounced ticker search as the user types
-  useEffect(() => {
-    if (!searchQuery.trim()) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setSearchResults([])
-      setIsSearching(false)
-      return
-    }
-    setIsSearching(true)
-    const q = searchQuery.toUpperCase().trim()
-    const fetchSearch = async () => {
-      try {
-        const res = await fetch(`${BASE_URL}/search/${encodeURIComponent(q)}`)
-        const data = await res.json()
-        setSearchResults(data.results || [])
-      } catch {
-        setSearchResults([])
-      }
-      setIsSearching(false)
-    }
-    const id = setTimeout(fetchSearch, 300)
-    return () => clearTimeout(id)
-  }, [searchQuery])
+  const { results: searchResults, isSearching } = useTickerSearch(searchQuery, 300)
 
   if (!isOpen) return null
 
@@ -69,7 +43,6 @@ export function HoldingModal({ isOpen, holding, marketFolders, onClose, onSave }
   const handleSelectTicker = (sym) => {
     setTicker(sym)
     setSearchQuery('')
-    setSearchResults([])
   }
 
   const handleOverlayClick = (e) => {
