@@ -1,8 +1,16 @@
 import { useState, useEffect } from 'react'
+import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabaseClient'
+import type { WatchlistFolder } from '../types/db'
 
-export function useFolders(session) {
-  const [folders, setFolders] = useState([])
+interface FolderRow {
+  id: string
+  name: string
+  portfolio_items: { ticker: string }[] | null
+}
+
+export function useFolders(session: Session | null) {
+  const [folders, setFolders] = useState<WatchlistFolder[]>([])
   const [loading, setLoading] = useState(true)
 
   // load folders + tickers from supabase on session change
@@ -22,7 +30,7 @@ export function useFolders(session) {
         .order('created_at', { ascending: true })
 
       setFolders(
-        (data ?? []).map((f) => ({
+        ((data ?? []) as FolderRow[]).map((f) => ({
           id: f.id,
           name: f.name,
           tickers: (f.portfolio_items ?? []).map((i) => i.ticker),
@@ -33,7 +41,7 @@ export function useFolders(session) {
     load()
   }, [session])
 
-  const createFolder = async (name) => {
+  const createFolder = async (name: string): Promise<WatchlistFolder | null> => {
     if (!name.trim() || !session) return null
     const { data, error } = await supabase
       .from('folders')
@@ -41,26 +49,26 @@ export function useFolders(session) {
       .select()
       .single()
     if (error) throw error
-    const folder = { id: data.id, name: data.name, tickers: [] }
+    const folder: WatchlistFolder = { id: data.id, name: data.name, tickers: [] }
     setFolders((f) => [...f, folder])
     return folder
   }
 
-  const renameFolder = async (id, name) => {
+  const renameFolder = async (id: string, name: string) => {
     if (!name.trim()) return
     const { error } = await supabase.from('folders').update({ name }).eq('id', id)
     if (error) throw error
     setFolders((f) => f.map((x) => (x.id === id ? { ...x, name } : x)))
   }
 
-  const deleteFolder = async (id) => {
+  const deleteFolder = async (id: string) => {
     const { error } = await supabase.from('folders').delete().eq('id', id)
     if (error) throw error
     setFolders((f) => f.filter((x) => x.id !== id))
   }
 
-  const addTicker = async (folderId, symbol, userId) => {
-    symbol = symbol.toUpperCase().trim()
+  const addTicker = async (folderId: string, rawSymbol: string, userId: string) => {
+    const symbol = rawSymbol.toUpperCase().trim()
 
     // ensure ticker exists in global_metrics
     await supabase.from('global_metrics').upsert({ ticker: symbol }, { onConflict: 'ticker' })
@@ -84,7 +92,7 @@ export function useFolders(session) {
     return symbol
   }
 
-  const removeTicker = async (folderId, symbol) => {
+  const removeTicker = async (folderId: string, symbol: string) => {
     const { error } = await supabase
       .from('portfolio_items')
       .delete()

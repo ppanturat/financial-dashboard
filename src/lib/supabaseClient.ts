@@ -1,4 +1,4 @@
-import { createClient } from '@supabase/supabase-js'
+import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 
 const url = import.meta.env.VITE_SUPABASE_URL
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY
@@ -23,7 +23,7 @@ function noopClient() {
     getUser: () => Promise.resolve({ data: { user: null }, error: null }),
     // onAuthStateChange must return { data: { subscription: { unsubscribe } } }
     // so useAuth can call subscription.unsubscribe() in cleanup without crashing.
-    onAuthStateChange: (callback) => {
+    onAuthStateChange: (callback: (event: string, session: null) => void) => {
       // fire immediately with null session so the app unblocks right away
       // instead of waiting for the 5-second timeout in useAuth.
       setTimeout(() => callback('INITIAL_SESSION', null), 0)
@@ -37,7 +37,7 @@ function noopClient() {
 
   // from() query builder — all terminal methods return noData()
   const queryBuilder = () => {
-    const q = {
+    const q: Record<string, unknown> = {
       select: () => q,
       insert: noData,
       update: noData,
@@ -66,7 +66,9 @@ function noopClient() {
 
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const supabase =
+// the noop client only covers the calls the app makes, so it is cast to the
+// real client's type; the app is typed against the real client
+export const supabase: SupabaseClient =
   url && key
     ? createClient(url, key, {
         auth: {
@@ -77,4 +79,4 @@ export const supabase =
           detectSessionInUrl: true,
         },
       })
-    : noopClient()
+    : (noopClient() as unknown as SupabaseClient)
