@@ -1,28 +1,4 @@
 /* ==========================================================================
-   APP STYLESHEET
-   --------------------------------------------------------------------------
-   Structure:
-   1. Design Tokens
-   2. Base / Reset
-   3. Layout
-   4. Sidebar
-   5. Header & Navigation
-   6. Search
-   7. Content Sections
-   8. Shared Components
-   9. Modals
-   10. Authentication
-   11. Utilities
-   12. Responsive Rules
-
-   Refactor goals:
-   - Easier navigation
-   - Lower selector duplication
-   - Consistent spacing / naming
-   - Predictable responsive structure
-   ========================================================================== */
-
-/* ==========================================================================
    7. CONTENT SECTIONS
    ========================================================================== */
 
@@ -100,17 +76,7 @@
   color: var(--muted);
   align-self: center;
 }
-.etf-badge {
-  font-size: var(--fs-2xs);
-  font-weight: 700;
-  color: #fff;
-  background: var(--muted);
-  padding: 2px 6px;
-  border-radius: 4px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  align-self: center;
-}
+
 .price-main {
   display: inline-flex;
   align-items: baseline;
@@ -351,12 +317,6 @@
   margin-bottom: 8px;
   color: rgba(255, 255, 255, 0.9);
 }
-.tt-scale {
-  font-size: var(--fs-xs);
-  color: rgba(255, 255, 255, 0.5);
-  font-family: var(--font-body);
-  line-height: 1.6;
-}
 
 /* ── description card ───────────────────────────── */
 .desc-card {
@@ -550,55 +510,6 @@
   font-style: italic;
 }
 
-/* ── ai assessment card ─────────────────────────── */
-.ai-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--accent);
-  border-radius: var(--r);
-  padding: 18px 20px;
-  overflow: hidden;
-  min-width: 0;
-  flex-shrink: 0;
-}
-.ai-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
-  flex-wrap: wrap;
-}
-.ai-badge {
-  font-size: var(--fs-2xs);
-  font-weight: 700;
-  color: #fff;
-  background: var(--accent);
-  padding: 4px 8px;
-  border-radius: 4px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-.ai-sub {
-  font-family: var(--font-body);
-  font-size: var(--fs-sm);
-  color: var(--faint);
-}
-.ai-body {
-  font-size: var(--fs-base);
-  color: var(--text);
-  line-height: 1.65;
-  font-weight: 500;
-  overflow-wrap: break-word;
-  word-break: break-word;
-  min-width: 0;
-}
-.ai-body p {
-  margin-bottom: 10px;
-}
-.ai-body p:last-child {
-  margin-bottom: 0;
-}
-
 /* ==========================================================================
    FIX: Random green lines in MarketView
    These are caused by border-left on AdoptionRedFlagCards bleeding through
@@ -637,19 +548,7 @@
 .metric-tooltip p {
   font-size: var(--fs-md);
 }
-.ticker-name {
-  font-size: var(--fs-xl);
-}
-.sweep-title {
-  font-size: var(--fs-lg);
-}
-.sweep-text {
-  font-size: var(--fs-lg);
-  line-height: 1.7;
-}
-.search-input {
-  font-size: var(--fs-lg);
-}
+
 article a {
   font-size: var(--fs-lg);
 }

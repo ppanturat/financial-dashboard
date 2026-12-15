@@ -1,6 +1,7 @@
 /* ==========================================================================
    APP ENTRY STYLESHEET
-   Import order matters — variables first, feature overrides last.
+   Global styles, in cascade order. Newer components use CSS Modules next to
+   the component instead (e.g. components/Sidebar.module.css).
    ========================================================================== */
 
 @import './styles/variables.css';
@@ -12,4 +13,5 @@
 @import './styles/modals.css';
 @import './styles/auth.css';
 @import './styles/responsive.css';
-@import './styles/new-features.css';
+@import './styles/portfolio.css';
+@import './styles/holding-modal.css';
