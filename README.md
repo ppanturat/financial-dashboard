@@ -141,13 +141,17 @@ The frontend expects the Python backend at `http://localhost:8000/api` in develo
 ```bash
 npm run lint            # ESLint
 npm run format:check    # Prettier + Ruff formatting (npm run format to fix)
-npm test                # Vitest: scoring logic in src/lib/
+npm run typecheck       # TypeScript
+npm test                # Vitest: scoring logic, hooks and components
+npm run e2e             # Playwright smoke tests (first run: npx playwright install chromium)
 
 pip install -r requirements-dev.txt
 pytest                  # API endpoint tests, yfinance mocked
 ```
 
 The API tests compare each endpoint's response against JSON snapshots in `tests/backend/snapshots/`. If you change an endpoint on purpose, regenerate them with `UPDATE_SNAPSHOTS=1 pytest` and review the diff.
+
+The Playwright smoke tests build the app, sign in and open every tab and linkable URL on a desktop and a phone viewport, failing on any crash or console error. They fake Supabase and the API at the network layer (`e2e/fakeBackend.ts`), so they need no accounts or keys.
 
 GitHub Actions runs all of these, plus `npm run build`, on every pull request (`.github/workflows/ci.yml`).
 
