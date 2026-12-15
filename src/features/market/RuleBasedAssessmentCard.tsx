@@ -43,6 +43,43 @@ const STANCE_STYLE: Record<Stance, { bg: string; border: string; accent: string;
     },
   }
 
+const listTitles = (items: { title: string }[]) => {
+  const t = items.map((i) => i.title.toLowerCase())
+  return t.length < 2 ? (t[0] ?? '') : `${t.slice(0, -1).join(', ')} and ${t[t.length - 1]}`
+}
+
+/**
+ * The closing line of the card. It sums up the bull/bear points above (which
+ * the Metrics Summary card doesn't show) instead of repeating that card's text.
+ */
+function buildFinalVerdict(
+  sweep: { title: string; type: string }[],
+  stance: Stance,
+  score: number,
+): string {
+  const bulls = sweep.filter((s) => s.type === 'Bull')
+  const bears = sweep.filter((s) => s.type === 'Bear' || s.type === 'Flag')
+  const flags = sweep.filter((s) => s.type === 'Flag')
+  const neutrals = sweep.length - bulls.length - bears.length
+  const tally = `Score ${score}/100 from ${bulls.length} bull, ${bears.length} bear and ${neutrals} neutral point${neutrals === 1 ? '' : 's'}.`
+
+  const parts = [tally]
+  if (bulls.length) parts.push(`The upside rests on ${listTitles(bulls)}.`)
+  if (bears.length) parts.push(`The main risks are ${listTitles(bears)}.`)
+  if (flags.length) {
+    parts.push(
+      `${listTitles(flags).replace(/^./, (c) => c.toUpperCase())} ${flags.length > 1 ? 'are' : 'is'} a red flag: resolve that before anything else.`,
+    )
+  } else if (stance === 'bull') {
+    parts.push('On balance the strengths outweigh the risks; keep an eye on the weaker points.')
+  } else if (stance === 'bear') {
+    parts.push('On balance the risks outweigh the strengths; wait for them to improve first.')
+  } else {
+    parts.push('Strengths and risks are evenly matched; neither side has the edge yet.')
+  }
+  return parts.join(' ')
+}
+
 function runFundamentalSweep(metrics: Partial<Metrics> | null | undefined = {}) {
   const sweep: { title: string; type: string; text: string }[] = []
   let flagCount = 0,
@@ -257,9 +294,7 @@ function runFundamentalSweep(metrics: Partial<Metrics> | null | undefined = {}) 
     probabilityText = `Bear and Bull probabilities are evenly matched. The asset presents a strictly neutral risk/reward profile requiring patient observation.`
   }
 
-  const closer =
-    summary?.verdict?.text ??
-    'Not enough metrics are available to form a meaningful assessment for this ticker.'
+  const closer = buildFinalVerdict(sweep, stance, score)
 
   return { sweep, probabilityText, stance, verdict, score, verdictColor, closer }
 }
