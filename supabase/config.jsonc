@@ -336,11 +336,14 @@
     // },
 
     // This hook runs before a new user is created and allows developers to reject the request based on the incoming user object.
+    // Invite-only sign-up (supabase/migrations/20261215000000_invite_codes.sql).
+    "hook": {
+      "before_user_created": {
+        "enabled": true,
+        "uri": "pg-functions://postgres/public/hook_require_invite_code"
+      }
+    },
     // "hook": {
-    //   "before_user_created": {
-    //     "enabled": true,
-    //     "uri": "pg-functions://postgres/auth/before-user-created-hook"
-    //   },
     //   // This hook runs before a token is issued and allows you to add additional claims based on the authentication method used.
     //   "custom_access_token": {
     //     "enabled": true,
