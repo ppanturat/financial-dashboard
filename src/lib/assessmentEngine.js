@@ -570,7 +570,7 @@ export async function evaluateBuySignal(ticker) {
 // Unlike modules A-C above, these are established third-party academic models
 // with fixed published coefficients (Altman 1968, Piotroski 2000, Beneish
 // 1999). Each function takes the raw *_inputs object returned by the backend
-// (see api/index.py's _build_quant_model_inputs) and returns null if that
+// (see backend/quant.py's _build_quant_model_inputs) and returns null if that
 // object is null/incomplete — no partial calculations are ever surfaced.
 // ─────────────────────────────────────────────────────────────────────────────
 
