@@ -14,13 +14,13 @@ import { QuantModelsCards } from '../components/QuantModelsCards'
 import { runAdoptionCheck, runTerminalRedFlagSweep } from '../lib/assessmentEngine'
 
 export function MarketView({ activeTicker, foldersLoading }) {
-  const [timeframe, setTimeframe]   = useState('1M')
+  const [timeframe, setTimeframe] = useState('1M')
   const [profileOpen, setProfileOpen] = useState(false)
   const stock = useStockData(activeTicker, timeframe)
   const isEtf = stock.quoteType === 'ETF'
 
-  const adoptionResult = (!isEtf && stock.metrics) ? runAdoptionCheck(stock.metrics)        : null
-  const redFlagResult  = (!isEtf && stock.metrics) ? runTerminalRedFlagSweep(stock.metrics) : null
+  const adoptionResult = !isEtf && stock.metrics ? runAdoptionCheck(stock.metrics) : null
+  const redFlagResult = !isEtf && stock.metrics ? runTerminalRedFlagSweep(stock.metrics) : null
 
   if (!activeTicker) return <EmptyState loading={foldersLoading} />
 
@@ -45,28 +45,48 @@ export function MarketView({ activeTicker, foldersLoading }) {
       {stock.description && (
         <div className="desc-card">
           <button
-            onClick={() => setProfileOpen(o => !o)}
+            onClick={() => setProfileOpen((o) => !o)}
             style={{
-              display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-              width: '100%', background: 'none', border: 'none', cursor: 'pointer',
-              padding: 0, textAlign: 'left',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              width: '100%',
+              background: 'none',
+              border: 'none',
+              cursor: 'pointer',
+              padding: 0,
+              textAlign: 'left',
             }}
           >
-            <h3 className="desc-title" style={{ margin: 0 }}>Company Profile</h3>
-            <span style={{
-              fontSize: 13, color: 'var(--faint)',
-              transform: profileOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-              transition: 'transform .2s', display: 'inline-block', lineHeight: 1, paddingLeft: 8,
-            }}>▼</span>
+            <h3 className="desc-title" style={{ margin: 0 }}>
+              Company Profile
+            </h3>
+            <span
+              style={{
+                fontSize: 13,
+                color: 'var(--faint)',
+                transform: profileOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                transition: 'transform .2s',
+                display: 'inline-block',
+                lineHeight: 1,
+                paddingLeft: 8,
+              }}
+            >
+              ▼
+            </span>
           </button>
-          <p className="desc-text" style={{
-            marginTop: 10, marginBottom: 0,
-            display: profileOpen ? 'block' : '-webkit-box',
-            WebkitLineClamp: profileOpen ? undefined : 2,
-            WebkitBoxOrient: profileOpen ? undefined : 'vertical',
-            overflow: profileOpen ? 'visible' : 'hidden',
-            color: profileOpen ? 'inherit' : 'var(--muted)',
-          }}>
+          <p
+            className="desc-text"
+            style={{
+              marginTop: 10,
+              marginBottom: 0,
+              display: profileOpen ? 'block' : '-webkit-box',
+              WebkitLineClamp: profileOpen ? undefined : 2,
+              WebkitBoxOrient: profileOpen ? undefined : 'vertical',
+              overflow: profileOpen ? 'visible' : 'hidden',
+              color: profileOpen ? 'inherit' : 'var(--muted)',
+            }}
+          >
             {stock.description}
           </p>
         </div>

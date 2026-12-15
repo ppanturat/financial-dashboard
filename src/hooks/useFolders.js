@@ -7,8 +7,12 @@ export function useFolders(session) {
 
   // load folders + tickers from supabase on session change
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (!session) { setFolders([]); setLoading(false); return }
+    if (!session) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setFolders([])
+      setLoading(false)
+      return
+    }
     const load = async () => {
       setLoading(true)
       const { data } = await supabase
@@ -18,11 +22,11 @@ export function useFolders(session) {
         .order('created_at', { ascending: true })
 
       setFolders(
-        (data ?? []).map(f => ({
+        (data ?? []).map((f) => ({
           id: f.id,
           name: f.name,
-          tickers: (f.portfolio_items ?? []).map(i => i.ticker),
-        }))
+          tickers: (f.portfolio_items ?? []).map((i) => i.ticker),
+        })),
       )
       setLoading(false)
     }
@@ -38,7 +42,7 @@ export function useFolders(session) {
       .single()
     if (error) throw error
     const folder = { id: data.id, name: data.name, tickers: [] }
-    setFolders(f => [...f, folder])
+    setFolders((f) => [...f, folder])
     return folder
   }
 
@@ -46,24 +50,22 @@ export function useFolders(session) {
     if (!name.trim()) return
     const { error } = await supabase.from('folders').update({ name }).eq('id', id)
     if (error) throw error
-    setFolders(f => f.map(x => x.id === id ? { ...x, name } : x))
+    setFolders((f) => f.map((x) => (x.id === id ? { ...x, name } : x)))
   }
 
   const deleteFolder = async (id) => {
     const { error } = await supabase.from('folders').delete().eq('id', id)
     if (error) throw error
-    setFolders(f => f.filter(x => x.id !== id))
+    setFolders((f) => f.filter((x) => x.id !== id))
   }
 
   const addTicker = async (folderId, symbol, userId) => {
     symbol = symbol.toUpperCase().trim()
 
     // ensure ticker exists in global_metrics
-    await supabase
-      .from('global_metrics')
-      .upsert({ ticker: symbol }, { onConflict: 'ticker' })
+    await supabase.from('global_metrics').upsert({ ticker: symbol }, { onConflict: 'ticker' })
 
-    const folder = folders.find(f => f.id === folderId)
+    const folder = folders.find((f) => f.id === folderId)
     if (folder?.tickers.includes(symbol)) return symbol // already present
 
     const { error } = await supabase
@@ -72,12 +74,12 @@ export function useFolders(session) {
 
     if (error && error.code !== '23505') throw error
 
-    setFolders(f =>
-      f.map(x =>
+    setFolders((f) =>
+      f.map((x) =>
         x.id === folderId
           ? { ...x, tickers: x.tickers.includes(symbol) ? x.tickers : [...x.tickers, symbol] }
-          : x
-      )
+          : x,
+      ),
     )
     return symbol
   }
@@ -89,12 +91,10 @@ export function useFolders(session) {
       .eq('folder_id', folderId)
       .eq('ticker', symbol)
     if (error) throw error
-    setFolders(f =>
-      f.map(x =>
-        x.id === folderId
-          ? { ...x, tickers: x.tickers.filter(t => t !== symbol) }
-          : x
-      )
+    setFolders((f) =>
+      f.map((x) =>
+        x.id === folderId ? { ...x, tickers: x.tickers.filter((t) => t !== symbol) } : x,
+      ),
     )
   }
 

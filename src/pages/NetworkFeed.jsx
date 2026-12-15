@@ -5,8 +5,8 @@ import { Avatar } from '../components/Avatar'
 
 function fmtUSD(val) {
   const n = parseFloat(val) || 0
-  if (n >= 1e6) return `$${(n/1e6).toFixed(2)}M`
-  if (n >= 1e3) return `$${(n/1e3).toFixed(1)}K`
+  if (n >= 1e6) return `$${(n / 1e6).toFixed(2)}M`
+  if (n >= 1e3) return `$${(n / 1e3).toFixed(1)}K`
   return `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 }
 
@@ -15,10 +15,10 @@ function timeAgo(raw) {
   const d = new Date(raw)
   if (isNaN(d.getTime())) return '—'
   const diff = Date.now() - d.getTime()
-  const m  = Math.floor(diff / 60000)
-  const h  = Math.floor(diff / 3600000)
+  const m = Math.floor(diff / 60000)
+  const h = Math.floor(diff / 3600000)
   const dy = Math.floor(diff / 86400000)
-  if (m < 2)  return 'Just now'
+  if (m < 2) return 'Just now'
   if (m < 60) return `${m}m ago`
   if (h < 24) return `${h}h ago`
   if (dy < 7) return `${dy}d ago`
@@ -31,41 +31,48 @@ function buildActivityItems(followedUsers, feed, feedHoldings, livePrices) {
   const items = []
 
   for (const holding of feedHoldings) {
-    const folder = feed.find(f => f.id === holding.folder_id)
+    const folder = feed.find((f) => f.id === holding.folder_id)
     if (!folder) continue
-    const user = followedUsers.find(u => u.id === folder.user_id)
+    const user = followedUsers.find((u) => u.id === folder.user_id)
     if (!user) continue
 
-    const shares    = parseFloat(holding.amount) || 0
-    const avgCost   = parseFloat(holding.buy_price) || 0
+    const shares = parseFloat(holding.amount) || 0
+    const avgCost = parseFloat(holding.buy_price) || 0
     const livePrice = livePrices[holding.ticker] ?? avgCost
-    const value     = shares * livePrice
+    const value = shares * livePrice
     const costBasis = shares * avgCost
-    const pnl       = value - costBasis
-    const pnlPct    = costBasis > 0 ? (pnl / costBasis) * 100 : 0
-    const isSold    = shares === 0
+    const pnl = value - costBasis
+    const pnlPct = costBasis > 0 ? (pnl / costBasis) * 100 : 0
+    const isSold = shares === 0
 
     items.push({
-      id:        `${holding.id}`,
-      type:      'trade',
-      action:    isSold ? 'sell' : 'buy',
-      user, folder,
-      ticker:    holding.ticker,
-      shares, avgCost, livePrice, value, pnl, pnlPct,
+      id: `${holding.id}`,
+      type: 'trade',
+      action: isSold ? 'sell' : 'buy',
+      user,
+      folder,
+      ticker: holding.ticker,
+      shares,
+      avgCost,
+      livePrice,
+      value,
+      pnl,
+      pnlPct,
       createdAt: holding.created_at,
     })
   }
 
   for (const folder of feed) {
-    const user = followedUsers.find(u => u.id === folder.user_id)
+    const user = followedUsers.find((u) => u.id === folder.user_id)
     if (!user) continue
-    const folderHoldings = feedHoldings.filter(h => h.folder_id === folder.id)
+    const folderHoldings = feedHoldings.filter((h) => h.folder_id === folder.id)
     items.push({
-      id:           `folder-${folder.id}`,
-      type:         'portfolio',
-      user, folder,
+      id: `folder-${folder.id}`,
+      type: 'portfolio',
+      user,
+      folder,
       holdingCount: folderHoldings.length,
-      createdAt:    folder.created_at,
+      createdAt: folder.created_at,
     })
   }
 
@@ -75,61 +82,163 @@ function buildActivityItems(followedUsers, feed, feedHoldings, livePrices) {
 
 // ── Activity Cards ─────────────────────────────────────────────────────────────
 function TradeCard({ item }) {
-  const isBuy    = item.action === 'buy'
-  const accent   = isBuy ? '#16a34a' : '#dc2626'
+  const isBuy = item.action === 'buy'
+  const accent = isBuy ? '#16a34a' : '#dc2626'
   const bgAccent = isBuy ? '#f0fdf4' : '#fef2f2'
   const isPnlPos = item.pnl >= 0
 
   return (
-    <div style={{
-      background: 'var(--surface)',
-      border: '1px solid var(--border)',
-      borderLeft: `3px solid ${accent}`,
-      borderRadius: 12,
-      padding: '14px 16px',
-      display: 'flex', alignItems: 'flex-start', gap: 12,
-      transition: 'box-shadow .15s',
-    }}>
-      <Avatar name={item.user.name || item.user.username} avatarUrl={item.user.avatar_url} size={36} />
+    <div
+      style={{
+        background: 'var(--surface)',
+        border: '1px solid var(--border)',
+        borderLeft: `3px solid ${accent}`,
+        borderRadius: 12,
+        padding: '14px 16px',
+        display: 'flex',
+        alignItems: 'flex-start',
+        gap: 12,
+        transition: 'box-shadow .15s',
+      }}
+    >
+      <Avatar
+        name={item.user.name || item.user.username}
+        avatarUrl={item.user.avatar_url}
+        size={36}
+      />
       <div style={{ flex: 1, minWidth: 0 }}>
         {/* Action headline */}
-        <div style={{ fontSize: 13, color: 'var(--text)', lineHeight: 1.55, display: 'flex', flexWrap: 'wrap', gap: 4, alignItems: 'center' }}>
+        <div
+          style={{
+            fontSize: 13,
+            color: 'var(--text)',
+            lineHeight: 1.55,
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: 4,
+            alignItems: 'center',
+          }}
+        >
           <strong style={{ fontWeight: 700 }}>{item.user.name || item.user.username}</strong>
-          <span style={{
-            fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 99,
-            background: bgAccent, color: accent, border: `1px solid ${accent}33`,
-          }}>
+          <span
+            style={{
+              fontSize: 11,
+              fontWeight: 700,
+              padding: '2px 8px',
+              borderRadius: 99,
+              background: bgAccent,
+              color: accent,
+              border: `1px solid ${accent}33`,
+            }}
+          >
             {isBuy ? '↑ BOUGHT' : '↓ SOLD'}
           </span>
-          <span style={{ fontFamily: "var(--font-body),monospace", fontWeight: 700, background: 'var(--surface-2)', border: '1px solid var(--border-md)', borderRadius: 5, padding: '1px 7px', fontSize: 12 }}>
+          <span
+            style={{
+              fontFamily: 'var(--font-body),monospace',
+              fontWeight: 700,
+              background: 'var(--surface-2)',
+              border: '1px solid var(--border-md)',
+              borderRadius: 5,
+              padding: '1px 7px',
+              fontSize: 12,
+            }}
+          >
             {item.ticker}
           </span>
         </div>
 
         {/* Trade details */}
-        <div style={{ display: 'flex', gap: 14, marginTop: 7, flexWrap: 'wrap', alignItems: 'center' }}>
+        <div
+          style={{ display: 'flex', gap: 14, marginTop: 7, flexWrap: 'wrap', alignItems: 'center' }}
+        >
           {isBuy && item.shares > 0 && (
             <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <span style={{ fontSize: 10, color: 'var(--faint)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.05em' }}>Shares</span>
-              <span style={{ fontFamily: "var(--font-body),monospace", fontSize: 12, fontWeight: 700 }}>{item.shares.toFixed(4)}</span>
+              <span
+                style={{
+                  fontSize: 10,
+                  color: 'var(--faint)',
+                  fontWeight: 600,
+                  textTransform: 'uppercase',
+                  letterSpacing: '.05em',
+                }}
+              >
+                Shares
+              </span>
+              <span
+                style={{ fontFamily: 'var(--font-body),monospace', fontSize: 12, fontWeight: 700 }}
+              >
+                {item.shares.toFixed(4)}
+              </span>
             </div>
           )}
           {isBuy && item.value > 0 && (
             <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <span style={{ fontSize: 10, color: 'var(--faint)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.05em' }}>Position Value</span>
-              <span style={{ fontFamily: "var(--font-body),monospace", fontSize: 12, fontWeight: 700 }}>{fmtUSD(item.value)}</span>
+              <span
+                style={{
+                  fontSize: 10,
+                  color: 'var(--faint)',
+                  fontWeight: 600,
+                  textTransform: 'uppercase',
+                  letterSpacing: '.05em',
+                }}
+              >
+                Position Value
+              </span>
+              <span
+                style={{ fontFamily: 'var(--font-body),monospace', fontSize: 12, fontWeight: 700 }}
+              >
+                {fmtUSD(item.value)}
+              </span>
             </div>
           )}
           {isBuy && item.shares > 0 && (
             <>
               <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <span style={{ fontSize: 10, color: 'var(--faint)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.05em' }}>Live Price</span>
-                <span style={{ fontFamily: "var(--font-body),monospace", fontSize: 12, fontWeight: 700 }}>{fmtUSD(item.livePrice)}</span>
+                <span
+                  style={{
+                    fontSize: 10,
+                    color: 'var(--faint)',
+                    fontWeight: 600,
+                    textTransform: 'uppercase',
+                    letterSpacing: '.05em',
+                  }}
+                >
+                  Live Price
+                </span>
+                <span
+                  style={{
+                    fontFamily: 'var(--font-body),monospace',
+                    fontSize: 12,
+                    fontWeight: 700,
+                  }}
+                >
+                  {fmtUSD(item.livePrice)}
+                </span>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <span style={{ fontSize: 10, color: 'var(--faint)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.05em' }}>P&amp;L</span>
-                <span style={{ fontFamily: "var(--font-body),monospace", fontSize: 12, fontWeight: 700, color: isPnlPos ? '#16a34a' : '#dc2626' }}>
-                  {isPnlPos ? '+' : ''}{fmtUSD(item.pnl)} ({isPnlPos ? '+' : ''}{item.pnlPct.toFixed(2)}%)
+                <span
+                  style={{
+                    fontSize: 10,
+                    color: 'var(--faint)',
+                    fontWeight: 600,
+                    textTransform: 'uppercase',
+                    letterSpacing: '.05em',
+                  }}
+                >
+                  P&amp;L
+                </span>
+                <span
+                  style={{
+                    fontFamily: 'var(--font-body),monospace',
+                    fontSize: 12,
+                    fontWeight: 700,
+                    color: isPnlPos ? '#16a34a' : '#dc2626',
+                  }}
+                >
+                  {isPnlPos ? '+' : ''}
+                  {fmtUSD(item.pnl)} ({isPnlPos ? '+' : ''}
+                  {item.pnlPct.toFixed(2)}%)
                 </span>
               </div>
             </>
@@ -144,8 +253,12 @@ function TradeCard({ item }) {
 
       {/* price at time of trade */}
       <div style={{ textAlign: 'right', flexShrink: 0 }}>
-        <div style={{ fontFamily: "var(--font-body),monospace", fontSize: 13, fontWeight: 700 }}>{fmtUSD(item.avgCost)}</div>
-        <div style={{ fontSize: 10, color: 'var(--faint)', marginTop: 2 }}>{isBuy ? 'bought at' : 'sold at'}</div>
+        <div style={{ fontFamily: 'var(--font-body),monospace', fontSize: 13, fontWeight: 700 }}>
+          {fmtUSD(item.avgCost)}
+        </div>
+        <div style={{ fontSize: 10, color: 'var(--faint)', marginTop: 2 }}>
+          {isBuy ? 'bought at' : 'sold at'}
+        </div>
       </div>
     </div>
   )
@@ -153,22 +266,53 @@ function TradeCard({ item }) {
 
 function PortfolioCard({ item }) {
   return (
-    <div style={{
-      background: 'var(--surface)', border: '1px solid var(--border)',
-      borderLeft: '3px solid var(--accent)', borderRadius: 12,
-      padding: '14px 16px', display: 'flex', alignItems: 'center', gap: 12,
-    }}>
-      <Avatar name={item.user.name || item.user.username} avatarUrl={item.user.avatar_url} size={36} />
+    <div
+      style={{
+        background: 'var(--surface)',
+        border: '1px solid var(--border)',
+        borderLeft: '3px solid var(--accent)',
+        borderRadius: 12,
+        padding: '14px 16px',
+        display: 'flex',
+        alignItems: 'center',
+        gap: 12,
+      }}
+    >
+      <Avatar
+        name={item.user.name || item.user.username}
+        avatarUrl={item.user.avatar_url}
+        size={36}
+      />
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 13, color: 'var(--text)', lineHeight: 1.5, display: 'flex', flexWrap: 'wrap', gap: 4, alignItems: 'center' }}>
+        <div
+          style={{
+            fontSize: 13,
+            color: 'var(--text)',
+            lineHeight: 1.5,
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: 4,
+            alignItems: 'center',
+          }}
+        >
           <strong style={{ fontWeight: 700 }}>{item.user.name || item.user.username}</strong>
           <span style={{ fontSize: 11, color: 'var(--muted)' }}>opened a public portfolio</span>
-          <span style={{ fontWeight: 700, background: 'var(--surface-2)', border: '1px solid var(--border-md)', borderRadius: 5, padding: '1px 7px', fontSize: 12 }}>
+          <span
+            style={{
+              fontWeight: 700,
+              background: 'var(--surface-2)',
+              border: '1px solid var(--border-md)',
+              borderRadius: 5,
+              padding: '1px 7px',
+              fontSize: 12,
+            }}
+          >
             "{item.folder.name}"
           </span>
         </div>
         <div style={{ fontSize: 11, color: 'var(--faint)', marginTop: 4 }}>
-          {item.holdingCount} holding{item.holdingCount !== 1 ? 's' : ''} · {timeAgo(item.createdAt)}
+          {item.holdingCount} holding{item.holdingCount !== 1 ? 's' : ''} ·{' '}
+          {timeAgo(item.createdAt)}
         </div>
       </div>
       <span style={{ fontSize: 20, flexShrink: 0 }}>📁</span>
@@ -182,13 +326,19 @@ function EmptyFeed({ followedCount }) {
       <div style={{ fontSize: 40, marginBottom: 14 }}>👥</div>
       {followedCount === 0 ? (
         <>
-          <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--muted)', marginBottom: 6 }}>No one followed yet</div>
+          <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--muted)', marginBottom: 6 }}>
+            No one followed yet
+          </div>
           <div style={{ fontSize: 13 }}>Follow investors above to see their trades here.</div>
         </>
       ) : (
         <>
-          <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--muted)', marginBottom: 6 }}>No activity yet</div>
-          <div style={{ fontSize: 13 }}>Investors you follow haven't shared any public portfolios yet.</div>
+          <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--muted)', marginBottom: 6 }}>
+            No activity yet
+          </div>
+          <div style={{ fontSize: 13 }}>
+            Investors you follow haven't shared any public portfolios yet.
+          </div>
         </>
       )}
     </div>
@@ -198,8 +348,20 @@ function EmptyFeed({ followedCount }) {
 // ── Skeleton loader ────────────────────────────────────────────────────────────
 function SkeletonCard() {
   return (
-    <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 12, padding: '14px 16px', display: 'flex', gap: 12 }}>
-      <div className="skeleton" style={{ width: 36, height: 36, borderRadius: '50%', flexShrink: 0 }} />
+    <div
+      style={{
+        background: 'var(--surface)',
+        border: '1px solid var(--border)',
+        borderRadius: 12,
+        padding: '14px 16px',
+        display: 'flex',
+        gap: 12,
+      }}
+    >
+      <div
+        className="skeleton"
+        style={{ width: 36, height: 36, borderRadius: '50%', flexShrink: 0 }}
+      />
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
         <div className="skeleton" style={{ width: '55%', height: 13, borderRadius: 4 }} />
         <div className="skeleton" style={{ width: '35%', height: 11, borderRadius: 4 }} />
@@ -211,35 +373,48 @@ function SkeletonCard() {
 
 // ── Main ──────────────────────────────────────────────────────────────────────
 export function NetworkFeed({ social }) {
-  const [livePrices, setLivePrices]     = useState({})
+  const [livePrices, setLivePrices] = useState({})
   const [loadingPrices, setLoadingPrices] = useState(false)
-  const [filterType, setFilterType]     = useState('all') // 'all' | 'buy' | 'sell'
+  const [filterType, setFilterType] = useState('all') // 'all' | 'buy' | 'sell'
 
   const { followedUsers = [], feed = [], feedHoldings = [] } = social
-  const feedTickersKey = [...new Set(feedHoldings.map(h => h.ticker))].join(',')
+  const feedTickersKey = [...new Set(feedHoldings.map((h) => h.ticker))].join(',')
 
   useEffect(() => {
     if (!feedTickersKey) return
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoadingPrices(true)
-    api.bulkPrices(feedTickersKey)
-      .then(d => { setLivePrices(d); setLoadingPrices(false) })
+    api
+      .bulkPrices(feedTickersKey)
+      .then((d) => {
+        setLivePrices(d)
+        setLoadingPrices(false)
+      })
       .catch(() => setLoadingPrices(false))
   }, [feedTickersKey])
 
   const allItems = buildActivityItems(followedUsers, feed, feedHoldings, livePrices)
 
-  const items = filterType === 'all'  ? allItems
-    : filterType === 'buy'  ? allItems.filter(i => i.type === 'trade' && i.action === 'buy')
-    : filterType === 'sell' ? allItems.filter(i => i.type === 'trade' && i.action === 'sell')
-    : allItems
+  const items =
+    filterType === 'all'
+      ? allItems
+      : filterType === 'buy'
+        ? allItems.filter((i) => i.type === 'trade' && i.action === 'buy')
+        : filterType === 'sell'
+          ? allItems.filter((i) => i.type === 'trade' && i.action === 'sell')
+          : allItems
 
-  const buyCount  = allItems.filter(i => i.type === 'trade' && i.action === 'buy').length
-  const sellCount = allItems.filter(i => i.type === 'trade' && i.action === 'sell').length
+  const buyCount = allItems.filter((i) => i.type === 'trade' && i.action === 'buy').length
+  const sellCount = allItems.filter((i) => i.type === 'trade' && i.action === 'sell').length
 
-  const filterBtnStyle = active => ({
-    padding: '6px 14px', borderRadius: 8, border: 'none', cursor: 'pointer',
-    fontSize: 12, fontWeight: 600, fontFamily: "var(--font-body),sans-serif",
+  const filterBtnStyle = (active) => ({
+    padding: '6px 14px',
+    borderRadius: 8,
+    border: 'none',
+    cursor: 'pointer',
+    fontSize: 12,
+    fontWeight: 600,
+    fontFamily: 'var(--font-body),sans-serif',
     transition: 'all .15s',
     background: active ? 'var(--accent)' : 'var(--surface-2)',
     color: active ? '#fff' : 'var(--muted)',
@@ -250,7 +425,9 @@ export function NetworkFeed({ social }) {
     <div style={{ paddingBottom: 48 }}>
       {/* Header */}
       <div style={{ marginBottom: 18 }}>
-        <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: 'var(--text)' }}>Network Feed</h2>
+        <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: 'var(--text)' }}>
+          Network Feed
+        </h2>
         <p style={{ margin: '3px 0 0', fontSize: 12, color: 'var(--faint)' }}>
           {followedUsers.length > 0
             ? `Trades from ${followedUsers.length} investor${followedUsers.length > 1 ? 's' : ''} you follow`
@@ -261,16 +438,27 @@ export function NetworkFeed({ social }) {
       {/* Filter bar */}
       {allItems.length > 0 && (
         <div style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap' }}>
-          <button style={filterBtnStyle(filterType === 'all')}   onClick={() => setFilterType('all')}>All ({allItems.length})</button>
-          <button style={filterBtnStyle(filterType === 'buy')}   onClick={() => setFilterType('buy')}>↑ Buys ({buyCount})</button>
-          <button style={filterBtnStyle(filterType === 'sell')}  onClick={() => setFilterType('sell')}>↓ Sells ({sellCount})</button>
+          <button style={filterBtnStyle(filterType === 'all')} onClick={() => setFilterType('all')}>
+            All ({allItems.length})
+          </button>
+          <button style={filterBtnStyle(filterType === 'buy')} onClick={() => setFilterType('buy')}>
+            ↑ Buys ({buyCount})
+          </button>
+          <button
+            style={filterBtnStyle(filterType === 'sell')}
+            onClick={() => setFilterType('sell')}
+          >
+            ↓ Sells ({sellCount})
+          </button>
         </div>
       )}
 
       {/* Loading skeletons */}
       {loadingPrices && allItems.length === 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          {Array.from({ length: 5 }).map((_, i) => <SkeletonCard key={i} />)}
+          {Array.from({ length: 5 }).map((_, i) => (
+            <SkeletonCard key={i} />
+          ))}
         </div>
       )}
 
@@ -282,17 +470,21 @@ export function NetworkFeed({ social }) {
       {/* Feed */}
       {items.length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          {items.map(item =>
-            item.type === 'trade'
-              ? <TradeCard     key={item.id} item={item} />
-              : <PortfolioCard key={item.id} item={item} />
+          {items.map((item) =>
+            item.type === 'trade' ? (
+              <TradeCard key={item.id} item={item} />
+            ) : (
+              <PortfolioCard key={item.id} item={item} />
+            ),
           )}
         </div>
       )}
 
       {/* Filtered empty */}
       {!loadingPrices && allItems.length > 0 && items.length === 0 && (
-        <div style={{ textAlign: 'center', padding: '32px 20px', color: 'var(--faint)', fontSize: 13 }}>
+        <div
+          style={{ textAlign: 'center', padding: '32px 20px', color: 'var(--faint)', fontSize: 13 }}
+        >
           No {filterType} activity found.
         </div>
       )}

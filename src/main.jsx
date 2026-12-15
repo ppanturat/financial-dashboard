@@ -19,9 +19,7 @@ class AppErrorBoundary extends Component {
       return (
         <div style={{ padding: 40, fontFamily: 'monospace' }}>
           <h2>Something went wrong.</h2>
-          <pre style={{ color: 'red', whiteSpace: 'pre-wrap' }}>
-            {this.state.error?.message}
-          </pre>
+          <pre style={{ color: 'red', whiteSpace: 'pre-wrap' }}>{this.state.error?.message}</pre>
           <button onClick={() => window.location.reload()}>Reload</button>
         </div>
       )
@@ -35,5 +33,5 @@ createRoot(document.getElementById('root')).render(
     <AppErrorBoundary>
       <App />
     </AppErrorBoundary>
-  </StrictMode>
+  </StrictMode>,
 )

@@ -30,35 +30,35 @@
 
 /* ── design tokens ──────────────────────────────── */
 :root {
-  --font-heading:  'Fraunces', serif;
-  --font-body:     'Chivo', sans-serif;
-  --bg:            #f5f4f1;
-  --surface:       #ffffff;
-  --surface-2:     #f0ede8;
-  --border:        rgba(0,0,0,0.07);
-  --border-md:     rgba(0,0,0,0.12);
-  --text:          #111010;
-  --muted:         #6b6a65;
-  --faint:         #aaa9a3;
+  --font-heading: 'Fraunces', serif;
+  --font-body: 'Chivo', sans-serif;
+  --bg: #f5f4f1;
+  --surface: #ffffff;
+  --surface-2: #f0ede8;
+  --border: rgba(0, 0, 0, 0.07);
+  --border-md: rgba(0, 0, 0, 0.12);
+  --text: #111010;
+  --muted: #6b6a65;
+  --faint: #aaa9a3;
 
-  --sidebar-bg:    #141312;
-  --sidebar-line:  rgba(255,255,255,0.07);
-  --accent:        #141312;
+  --sidebar-bg: #141312;
+  --sidebar-line: rgba(255, 255, 255, 0.07);
+  --accent: #141312;
 
-  --green:         #16a34a;
-  --green-bg:      #f0fdf4;
-  --green-border:  #bbf7d0;
-  --green-text:    #15803d;
-  --yellow-bg:     #fefce8;
+  --green: #16a34a;
+  --green-bg: #f0fdf4;
+  --green-border: #bbf7d0;
+  --green-text: #15803d;
+  --yellow-bg: #fefce8;
   --yellow-border: #fef08a;
-  --yellow-text:   #92400e;
-  --red:           #dc2626;
-  --red-bg:        #fef2f2;
-  --red-border:    #fecaca;
-  --red-text:      #b91c1c;
+  --yellow-text: #92400e;
+  --red: #dc2626;
+  --red-bg: #fef2f2;
+  --red-border: #fecaca;
+  --red-text: #b91c1c;
 
-  --sidebar-w:     240px;
-  --header-h:      56px;
-  --r:             10px;
-  --r-lg:          14px;
+  --sidebar-w: 240px;
+  --header-h: 56px;
+  --r: 10px;
+  --r-lg: 14px;
 }

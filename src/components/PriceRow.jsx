@@ -3,16 +3,25 @@ import { TIMEFRAMES } from '../lib/constants'
 import { getStockSegments, getSegmentStyle, fetchFallbackSegment } from '../lib/stockSegments'
 import { api } from '../lib/api'
 
-export function PriceRow({ ticker, isEtf, currentPrice, priceChange, timeframe, onTimeframeChange }) {
+export function PriceRow({
+  ticker,
+  isEtf,
+  currentPrice,
+  priceChange,
+  timeframe,
+  onTimeframeChange,
+}) {
   const baseSegments = getStockSegments(ticker, isEtf)
   const [fallback, setFallback] = useState(null) // { ticker, tags } once the async lookup resolves
 
   useEffect(() => {
     let cancelled = false
-    fetchFallbackSegment(ticker, isEtf, api).then(tags => {
+    fetchFallbackSegment(ticker, isEtf, api).then((tags) => {
       if (!cancelled && tags?.length) setFallback({ ticker, tags })
     })
-    return () => { cancelled = true }
+    return () => {
+      cancelled = true
+    }
   }, [ticker, isEtf])
 
   const segments = fallback?.ticker === ticker ? fallback.tags : baseSegments
@@ -23,7 +32,7 @@ export function PriceRow({ ticker, isEtf, currentPrice, priceChange, timeframe, 
         <span className="price-ticker">{ticker}</span>
 
         {/* Colored segment badges */}
-        {segments.map(segment => {
+        {segments.map((segment) => {
           const style = getSegmentStyle(segment)
           return (
             <span
@@ -50,7 +59,11 @@ export function PriceRow({ ticker, isEtf, currentPrice, priceChange, timeframe, 
 
         {currentPrice != null ? (
           <span className="price-value">
-            ${currentPrice.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            $
+            {currentPrice.toLocaleString('en-US', {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })}
           </span>
         ) : (
           <span className="price-value price-skeleton">——</span>
@@ -64,7 +77,7 @@ export function PriceRow({ ticker, isEtf, currentPrice, priceChange, timeframe, 
       </div>
 
       <div className="tf-group">
-        {TIMEFRAMES.map(tf => (
+        {TIMEFRAMES.map((tf) => (
           <button
             key={tf}
             className={`tf-btn ${timeframe === tf ? 'active' : ''}`}

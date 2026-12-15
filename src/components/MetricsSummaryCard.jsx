@@ -13,14 +13,26 @@ function ScoreRing({ score, color }) {
       <circle cx="36" cy="36" r={r} fill="none" stroke="rgba(0,0,0,0.06)" strokeWidth="5" />
       {/* fill — starts at 12 o'clock */}
       <circle
-        cx="36" cy="36" r={r} fill="none"
-        stroke={stroke} strokeWidth="5"
+        cx="36"
+        cy="36"
+        r={r}
+        fill="none"
+        stroke={stroke}
+        strokeWidth="5"
         strokeDasharray={`${fill} ${circ}`}
         strokeLinecap="round"
         transform="rotate(-90 36 36)"
         style={{ transition: 'stroke-dasharray .6s ease' }}
       />
-      <text x="36" y="40" textAnchor="middle" fontSize="15" fontWeight="600" fontFamily="DM Mono, monospace" fill={stroke}>
+      <text
+        x="36"
+        y="40"
+        textAnchor="middle"
+        fontSize="15"
+        fontWeight="600"
+        fontFamily="DM Mono, monospace"
+        fill={stroke}
+      >
         {score}
       </text>
     </svg>
@@ -29,15 +41,16 @@ function ScoreRing({ score, color }) {
 
 // one row per metric dimension
 function DimensionRow({ label, result }) {
-  if (!result) return (
-    <div className="dim-row">
-      <div className="dim-left">
-        <span className="dim-label">{label}</span>
-        <span className={`dim-badge neutral`}>No Data</span>
+  if (!result)
+    return (
+      <div className="dim-row">
+        <div className="dim-left">
+          <span className="dim-label">{label}</span>
+          <span className={`dim-badge neutral`}>No Data</span>
+        </div>
+        <p className="dim-note dim-muted">Metric unavailable for this ticker.</p>
       </div>
-      <p className="dim-note dim-muted">Metric unavailable for this ticker.</p>
-    </div>
-  )
+    )
   return (
     <div className="dim-row">
       <div className="dim-left">
@@ -65,7 +78,9 @@ export function MetricsSummaryCard({ metrics, ticker, isEtf, loading }) {
         <div className="summary-score-block">
           <ScoreRing score={summary.score} color={summary.verdict.color} />
           <div className="summary-verdict-block">
-            <span className={`verdict-label ${summary.verdict.color}`}>{summary.verdict.label}</span>
+            <span className={`verdict-label ${summary.verdict.color}`}>
+              {summary.verdict.label}
+            </span>
             <span className="verdict-score">Score: {summary.score}/100</span>
           </div>
         </div>
@@ -74,7 +89,7 @@ export function MetricsSummaryCard({ metrics, ticker, isEtf, loading }) {
       <p className={`summary-verdict-text ${summary.verdict.color}`}>{summary.verdict.text}</p>
 
       <div className="summary-dims">
-        {summary.items.map(item => (
+        {summary.items.map((item) => (
           <DimensionRow key={item.key} label={item.label} result={item.result} />
         ))}
       </div>

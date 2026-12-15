@@ -10,19 +10,19 @@
 /* ── Design token overrides (font scale) ──────────── */
 :root {
   /* Bump base font size: industry standard is 16px body */
-  --font-base:   15px;
-  --font-sm:     13px;
-  --font-xs:     12px;
-  --font-lg:     17px;
-  --font-xl:     20px;
-  --font-2xl:    24px;
-  --font-3xl:    30px;
-  --font-mono:   14px;
+  --font-base: 15px;
+  --font-sm: 13px;
+  --font-xs: 12px;
+  --font-lg: 17px;
+  --font-xl: 20px;
+  --font-2xl: 24px;
+  --font-3xl: 30px;
+  --font-mono: 14px;
   --font-mono-sm: 12px;
 
-  --sidebar-w:           240px;
+  --sidebar-w: 240px;
   --sidebar-w-collapsed: 64px;
-  --sidebar-transition:  0.22s cubic-bezier(0.4,0,0.2,1);
+  --sidebar-transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* ── Sidebar shell ─────────────────────────────────── */
@@ -34,7 +34,9 @@
   flex-shrink: 0;
   overflow-x: hidden;
   overflow-y: auto;
-  transition: width var(--sidebar-transition), transform var(--sidebar-transition);
+  transition:
+    width var(--sidebar-transition),
+    transform var(--sidebar-transition);
   z-index: 50;
   position: relative; /* needed for tooltip positioning */
 }
@@ -70,7 +72,7 @@
   font-size: var(--font-xs);
   font-weight: 700;
   color: #fff;
-  letter-spacing: .1em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   white-space: nowrap;
   overflow: hidden;
@@ -89,18 +91,20 @@
   background: none;
   border: none;
   cursor: pointer;
-  color: rgba(255,255,255,0.3);
+  color: rgba(255, 255, 255, 0.3);
   font-size: 11px;
   padding: 4px 5px;
   border-radius: 5px;
-  transition: color .15s, background .15s;
+  transition:
+    color 0.15s,
+    background 0.15s;
   flex-shrink: 0;
   line-height: 1;
   margin-left: auto;
 }
 .sidebar-collapse-btn:hover {
-  color: rgba(255,255,255,0.85);
-  background: rgba(255,255,255,0.08);
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.08);
 }
 .sidebar.collapsed .sidebar-collapse-btn {
   display: none;
@@ -115,16 +119,18 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  border: 1px solid rgba(255,255,255,0.15);
+  border: 1px solid rgba(255, 255, 255, 0.15);
   background: #1e1c1b;
-  color: rgba(255,255,255,0.6);
+  color: rgba(255, 255, 255, 0.6);
   font-size: 10px;
   cursor: pointer;
   display: none;
   align-items: center;
   justify-content: center;
-  transition: background .15s, color .15s;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+  transition:
+    background 0.15s,
+    color 0.15s;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
 }
 .sidebar-expand-btn:hover {
   background: #2d2b29;
@@ -160,12 +166,15 @@
   border-radius: 8px;
   cursor: pointer;
   padding: 10px 10px;
-  color: rgba(255,255,255,0.45);
+  color: rgba(255, 255, 255, 0.45);
   font-family: var(--font-body), sans-serif;
   font-size: var(--font-sm);
   font-weight: 600;
   text-align: left;
-  transition: background .15s, color .15s, transform .1s;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    transform 0.1s;
   -webkit-tap-highlight-color: transparent;
   position: relative;
   overflow: hidden;
@@ -176,24 +185,24 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: rgba(255,255,255,0);
+  background: rgba(255, 255, 255, 0);
   border-radius: 8px;
-  transition: background .3s;
+  transition: background 0.3s;
 }
 .sidebar-nav-btn:active::after {
-  background: rgba(255,255,255,0.08);
+  background: rgba(255, 255, 255, 0.08);
 }
 .sidebar-nav-btn:active {
   transform: scale(0.97);
 }
 
 .sidebar-nav-btn:hover {
-  background: rgba(255,255,255,0.07);
-  color: rgba(255,255,255,0.85);
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(255, 255, 255, 0.85);
 }
 
 .sidebar-nav-btn.active {
-  background: rgba(255,255,255,0.11);
+  background: rgba(255, 255, 255, 0.11);
   color: #fff;
 }
 
@@ -214,13 +223,13 @@
   font-size: 18px;
   flex-shrink: 0;
   line-height: 1;
-  transition: transform .15s;
+  transition: transform 0.15s;
 }
 .sidebar-nav-btn:hover .sidebar-nav-icon {
   transform: scale(1.12);
 }
 .sidebar-nav-btn.active .sidebar-nav-icon {
-  filter: drop-shadow(0 0 4px rgba(255,255,255,0.4));
+  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.4));
 }
 
 .sidebar-nav-label {
@@ -245,15 +254,15 @@
   top: 50%;
   transform: translateY(-50%);
   background: #1e1c1b;
-  border: 1px solid rgba(255,255,255,0.15);
-  color: rgba(255,255,255,0.9);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: rgba(255, 255, 255, 0.9);
   font-family: var(--font-body), sans-serif;
   font-size: var(--font-sm);
   font-weight: 600;
   white-space: nowrap;
   padding: 6px 12px;
   border-radius: 7px;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
   pointer-events: none;
   z-index: 100;
 }
@@ -267,7 +276,7 @@
   height: 0;
   border-top: 5px solid transparent;
   border-bottom: 5px solid transparent;
-  border-right: 5px solid rgba(255,255,255,0.15);
+  border-right: 5px solid rgba(255, 255, 255, 0.15);
 }
 
 .sidebar.collapsed .sidebar-nav-item:hover .sidebar-nav-tooltip {
@@ -281,12 +290,12 @@
   left: calc(var(--sidebar-w-collapsed) + 8px);
   top: 0;
   background: #1e1c1b;
-  border: 1px solid rgba(255,255,255,0.15);
+  border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 10px;
   padding: 8px;
   min-width: 180px;
   max-width: 240px;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
   z-index: 200;
 }
 .sidebar.collapsed .sidebar-nav-item:hover .sidebar-folder-popover {
@@ -295,11 +304,11 @@
 .folder-popover-title {
   font-size: 10px;
   font-weight: 700;
-  color: rgba(255,255,255,0.35);
+  color: rgba(255, 255, 255, 0.35);
   text-transform: uppercase;
-  letter-spacing: .1em;
+  letter-spacing: 0.1em;
   padding: 4px 8px 8px;
-  border-bottom: 1px solid rgba(255,255,255,0.07);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
   margin-bottom: 6px;
 }
 .folder-popover-item {
@@ -313,22 +322,24 @@
   background: none;
   width: 100%;
   text-align: left;
-  color: rgba(255,255,255,0.6);
+  color: rgba(255, 255, 255, 0.6);
   font-family: var(--font-body), sans-serif;
   font-size: var(--font-sm);
   font-weight: 500;
-  transition: background .12s, color .12s;
+  transition:
+    background 0.12s,
+    color 0.12s;
 }
 .folder-popover-item:hover,
 .folder-popover-item.active {
-  background: rgba(255,255,255,0.09);
+  background: rgba(255, 255, 255, 0.09);
   color: #fff;
 }
 .folder-popover-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: rgba(255,255,255,0.25);
+  background: rgba(255, 255, 255, 0.25);
   flex-shrink: 0;
 }
 .folder-popover-item.active .folder-popover-dot {
@@ -339,8 +350,8 @@
 .sidebar-label {
   font-size: 10px;
   font-weight: 700;
-  color: rgba(255,255,255,.4);
-  letter-spacing: .12em;
+  color: rgba(255, 255, 255, 0.4);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   padding: 14px 18px 6px;
   flex-shrink: 0;
@@ -359,7 +370,7 @@
 .sidebar-loading {
   padding: 8px 18px;
   font-size: var(--font-sm);
-  color: rgba(255,255,255,.3);
+  color: rgba(255, 255, 255, 0.3);
   transition: opacity var(--sidebar-transition);
 }
 .sidebar.collapsed .sidebar-loading {
@@ -378,8 +389,13 @@
   opacity: 0;
   pointer-events: none;
 }
-.sidebar-nav::-webkit-scrollbar { width: 3px; }
-.sidebar-nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,.1); border-radius: 2px; }
+.sidebar-nav::-webkit-scrollbar {
+  width: 3px;
+}
+.sidebar-nav::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+}
 
 /* ── Vault rows (folders) ─────────────────────────── */
 .vault-row {
@@ -389,8 +405,12 @@
   margin-bottom: 2px;
   min-height: 38px;
 }
-.vault-row.active            { background: rgba(255,255,255,.09); }
-.vault-row:not(.active):hover { background: rgba(255,255,255,.05); }
+.vault-row.active {
+  background: rgba(255, 255, 255, 0.09);
+}
+.vault-row:not(.active):hover {
+  background: rgba(255, 255, 255, 0.05);
+}
 
 .vault-btn {
   flex: 1;
@@ -399,31 +419,35 @@
   gap: 8px;
   background: none;
   border: none;
-  color: rgba(255,255,255,.5);
+  color: rgba(255, 255, 255, 0.5);
   font-family: var(--font-body), sans-serif;
   font-size: var(--font-sm);
   font-weight: 500;
   padding: 8px 10px;
   text-align: left;
   cursor: pointer;
-  transition: color .15s;
+  transition: color 0.15s;
   min-width: 0;
 }
-.vault-row.active .vault-btn { color: #fff; }
+.vault-row.active .vault-btn {
+  color: #fff;
+}
 .vault-dot {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: rgba(255,255,255,.25);
+  background: rgba(255, 255, 255, 0.25);
   flex-shrink: 0;
 }
-.vault-row.active .vault-dot { background: #fff; }
+.vault-row.active .vault-dot {
+  background: #fff;
+}
 .vault-label {
   flex: 1;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: rgba(255,255,255,.7);
+  color: rgba(255, 255, 255, 0.7);
   font-size: var(--font-sm);
 }
 .vault-actions {
@@ -431,29 +455,33 @@
   gap: 2px;
   padding-right: 6px;
   opacity: 0;
-  transition: opacity .15s;
+  transition: opacity 0.15s;
   flex-shrink: 0;
 }
-.vault-row:hover .vault-actions { opacity: 1; }
+.vault-row:hover .vault-actions {
+  opacity: 1;
+}
 .vault-actions button {
   background: none;
   border: none;
-  color: rgba(255,255,255,.3);
+  color: rgba(255, 255, 255, 0.3);
   font-size: 11px;
   padding: 4px 5px;
   cursor: pointer;
   border-radius: 4px;
-  transition: color .12s, background .12s;
+  transition:
+    color 0.12s,
+    background 0.12s;
 }
 .vault-actions button:hover {
   color: #fff;
-  background: rgba(255,255,255,.1);
+  background: rgba(255, 255, 255, 0.1);
 }
 
 .vault-edit-input {
   flex: 1;
-  background: rgba(255,255,255,.08);
-  border: 1px solid rgba(255,255,255,.15);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 6px;
   color: #fff;
   font-family: var(--font-body), sans-serif;
@@ -467,22 +495,22 @@
 .new-vault-btn {
   width: 100%;
   background: none;
-  border: 1px dashed rgba(255,255,255,.25);
+  border: 1px dashed rgba(255, 255, 255, 0.25);
   border-radius: 7px;
-  color: rgba(255,255,255,.55);
+  color: rgba(255, 255, 255, 0.55);
   font-family: var(--font-body), sans-serif;
   font-size: var(--font-sm);
   font-weight: 600;
   padding: 8px 10px;
   cursor: pointer;
   text-align: left;
-  transition: all .15s;
+  transition: all 0.15s;
   margin-top: 4px;
 }
 .new-vault-btn:hover {
-  color: rgba(255,255,255,.85);
-  border-color: rgba(255,255,255,.4);
-  background: rgba(255,255,255,.06);
+  color: rgba(255, 255, 255, 0.85);
+  border-color: rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.06);
 }
 
 /* ── Sidebar footer — always at bottom ─────────────── */
@@ -503,7 +531,7 @@
 
 .user-email {
   font-size: var(--font-xs);
-  color: rgba(255,255,255,.45);
+  color: rgba(255, 255, 255, 0.45);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -524,7 +552,7 @@
   justify-content: center;
   gap: 8px;
   padding: 6px 4px 0;
-  border-top: 1px solid rgba(255,255,255,0.06);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
   transition: opacity var(--sidebar-transition);
 }
 .sidebar.collapsed .sidebar-footer-links {
@@ -536,12 +564,17 @@
 }
 .sidebar-footer-links a {
   font-size: var(--font-xs);
-  color: rgba(255,255,255,0.25);
+  color: rgba(255, 255, 255, 0.25);
   text-decoration: none;
-  transition: color .15s;
+  transition: color 0.15s;
 }
-.sidebar-footer-links a:hover { color: rgba(255,255,255,0.7); }
-.sidebar-footer-links .sep { color: rgba(255,255,255,0.12); font-size: 11px; }
+.sidebar-footer-links a:hover {
+  color: rgba(255, 255, 255, 0.7);
+}
+.sidebar-footer-links .sep {
+  color: rgba(255, 255, 255, 0.12);
+  font-size: 11px;
+}
 
 /* ── Sign-out button — proper logout icon ──────────── */
 /* Uses an inline SVG power/logout icon in the component */
@@ -551,16 +584,16 @@
   justify-content: center;
   gap: 8px;
   background: none;
-  border: 1px solid rgba(220,38,38,.3);
+  border: 1px solid rgba(220, 38, 38, 0.3);
   border-radius: 8px;
-  color: rgba(200,50,50,0.8);
+  color: rgba(200, 50, 50, 0.8);
   font-family: var(--font-body), sans-serif;
   font-size: var(--font-sm);
   font-weight: 600;
   padding: 8px 12px;
   cursor: pointer;
   text-align: center;
-  transition: all .15s;
+  transition: all 0.15s;
   width: 100%;
 }
 .signout-btn:hover {
@@ -583,7 +616,8 @@
    Target: 15–16px body, 13px minimum for UI labels
    ========================================================================== */
 
-body, html {
+body,
+html {
   font-size: 16px;
 }
 
@@ -593,49 +627,100 @@ body, html {
 }
 
 /* Metric cards */
-.metric-label  { font-size: var(--font-sm) !important; }
-.metric-value  { font-size: var(--font-2xl) !important; }
-.metric-info-btn { font-size: var(--font-sm) !important; }
-.metric-tooltip p { font-size: var(--font-sm) !important; }
+.metric-label {
+  font-size: var(--font-sm) !important;
+}
+.metric-value {
+  font-size: var(--font-2xl) !important;
+}
+.metric-info-btn {
+  font-size: var(--font-sm) !important;
+}
+.metric-tooltip p {
+  font-size: var(--font-sm) !important;
+}
 
 /* Section titles */
-.section-title { font-size: var(--font-lg) !important; }
-.desc-title    { font-size: var(--font-base) !important; font-weight: 700; }
-.desc-text     { font-size: var(--font-base) !important; line-height: 1.7; }
+.section-title {
+  font-size: var(--font-lg) !important;
+}
+.desc-title {
+  font-size: var(--font-base) !important;
+  font-weight: 700;
+}
+.desc-text {
+  font-size: var(--font-base) !important;
+  line-height: 1.7;
+}
 
 /* Price row */
-.price-value   { font-size: var(--font-3xl) !important; }
-.price-delta   { font-size: var(--font-base) !important; }
-.ticker-name   { font-size: var(--font-xl) !important; }
+.price-value {
+  font-size: var(--font-3xl) !important;
+}
+.price-delta {
+  font-size: var(--font-base) !important;
+}
+.ticker-name {
+  font-size: var(--font-xl) !important;
+}
 
 /* Assessment cards */
-.sweep-title   { font-size: var(--font-base) !important; }
-.sweep-text    { font-size: var(--font-base) !important; line-height: 1.7; }
+.sweep-title {
+  font-size: var(--font-base) !important;
+}
+.sweep-text {
+  font-size: var(--font-base) !important;
+  line-height: 1.7;
+}
 
 /* Header */
-.header-vault-name { font-size: var(--font-lg) !important; font-weight: 700; }
+.header-vault-name {
+  font-size: var(--font-lg) !important;
+  font-weight: 700;
+}
 
 /* Search */
-.search-input { font-size: var(--font-base) !important; }
+.search-input {
+  font-size: var(--font-base) !important;
+}
 
 /* Buttons globally */
-.btn-primary { font-size: var(--font-base) !important; }
-.btn-text    { font-size: var(--font-base) !important; }
+.btn-primary {
+  font-size: var(--font-base) !important;
+}
+.btn-text {
+  font-size: var(--font-base) !important;
+}
 
 /* Empty state */
-.empty-state h3 { font-size: var(--font-xl) !important; }
-.empty-state p  { font-size: var(--font-base) !important; }
+.empty-state h3 {
+  font-size: var(--font-xl) !important;
+}
+.empty-state p {
+  font-size: var(--font-base) !important;
+}
 
 /* Auth */
-.auth-card h2  { font-size: var(--font-2xl) !important; }
-.auth-sub      { font-size: var(--font-base) !important; }
+.auth-card h2 {
+  font-size: var(--font-2xl) !important;
+}
+.auth-sub {
+  font-size: var(--font-base) !important;
+}
 
 /* Ticker chips */
-.chip-ticker  { font-size: var(--font-sm) !important; font-weight: 700; }
+.chip-ticker {
+  font-size: var(--font-sm) !important;
+  font-weight: 700;
+}
 
 /* news feed */
-article a      { font-size: var(--font-base) !important; }
-article p      { font-size: var(--font-base) !important; }
+article a {
+  font-size: var(--font-base) !important;
+}
+article p {
+  font-size: var(--font-base) !important;
+}
 
 /* ==========================================================================
    FIX: Random green lines in MarketView
@@ -658,10 +743,15 @@ article p      { font-size: var(--font-base) !important; }
 
 /* Skeleton animation */
 @keyframes skeleton-pulse {
-  0%, 100% { opacity: 1; }
-  50%       { opacity: 0.45; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
 }
 .skeleton {
-  background: rgba(0,0,0,0.07);
+  background: rgba(0, 0, 0, 0.07);
   animation: skeleton-pulse 1.5s ease-in-out infinite;
 }

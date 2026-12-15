@@ -1,9 +1,10 @@
 export function EmptyState({ loading }) {
-  if (loading) return (
-    <div className="empty-state">
-      <span className="spinner" /> Loading workspace...
-    </div>
-  )
+  if (loading)
+    return (
+      <div className="empty-state">
+        <span className="spinner" /> Loading workspace...
+      </div>
+    )
   return (
     <div className="empty-state">
       <span className="empty-icon">◈</span>

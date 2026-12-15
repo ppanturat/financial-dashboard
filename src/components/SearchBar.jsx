@@ -1,4 +1,15 @@
-export function SearchBar({ query, results, open, selectedIndex, onQueryChange, onFocus, onKey, onSelect, onClear, searchRef }) {
+export function SearchBar({
+  query,
+  results,
+  open,
+  selectedIndex,
+  onQueryChange,
+  onFocus,
+  onKey,
+  onSelect,
+  onClear,
+  searchRef,
+}) {
   return (
     <div className="search-wrap" ref={searchRef}>
       <div className="search-box">
@@ -7,17 +18,27 @@ export function SearchBar({ query, results, open, selectedIndex, onQueryChange, 
           type="text"
           placeholder="Search Ticker..."
           value={query}
-          onChange={e => onQueryChange(e.target.value)}
+          onChange={(e) => onQueryChange(e.target.value)}
           onFocus={onFocus}
-          onKeyDown={e => onKey(e, onSelect)}
+          onKeyDown={(e) => onKey(e, onSelect)}
         />
-        {query && <button className="search-clear" onClick={onClear}>✕</button>}
+        {query && (
+          <button className="search-clear" onClick={onClear}>
+            ✕
+          </button>
+        )}
       </div>
 
       {open && query && (
         <ul className="search-drop">
           {results.length === 0 ? (
-            <li className="drop-empty" onClick={() => { onSelect(query.trim()); onClear() }}>
+            <li
+              className="drop-empty"
+              onClick={() => {
+                onSelect(query.trim())
+                onClear()
+              }}
+            >
               Press Enter to add "{query.toUpperCase()}"
             </li>
           ) : (
@@ -25,7 +46,10 @@ export function SearchBar({ query, results, open, selectedIndex, onQueryChange, 
               <li
                 key={r.symbol}
                 className={`drop-item ${i === selectedIndex ? 'highlighted' : ''}`}
-                onClick={() => { onSelect(r.symbol); onClear() }}
+                onClick={() => {
+                  onSelect(r.symbol)
+                  onClear()
+                }}
               >
                 <span className="drop-symbol">{r.symbol}</span>
                 <span className="drop-name">{r.shortname ?? r.longname ?? ''}</span>
