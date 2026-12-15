@@ -6,7 +6,7 @@ Screen-by-screen detail on how each part of the app actually works. For a user-f
 
 The research screen. State lives in `useFolders` (which folder/ticker is active) and `useStockData` (fetched chart/metrics/description for the active ticker).
 
-**Key Metrics** (`MetricsGrid.jsx`) — 18 metrics total, defined in `constants.js`, each tagged with a `category` (Financial Health / Profitability / Valuation / Growth / Ownership & Sentiment) and 5 of them flagged `primary`. The UI defaults to a "Key" pill showing the 5 primary metrics; clicking any other category pill swaps the visible set to that category only. This replaced an earlier "show 5, expand to see all 18 stacked" design — the pill approach keeps only one small group on screen at a time instead of ever showing all 18 at once.
+**Key Metrics** (`MetricsGrid.tsx`) — 18 metrics total, defined in `constants.js`, each tagged with a `category` (Financial Health / Profitability / Valuation / Growth / Ownership & Sentiment) and 5 of them flagged `primary`. The UI defaults to a "Key" pill showing the 5 primary metrics; clicking any other category pill swaps the visible set to that category only. This replaced an earlier "show 5, expand to see all 18 stacked" design — the pill approach keeps only one small group on screen at a time instead of ever showing all 18 at once.
 
 **Scoring — two cards, one source of truth.** `MetricsSummaryCard` and `RuleBasedAssessmentCard` both display a score and verdict for the same 5 core metrics (war chest ratio, FCF, gross margin, forward P/E, revenue YoY). They used to run two *independent* scoring formulas and could disagree on the same ticker — this was a real bug, fixed by making `metricsSummary.js`'s `generateMetricsSummary()` the single canonical source; `RuleBasedAssessmentCard` now calls it directly for its score/verdict/color, and only adds its own narrative "sweep" bullet points and Bear/Bull probability text on top.
 
@@ -19,7 +19,7 @@ Backed by `GET /api/technicals/{ticker}` (50 days of close/volume) and computed 
 
 **Adoption Reality Check / Terminal Red Flag Sweep** (`AdoptionRedFlagCards.tsx`) — two independent rule-based checks (revenue growth vs R&D spend; cash runway vs FCF burn), rendered side-by-side via `AssessmentModulesAB` with `align-items: stretch` so both cards match height regardless of text length. Either, both, or neither can trigger depending on the ticker.
 
-**Fear & Greed gauge** (`FearGreedBanner.jsx`) — a simplified two-factor sentiment index using VOO (S&P 500 ETF) as a market proxy: 60% weight on deviation from the 200-day moving average, 40% weight on 14-day RSI. This is *not* CNN's actual Fear & Greed Index (which uses 7 factors including VIX, put/call ratio, junk bond spreads) — it's a lightweight approximation with the same 0–100 scale and similar labels. The backend computes one authoritative `label` (Extreme Fear → Extreme Greed, plus Neutral-Bullish/Neutral-Bearish for the middle band) and the frontend displays that same label everywhere in the widget — this used to be computed twice (once server-side with override logic, once client-side from raw score buckets) and could show two different zone labels in the same widget; fixed by removing the duplicate client-side computation.
+**Fear & Greed gauge** (`FearGreedBanner.tsx`) — a simplified two-factor sentiment index using VOO (S&P 500 ETF) as a market proxy: 60% weight on deviation from the 200-day moving average, 40% weight on 14-day RSI. This is *not* CNN's actual Fear & Greed Index (which uses 7 factors including VIX, put/call ratio, junk bond spreads) — it's a lightweight approximation with the same 0–100 scale and similar labels. The backend computes one authoritative `label` (Extreme Fear → Extreme Greed, plus Neutral-Bullish/Neutral-Bearish for the middle band) and the frontend displays that same label everywhere in the widget — this used to be computed twice (once server-side with override logic, once client-side from raw score buckets) and could show two different zone labels in the same widget; fixed by removing the duplicate client-side computation.
 
 ## Portfolio View
 
@@ -53,6 +53,6 @@ One merged tab — this used to be two separate tabs ("Network" for the activity
 
 ## News Feed
 
-`GlobalIntelligence.jsx` shows market-wide news ranked into three tiers (major wire services → analyst/opinion outlets → everything else), backed by `GET /api/market-news`. `StockNewsFeed.jsx` (embedded in Market View) shows ticker-specific news via `GET /api/news/{ticker}`.
+`GlobalIntelligence.tsx` shows market-wide news ranked into three tiers (major wire services → analyst/opinion outlets → everything else), backed by `GET /api/market-news`. `StockNewsFeed.tsx` (embedded in Market View) shows ticker-specific news via `GET /api/news/{ticker}`.
 
 Both rely on the backend's `_clean_text()` helper to strip HTML tags/entities from Yahoo's raw news payload before it reaches the frontend — Yahoo's feed embeds real HTML in titles/summaries, and without stripping it the tags render as literal visible text on screen.

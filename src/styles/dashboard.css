@@ -281,7 +281,7 @@
   position: absolute;
   top: 100%;
   left: 50%;
-  /* base transform — MetricsGrid.jsx overrides this inline with a
+  /* base transform — MetricsGrid.tsx overrides this inline with a
      JS-measured offset (translateX(-50% + Npx)) so the tooltip clamps to
      the viewport instead of overflowing on narrow screens. This value is
      just the pre-JS/no-JS fallback. */
@@ -305,12 +305,12 @@
    auto; right: 0; transform: none; }`) only handled cards at the very end
    of the grid, not the actual failure case — a card in the *middle* of a
    narrow 2-column mobile grid whose centered tooltip still overflows both
-   viewport edges. It was also silently dead code: MetricsGrid.jsx sets
+   viewport edges. It was also silently dead code: MetricsGrid.tsx sets
    `left`/`transform` via inline style on the tooltip element, and inline
    styles always win over an external stylesheet rule without !important,
    so this selector never actually fired. Replaced by JS-measured clamping
    in MetricCard (uses the card's own bounding rect + window width) — see
-   MetricsGrid.jsx. */
+   MetricsGrid.tsx. */
 .tt-meaning {
   font-size: var(--fs-sm);
   line-height: 1.5;

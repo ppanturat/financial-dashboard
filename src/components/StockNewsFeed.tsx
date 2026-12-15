@@ -5,10 +5,11 @@
  */
 import { useStockNews } from '../hooks/useMarketQueries'
 import { Star } from 'lucide-react'
+import type { NewsItem } from '../types/api'
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-function formatPublishedAt(raw) {
+function formatPublishedAt(raw: string | number | null | undefined) {
   if (!raw) return '—'
   let date
   if (typeof raw === 'number') {
@@ -34,12 +35,12 @@ function formatPublishedAt(raw) {
 }
 
 /** Returns a trusted-domain short label if the URL domain is recognisable. */
-function resolveSource(source, url) {
+function resolveSource(source: string | null | undefined, url: string | null | undefined) {
   if (source && source.length > 1) return source
   if (!url) return 'Yahoo Finance'
   try {
     const host = new URL(url).hostname.replace('www.', '')
-    const knownMap = {
+    const knownMap: Record<string, string> = {
       'bloomberg.com': 'Bloomberg',
       'reuters.com': 'Reuters',
       'wsj.com': 'WSJ',
@@ -62,7 +63,7 @@ function resolveSource(source, url) {
 }
 
 // ── Source badge ──────────────────────────────────────────────────────────────
-function SourceBadge({ source }) {
+function SourceBadge({ source }: { source: string }) {
   const credibleSources = new Set([
     'Bloomberg',
     'Reuters',
@@ -100,7 +101,7 @@ function SourceBadge({ source }) {
 }
 
 // ── Single news card ──────────────────────────────────────────────────────────
-function NewsCard({ item, isLast }) {
+function NewsCard({ item, isLast }: { item: NewsItem; isLast: boolean }) {
   const source = resolveSource(item.source, item.url)
   const time = formatPublishedAt(item.publishedAt)
 
@@ -139,8 +140,8 @@ function NewsCard({ item, isLast }) {
           lineHeight: 1.4,
           marginBottom: item.summary ? 8 : 0,
         }}
-        onMouseEnter={(e) => (e.target.style.color = 'var(--accent)')}
-        onMouseLeave={(e) => (e.target.style.color = 'var(--text)')}
+        onMouseEnter={(e) => ((e.target as HTMLElement).style.color = 'var(--accent)')}
+        onMouseLeave={(e) => ((e.target as HTMLElement).style.color = 'var(--text)')}
       >
         {item.title}
       </a>
@@ -191,7 +192,7 @@ function NewsSkeleton({ count = 4 }) {
 }
 
 // ── Main component ────────────────────────────────────────────────────────────
-export function StockNewsFeed({ ticker }) {
+export function StockNewsFeed({ ticker }: { ticker: string }) {
   const query = useStockNews(ticker)
   // the refresh button refetches in place; show the skeleton while it runs,
   // as before (and before any ticker is set, loading stays true)

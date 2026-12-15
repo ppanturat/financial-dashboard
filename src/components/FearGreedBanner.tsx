@@ -1,6 +1,6 @@
 import { useMacro } from '../hooks/useMarketQueries'
 
-const SEVERITY_MSG = {
+const SEVERITY_MSG: Record<string, { accent: string; message: string }> = {
   danger: {
     accent: '#22c55e',
     message: 'Markets are exhibiting extreme greed. Elevated valuations increase drawdown risk.',
@@ -42,12 +42,12 @@ const STROKE = 16
 // semicircle path, left (180deg) to right (0deg), drawn over the top
 const ARC_PATH = `M ${CX - R} ${CY} A ${R} ${R} 0 0 1 ${CX + R} ${CY}`
 
-function needleAngleDeg(score) {
+function needleAngleDeg(score: number) {
   // score 0 -> 180deg (left), score 100 -> 0deg (right)
   return 180 - (Math.min(Math.max(score, 0), 100) / 100) * 180
 }
 
-function Gauge({ score, accent, label }) {
+function Gauge({ score, accent, label }: { score: number; accent: string; label: string }) {
   const angle = needleAngleDeg(score)
   const rad = (angle * Math.PI) / 180
   const needleLen = R - STROKE / 2 - 4
@@ -159,7 +159,7 @@ function Gauge({ score, accent, label }) {
   )
 }
 
-function StatPill({ label, value, accent }) {
+function StatPill({ label, value, accent }: { label: string; value: string; accent?: string }) {
   return (
     <div
       style={{

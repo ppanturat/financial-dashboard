@@ -8,6 +8,7 @@ import { useEffect, useState, useCallback } from 'react'
 import { api } from '../lib/api'
 import { FearGreedBanner } from '../components/FearGreedBanner'
 import { Star } from 'lucide-react'
+import type { NewsItem } from '../types/api'
 
 // ── Source classification ─────────────────────────────────────────────────────
 const TIER1 = new Set(['Reuters', 'AP News', 'AP', 'Bloomberg', 'WSJ', 'Financial Times', 'FT'])
@@ -22,13 +23,13 @@ const TIER2 = new Set([
   'Forbes',
 ])
 
-function getSourceTier(source) {
+function getSourceTier(source: string) {
   if (TIER1.has(source)) return 1
   if (TIER2.has(source)) return 2
   return 3
 }
 
-function getSourceBadge(source) {
+function getSourceBadge(source: string) {
   if (TIER1.has(source))
     return { label: 'Trusted', color: '#1d4ed8', bg: '#eff6ff', border: '#bfdbfe' }
   if (TIER2.has(source))
@@ -36,12 +37,12 @@ function getSourceBadge(source) {
   return { label: 'Other', color: '#6b7280', bg: '#f9fafb', border: '#e5e7eb' }
 }
 
-function resolveSource(source, url) {
+function resolveSource(source: string | null | undefined, url: string | null | undefined) {
   if (source && source.length > 1) return source
   if (!url) return 'Yahoo Finance'
   try {
     const host = new URL(url).hostname.replace('www.', '')
-    const map = {
+    const map: Record<string, string> = {
       'bloomberg.com': 'Bloomberg',
       'reuters.com': 'Reuters',
       'wsj.com': 'WSJ',
@@ -62,7 +63,7 @@ function resolveSource(source, url) {
   }
 }
 
-function formatTime(raw) {
+function formatTime(raw: string | number | null | undefined) {
   if (!raw) return '—'
   const date = typeof raw === 'number' ? new Date(raw * 1000) : new Date(raw)
   if (isNaN(date.getTime())) return '—'
@@ -78,7 +79,7 @@ function formatTime(raw) {
 }
 
 // ── Source badge ──────────────────────────────────────────────────────────────
-function SourceBadge({ source }) {
+function SourceBadge({ source }: { source: string }) {
   const badge = getSourceBadge(source)
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
@@ -136,7 +137,7 @@ function SourceBadge({ source }) {
 }
 
 // ── News card ─────────────────────────────────────────────────────────────────
-function NewsCard({ item }) {
+function NewsCard({ item }: { item: NewsItem }) {
   const source = resolveSource(item.source, item.url)
   const time = formatTime(item.publishedAt)
   const tier = getSourceTier(source)
@@ -179,8 +180,8 @@ function NewsCard({ item }) {
           lineHeight: 1.45,
           display: 'block',
         }}
-        onMouseEnter={(e) => (e.target.style.color = 'var(--accent)')}
-        onMouseLeave={(e) => (e.target.style.color = 'var(--text)')}
+        onMouseEnter={(e) => ((e.target as HTMLElement).style.color = 'var(--accent)')}
+        onMouseLeave={(e) => ((e.target as HTMLElement).style.color = 'var(--text)')}
       >
         {item.title}
       </a>
@@ -203,7 +204,14 @@ function NewsCard({ item }) {
 }
 
 // ── Section group ─────────────────────────────────────────────────────────────
-function NewsSection({ title, subtitle, items, accent = 'var(--text)' }) {
+interface NewsSectionProps {
+  title: string
+  subtitle?: string
+  items: NewsItem[]
+  accent?: string
+}
+
+function NewsSection({ title, subtitle, items, accent = 'var(--text)' }: NewsSectionProps) {
   if (!items.length) return null
   return (
     <div style={{ marginBottom: 24 }}>
@@ -258,10 +266,10 @@ function Skeleton() {
 
 // ── Main page ─────────────────────────────────────────────────────────────────
 export function GlobalIntelligence() {
-  const [news, setNews] = useState([])
+  const [news, setNews] = useState<NewsItem[]>([])
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
-  const [lastUpdated, setLastUpdated] = useState(null)
+  const [error, setError] = useState<string | null>(null)
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null)
 
   const load = useCallback(() => {
     const ctrl = new AbortController()
