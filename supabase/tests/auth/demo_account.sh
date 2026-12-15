@@ -49,6 +49,8 @@ rest() { curl -s "$api/rest/v1/$1" -H "apikey: $anon" -H "Authorization: Bearer 
 expect "demo sees its 3 watchlists" 3 "$(rest 'folders?select=id' | jq length)"
 expect "demo sees 4 seed profiles and no real users" 4 "$(rest 'profiles?select=username' | jq length)"
 expect "demo's Network feed has followed portfolios" 3 "$(rest 'portfolio_folders?select=id&is_public=eq.true' | jq length)"
+expect "demo's bell has Lena's follow request" 1 "$(rest 'notifications?select=id&type=eq.follow_request' | jq length)"
+expect "demo's bell has this week's trades by people it follows" 2 "$(rest 'notifications?select=id&type=eq.friend_trade' | jq length)"
 
 code() { # method, path, body -> HTTP status
   curl -s -o /dev/null -w '%{http_code}' -X "$1" "$api$2" -H "apikey: $anon" \
