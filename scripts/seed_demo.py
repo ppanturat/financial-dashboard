@@ -199,7 +199,21 @@ def seed(sb: Supabase, demo_email: str, demo_password: str) -> dict:
     sb.update_where_in("profiles", "id", list(ids.values()), {"portfolio_public": True})
 
     now = datetime.now(UTC)
-    tickers = set()
+
+    # Known-tickers list. The app adds to it before a watchlist insert, and the
+    # production DB has foreign keys from watchlist tickers to it, so fill it first.
+    tickers = {
+        t for folders in WATCHLISTS.values() for symbols in folders.values() for t in symbols
+    }
+    tickers |= {
+        t for portfolios in PORTFOLIOS.values() for _, rows in portfolios.values() for t, *_ in rows
+    }
+    sb.request(
+        "POST",
+        "/rest/v1/global_metrics",
+        [{"ticker": t} for t in sorted(tickers)],
+        {"Prefer": "resolution=ignore-duplicates,return=minimal"},
+    )
 
     for key, folders in WATCHLISTS.items():
         for name, symbols in folders.items():
@@ -209,7 +223,6 @@ def seed(sb: Supabase, demo_email: str, demo_password: str) -> dict:
                 [{"user_id": ids[key], "folder_id": folder["id"], "ticker": t} for t in symbols],
                 returning=False,
             )
-            tickers.update(symbols)
 
     for key, portfolios in PORTFOLIOS.items():
         for name, (is_public, holdings) in portfolios.items():
@@ -238,7 +251,6 @@ def seed(sb: Supabase, demo_email: str, demo_password: str) -> dict:
                 ],
                 returning=False,
             )
-            tickers.update(t for t, *_ in holdings)
 
     sb.insert(
         "follow_requests",
@@ -247,14 +259,6 @@ def seed(sb: Supabase, demo_email: str, demo_password: str) -> dict:
             for a, b, status in FOLLOWS
         ],
         returning=False,
-    )
-
-    # known-tickers list the app also writes to on watchlist add
-    sb.request(
-        "POST",
-        "/rest/v1/global_metrics",
-        [{"ticker": t} for t in sorted(tickers)],
-        {"Prefer": "resolution=ignore-duplicates,return=minimal"},
     )
     return ids
 
