@@ -22,6 +22,9 @@ router = APIRouter(prefix="/api")
 DATA_UNAVAILABLE = "Data temporarily unavailable."
 
 
+# past quarter-end P/Es needed before /api/valuation gives a verdict
+MIN_PE_HISTORY = 2
+
 # rows sent by /api/technicals: enough for RSI warm-up (see get_technicals)
 TECHNICALS_DAYS = 250
 
@@ -280,6 +283,7 @@ def get_valuation_context(ticker: Ticker):
             price_dates = price_dates.tz_localize(None)
 
         historical_pes = []
+        latest_ttm_eps = None
 
         if quarterly_income is not None and not quarterly_income.empty and not price_hist.empty:
             eps_row = None
@@ -298,6 +302,7 @@ def get_valuation_context(ticker: Ticker):
                     if window.isna().any():
                         continue
                     ttm_eps = float(window.sum())
+                    latest_ttm_eps = ttm_eps
                     if ttm_eps > 0:
                         period_date = _naive(pd.Timestamp(eps_row.index[i]))
                         price_idx = price_dates.searchsorted(period_date, side="right") - 1
@@ -307,18 +312,26 @@ def get_valuation_context(ticker: Ticker):
                             if 3 < implied_pe < 500:
                                 historical_pes.append(implied_pe)
 
-        if not historical_pes:
+        # Compare like with like: today's price over the latest TTM EPS, against
+        # the same trailing P/E at each past quarter end. (This used to compare
+        # the forward P/E with past trailing P/Es, which flags most growing
+        # companies as discounted.)
+        current_pe = None
+        if latest_ttm_eps is not None and latest_ttm_eps > 0 and not price_hist.empty:
+            current_pe = float(price_hist["Close"].iloc[-1]) / latest_ttm_eps
+        elif latest_ttm_eps is None:
             tpe = info.get("trailingPE")
-            if tpe and tpe > 0:
-                historical_pes = [float(tpe)]
+            current_pe = float(tpe) if tpe and tpe > 0 else None
 
-        historical_median_pe = float(pd.Series(historical_pes).median()) if historical_pes else None
+        # a "median" of one quarter is just one past P/E, not a history
+        enough_history = len(historical_pes) >= MIN_PE_HISTORY
+        historical_median_pe = float(pd.Series(historical_pes).median()) if enough_history else None
 
         discount_pct = None
         valuation_flag = None
 
-        if current_fpe and historical_median_pe:
-            discount_pct = (current_fpe - historical_median_pe) / historical_median_pe
+        if current_pe and historical_median_pe:
+            discount_pct = (current_pe - historical_median_pe) / historical_median_pe
             if discount_pct <= -0.20:
                 valuation_flag = "Deep Discount"
             elif discount_pct >= 0.25:
@@ -329,6 +342,8 @@ def get_valuation_context(ticker: Ticker):
         return {
             "ticker": ticker.upper(),
             "current_forward_pe": sf(current_fpe, 2),
+            "current_pe": sf(current_pe, 2),
+            "history_points": len(historical_pes),
             "historical_median_pe": sf(historical_median_pe, 2),
             "discount_pct": sf(discount_pct, 4),
             "valuation_flag": valuation_flag,

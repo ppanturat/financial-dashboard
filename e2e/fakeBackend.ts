@@ -135,6 +135,7 @@ const API_SNAPSHOTS: [string, string][] = [
   ['/api/dividends', 'dividends'],
   ['/api/search', 'search'],
   ['/api/earnings', 'earnings'],
+  ['/api/history', 'history'],
 ]
 
 export async function installFakeBackend(page: Page, options: FakeBackendOptions = {}) {

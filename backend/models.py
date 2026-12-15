@@ -118,6 +118,10 @@ class FinancialsResponse(_Model):
 class ValuationResponse(_Model):
     ticker: str
     current_forward_pe: float | None = None
+    # today's price / latest TTM EPS: what the badge compares with the median
+    current_pe: float | None = None
+    # past quarter-end trailing P/Es behind the median (needs >= 2 for a verdict)
+    history_points: int | None = None
     historical_median_pe: float | None = None
     discount_pct: float | None = None
     valuation_flag: str | None = None
@@ -150,6 +154,14 @@ class Earnings(_Model):
 
 
 EarningsResponse = dict[str, Earnings]
+
+
+class HistoryPoint(_Model):
+    t: str  # ISO timestamp
+    c: float  # close
+
+
+HistoryResponse = dict[str, list[HistoryPoint]]
 
 
 # ── news ─────────────────────────────────────────────────────────────────────

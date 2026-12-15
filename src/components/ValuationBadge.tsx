@@ -25,7 +25,7 @@ const FLAG_CONFIG = {
     border: '#fde68a',
     icon: '≈',
     label: 'Fair Value',
-    detail: 'Current forward P/E is broadly in line with historical median — balanced risk/reward.',
+    detail: 'Current P/E is broadly in line with its historical median — balanced risk/reward.',
   },
 }
 
@@ -36,13 +36,13 @@ export function ValuationBadge({ ticker }: { ticker: string }) {
   const loading = !ticker || query.isPending
 
   if (loading || !data || data.error) return null
-  if (!data.valuation_flag || !data.current_forward_pe) return null
+  if (!data.valuation_flag || !data.current_pe) return null
 
   const cfg = FLAG_CONFIG[data.valuation_flag] ?? FLAG_CONFIG['Fair Value']
   const discountPct =
     data.discount_pct != null ? Math.abs(data.discount_pct * 100).toFixed(0) : null
   const direction = (data.discount_pct as number) < 0 ? 'below' : 'above'
-  const currentPE = data.current_forward_pe?.toFixed(1)
+  const currentPE = data.current_pe?.toFixed(1)
   const medianPE = data.historical_median_pe?.toFixed(1)
 
   return (
@@ -93,7 +93,7 @@ export function ValuationBadge({ ticker }: { ticker: string }) {
               letterSpacing: '0.06em',
             }}
           >
-            Fwd P/E
+            P/E (TTM)
           </div>
           <div
             style={{

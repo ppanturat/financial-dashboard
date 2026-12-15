@@ -2,14 +2,20 @@
 
 from collections.abc import Callable
 from datetime import UTC, date, datetime
-from typing import Any
+from typing import Any, Literal
 
 import yfinance as yf
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, Query, Response
 
-from ..cache import FUNDAMENTALS, PRICES, cache_get, cache_set, cdn_header
+from ..cache import FUNDAMENTALS, PRICES, TECHNICALS, cache_get, cache_set, cdn_header
 from ..helpers import normalise_sector, sf
-from ..models import BulkPricesResponse, BulkSectorsResponse, DividendsResponse, EarningsResponse
+from ..models import (
+    BulkPricesResponse,
+    BulkSectorsResponse,
+    DividendsResponse,
+    EarningsResponse,
+    HistoryResponse,
+)
 from ..validation import TickerList, parse_tickers
 
 router = APIRouter(prefix="/api")
@@ -108,6 +114,31 @@ def _earnings(t: str) -> dict:
     return {"date": upcoming[0].isoformat() if upcoming else None}
 
 
+# portfolio growth chart range -> (yfinance period, interval)
+HISTORY_RANGES = {
+    "1D": ("1d", "5m"),
+    "1W": ("5d", "30m"),
+    "1M": ("1mo", "1d"),
+    "3M": ("3mo", "1d"),
+    "1Y": ("1y", "1d"),
+}
+HistoryRange = Literal["1D", "1W", "1M", "3M", "1Y"]
+
+
+def _history_fetcher(range_: str) -> Callable[[str], list | None]:
+    period, interval = HISTORY_RANGES[range_]
+
+    def fetch(t: str) -> list | None:
+        hist = yf.Ticker(t).history(period=period, interval=interval)
+        if hist is None or hist.empty:
+            return None
+        hist = hist.dropna(subset=["Close"])
+        points = [{"t": d.isoformat(), "c": round(float(c), 4)} for d, c in hist["Close"].items()]
+        return points or None
+
+    return fetch
+
+
 @router.get("/dividends", response_model=DividendsResponse, response_model_exclude_unset=True)
 def get_dividends(tickers: TickerList, response: Response):
     return _bulk(tickers, response, "dividend", FUNDAMENTALS, _dividend, {"dps": 0.0, "yield": 0.0})
@@ -133,3 +164,18 @@ def get_bulk_sectors(tickers: TickerList, response: Response):
 @router.get("/earnings", response_model=EarningsResponse, response_model_exclude_unset=True)
 def get_earnings(tickers: TickerList, response: Response):
     return _bulk(tickers, response, "earnings", FUNDAMENTALS, _earnings, {"date": None})
+
+
+@router.get("/history", response_model=HistoryResponse, response_model_exclude_unset=True)
+def get_history(
+    tickers: TickerList,
+    response: Response,
+    range: HistoryRange = Query("1M", description="Growth chart range"),  # noqa: A002
+):
+    """Closing prices per ticker for the portfolio growth chart, oldest first.
+
+    Tickers Yahoo has no history for are left out; the chart prices those at
+    their live price instead.
+    """
+    policy = PRICES if range in ("1D", "1W") else TECHNICALS
+    return _bulk(tickers, response, f"history:{range}", policy, _history_fetcher(range), _SKIP)

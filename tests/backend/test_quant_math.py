@@ -151,9 +151,39 @@ def test_valuation_prices_each_ttm_window_at_its_last_quarter(client, monkeypatc
     # -> P/E 25, 20, 16.67 at a flat $100 -> median 20. The blank 2024-12-31
     # quarter must not produce a 3-quarter "TTM" window.
     assert body["historical_median_pe"] == 20.0
-    # forward P/E 28.5 vs 20 -> +42.5% -> Heavy Premium (>= +25%)
-    assert body["discount_pct"] == pytest.approx(0.425)
-    assert body["valuation_flag"] == "Heavy Premium"
+    assert body["history_points"] == 3
+    # like with like: today's $100 / latest TTM EPS 6 = 16.67 trailing P/E
+    # (not the 28.5 forward P/E) -> (16.67 - 20) / 20 = -16.7% -> Fair Value
+    assert body["current_pe"] == 16.67
+    assert body["discount_pct"] == pytest.approx(-1 / 6, abs=1e-4)
+    assert body["valuation_flag"] == "Fair Value"
+
+
+def test_valuation_gives_no_verdict_from_a_single_past_quarter(client, monkeypatch):
+    quarters = pd.to_datetime(["2025-09-30", "2025-12-31", "2026-03-31", "2026-06-30"])
+    q_income = pd.DataFrame([[1.0, 1.0, 1.0, 1.0]], index=["Diluted EPS"], columns=quarters)
+    monkeypatch.setattr(FakeTicker, "quarterly_income_stmt", q_income)
+    body = client.get("/api/valuation/AAPL").json()
+    # one TTM window -> one past P/E: not a median, so no badge
+    assert body["history_points"] == 1
+    assert body["historical_median_pe"] is None
+    assert body["valuation_flag"] is None
+
+
+# ── /api/history (portfolio growth chart) ────────────────────────────────────
+
+
+def test_history_returns_closes_per_ticker_oldest_first(client):
+    body = client.get("/api/history?tickers=aapl,BROKEN&range=1M").json()
+    assert list(body) == ["AAPL"]  # BROKEN has no history and is left out
+    points = body["AAPL"]
+    assert len(points) == 21
+    assert points[0]["t"] < points[-1]["t"]
+    assert {"t", "c"} <= set(points[0])
+
+
+def test_history_rejects_an_unknown_range(client):
+    assert client.get("/api/history?tickers=AAPL&range=5Y").status_code == 422
 
 
 # ── Fear & Greed RSI ─────────────────────────────────────────────────────────

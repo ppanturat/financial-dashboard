@@ -6,6 +6,8 @@
 import type {
   EtfHolding,
   Financials,
+  HistoryPoint,
+  HistoryRange,
   Macro,
   NewsItem,
   SearchQuote,
@@ -46,6 +48,11 @@ export const api = {
   earnings: (tickers: string, signal?: AbortSignal) =>
     get<Record<string, { date: string | null }>>(
       `/earnings?tickers=${encodeURIComponent(tickers)}`,
+      signal,
+    ),
+  history: (tickers: string, range: HistoryRange, signal?: AbortSignal) =>
+    get<Record<string, HistoryPoint[]>>(
+      `/history?tickers=${encodeURIComponent(tickers)}&range=${range}`,
       signal,
     ),
   financials: (ticker: string, signal?: AbortSignal) =>

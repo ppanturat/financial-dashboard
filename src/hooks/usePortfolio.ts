@@ -151,11 +151,16 @@ export function usePortfolio(session: Session | null) {
     ticker: string,
     amount: number,
     buyPrice: number,
+    realized = 0,
   ) => {
     if (!activePortfolioId) return
 
     if (id) {
-      await supabase.from('portfolio_holdings').update({ amount, buy_price: buyPrice }).eq('id', id)
+      const { error } = await supabase
+        .from('portfolio_holdings')
+        .update({ amount, buy_price: buyPrice })
+        .eq('id', id)
+      if (!error && realized) await recordRealized(activePortfolioId, realized)
     } else {
       await supabase.from('portfolio_holdings').insert([
         {
@@ -168,6 +173,23 @@ export function usePortfolio(session: Session | null) {
       ])
     }
     loadHoldings()
+  }
+
+  // adds a sale's profit to the portfolio's running total. Kept apart from the
+  // holding update so a sale still saves if the realized_pnl migration
+  // hasn't been applied yet.
+  const recordRealized = async (folderId: number, amount: number) => {
+    const { data, error } = await supabase.rpc('record_realized_pnl', {
+      p_folder_id: folderId,
+      p_amount: amount,
+    })
+    if (error) {
+      console.warn('could not record realized P/L:', error.message)
+      return
+    }
+    setPortfolioFolders((f) =>
+      f.map((x) => (x.id === folderId ? { ...x, realized_pnl: Number(data) } : x)),
+    )
   }
 
   const removeHolding = async (id: number) => {

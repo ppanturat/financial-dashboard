@@ -57,6 +57,7 @@ SNAPSHOT_CASES = [
     ("bulk_prices", "/api/bulk_prices?tickers=AAPL,VOO,BROKEN"),
     ("bulk_sectors", "/api/bulk_sectors?tickers=AAPL,VOO,BROKEN"),
     ("earnings", "/api/earnings?tickers=AAPL,VOO,BROKEN"),
+    ("history", "/api/history?tickers=AAPL,NVDA,BROKEN&range=1M"),
     ("etf_holdings", "/api/etf-holdings/VOO"),
     ("etf_holdings_broken", "/api/etf-holdings/BROKEN"),
     ("technicals", "/api/technicals/AAPL"),
