@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { TIMEFRAMES } from '../lib/constants'
 import { getStockSegments, getSegmentStyle, fetchFallbackSegment } from '../lib/stockSegments'
 import { api } from '../lib/api'
@@ -12,19 +12,13 @@ export function PriceRow({
   onTimeframeChange,
 }) {
   const baseSegments = getStockSegments(ticker, isEtf)
-  const [fallback, setFallback] = useState(null) // { ticker, tags } once the async lookup resolves
+  // a looked-up sector badge for tickers missing from the built-in map
+  const { data: fallbackTags } = useQuery({
+    queryKey: ['sectorTags', ticker, Boolean(isEtf)],
+    queryFn: () => fetchFallbackSegment(ticker, isEtf, api),
+  })
 
-  useEffect(() => {
-    let cancelled = false
-    fetchFallbackSegment(ticker, isEtf, api).then((tags) => {
-      if (!cancelled && tags?.length) setFallback({ ticker, tags })
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [ticker, isEtf])
-
-  const segments = fallback?.ticker === ticker ? fallback.tags : baseSegments
+  const segments = fallbackTags?.length ? fallbackTags : baseSegments
 
   return (
     <div className="price-row">
