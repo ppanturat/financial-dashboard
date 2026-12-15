@@ -328,6 +328,7 @@ export default function App() {
                 loadingHoldings={loadingHoldings}
                 marketFolders={folders}
                 saveHolding={saveHolding}
+                realizedPnl={portfolioFolders.find((f) => f.id === activePortfolioId)?.realized_pnl}
                 removeHolding={removeHolding}
                 openConfirmModal={confirm}
               />

@@ -89,3 +89,22 @@ describe('generateMetricsSummary', () => {
     expect(generateMetricsSummary({ forward_pe: v }).items[3].result.label).toBe(label)
   })
 })
+
+describe('loss-making companies', () => {
+  const base = { war_chest_ratio: 2, fcf: 2e9, gross_margin: 0.55, revenue_yoy: 0.2 }
+
+  it('scores valuation as Loss-Making when there is no P/E and the net margin is negative', () => {
+    const s = generateMetricsSummary({ ...base, forward_pe: null, net_margin: -0.1 })
+    const valuation = s.items.find((i) => i.key === 'forward_pe').result
+    expect(valuation.label).toBe('Loss-Making')
+    // weights .15/.25/.25/.15/.20 on 80/75/82/20/75 -> 69.25 -> 69
+    expect(s.score).toBe(69)
+  })
+
+  it('leaves a profitable company without a forward P/E unscored on valuation', () => {
+    const s = generateMetricsSummary({ ...base, forward_pe: null, net_margin: 0.1 })
+    expect(s.items.find((i) => i.key === 'forward_pe').result).toBeNull()
+    // (80*.15 + 75*.25 + 82*.25 + 75*.20) / .85 = 66.25 / .85 = 77.94 -> 78
+    expect(s.score).toBe(78)
+  })
+})

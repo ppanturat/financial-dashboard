@@ -1,6 +1,6 @@
 // quantitative assessment engine
 
-import { generateMetricsSummary, VERDICT_HEX } from '../lib/metricsSummary'
+import { generateMetricsSummary, isLossMaking, VERDICT_HEX } from '../lib/metricsSummary'
 import type { EtfHolding, Metrics } from '../types/api'
 import {
   Building2,
@@ -160,6 +160,15 @@ function runFundamentalSweep(metrics: Partial<Metrics> | null | undefined = {}) 
         text: `A hyper-extended forward P/E of ${pe.toFixed(1)}x prices in absolute operational perfection. The stock completely lacks a fundamental valuation floor, rendering it profoundly vulnerable to macro shocks or momentum unwinds.`,
       })
     }
+  }
+
+  if (pe == null && isLossMaking(metrics)) {
+    bearCount++
+    sweep.push({
+      title: 'Valuation Profile',
+      type: 'Bear',
+      text: `The company is currently unprofitable (net margin ${((metrics?.net_margin ?? 0) * 100).toFixed(1)}%), so there is no meaningful P/E to anchor the valuation. The price rests entirely on future profitability that has yet to materialise.`,
+    })
   }
 
   // 5. growth velocity (revenue YoY)

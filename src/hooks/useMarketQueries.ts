@@ -1,11 +1,13 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { api } from '../lib/api'
+import type { HistoryRange } from '../types/api'
 
 export const marketKeys = {
   stockNews: (ticker: string) => ['stockNews', ticker] as const,
   valuation: (ticker: string) => ['valuation', ticker] as const,
   macro: ['macro'] as const,
   bulkPrices: (tickers: string) => ['bulkPrices', tickers] as const,
+  history: (tickers: string, range: HistoryRange) => ['history', tickers, range] as const,
 }
 
 /** latest prices for a comma-separated ticker list, shared by every portfolio view */
@@ -35,5 +37,14 @@ export function useMacro() {
   return useQuery({
     queryKey: marketKeys.macro,
     queryFn: ({ signal }) => api.macro(signal),
+  })
+}
+
+/** closing prices per ticker for the portfolio growth chart */
+export function usePriceHistory(tickers: string, range: HistoryRange) {
+  return useQuery({
+    queryKey: marketKeys.history(tickers, range),
+    queryFn: ({ signal }) => api.history(tickers, range, signal),
+    enabled: !!tickers,
   })
 }

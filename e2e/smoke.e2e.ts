@@ -69,6 +69,8 @@ test('portfolio shows holdings with live P&L', async ({ page }) => {
   await page.goto('/portfolio')
   await expect(page.getByText('Total Balance')).toBeVisible()
   await expect(page.getByText('AAPL').filter({ visible: true }).first()).toBeVisible()
+  // the growth chart is drawn from /api/history closes, not a generated line
+  await expect(page.getByText('Current holdings valued at past closing prices.')).toBeVisible()
   expect(errors).toEqual([])
 })
 

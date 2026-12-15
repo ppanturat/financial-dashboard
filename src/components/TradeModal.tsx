@@ -6,6 +6,7 @@
 import { useState, useEffect, type CSSProperties } from 'react'
 import { X } from 'lucide-react'
 import type { Holding } from '../types/db'
+import { applyTrade } from '../lib/portfolioHistory'
 
 function fmt(v: string | number | null | undefined) {
   return (
@@ -22,7 +23,7 @@ interface TradeModalProps {
   holding: Holding | null | undefined
   livePrice: number | null
   onClose: () => void
-  onSave: (id: number, ticker: string, amount: number, buyPrice: number) => void
+  onSave: (id: number, ticker: string, amount: number, buyPrice: number, realized?: number) => void
 }
 
 export function TradeModal({ isOpen, holding, livePrice, onClose, onSave }: TradeModalProps) {
@@ -58,16 +59,14 @@ export function TradeModal({ isOpen, holding, livePrice, onClose, onSave }: Trad
   const tradePrice = parseFloat(price) || 0
   const totalTrade = tradeShares * tradePrice
 
-  // preview calculations
-  let newShares = existingShares,
-    newAvg = existingAvg
-  if (side === 'buy' && tradeShares > 0 && tradePrice > 0) {
-    newShares = existingShares + tradeShares
-    newAvg = (existingShares * existingAvg + tradeShares * tradePrice) / newShares
-  } else if (side === 'sell' && tradeShares > 0) {
-    newShares = existingShares - tradeShares
-    newAvg = existingAvg // cost basis unchanged on sells
-  }
+  // preview calculations: buys blend into the average cost; sells keep it and
+  // lock in (sell price - average cost) x shares as realized P/L
+  const valid = tradeShares > 0 && (side === 'sell' || tradePrice > 0)
+  const after = valid
+    ? applyTrade(existingShares, existingAvg, side, tradeShares, tradePrice)
+    : { shares: existingShares, avgCost: existingAvg, realized: 0 }
+  const newShares = after.shares
+  const newAvg = after.avgCost
 
   const handleExecute = () => {
     setError('')
@@ -75,7 +74,8 @@ export function TradeModal({ isOpen, holding, livePrice, onClose, onSave }: Trad
       setError('Enter a valid share amount.')
       return
     }
-    if (side === 'buy' && (!tradePrice || tradePrice <= 0)) {
+    // a sale needs its price too, to work out the realized P/L
+    if (!tradePrice || tradePrice <= 0) {
       setError('Enter a valid price.')
       return
     }
@@ -85,9 +85,7 @@ export function TradeModal({ isOpen, holding, livePrice, onClose, onSave }: Trad
     }
 
     // calls saveHolding(id, ticker, newAmount, newAvgCost)
-    const finalShares = Math.max(0, newShares)
-    const finalAvg = side === 'sell' ? existingAvg : newAvg
-    onSave(holding.id, holding.ticker, finalShares, finalAvg)
+    onSave(holding.id, holding.ticker, newShares, newAvg, after.realized)
     onClose()
   }
 
@@ -316,37 +314,35 @@ export function TradeModal({ isOpen, holding, livePrice, onClose, onSave }: Trad
               onBlur={(e) => (e.target.style.borderColor = 'var(--border-md)')}
             />
           </div>
-          {isBuy && (
-            <div>
-              <label
-                style={{
-                  fontSize: 'var(--fs-xs)',
-                  fontWeight: 700,
-                  color: 'var(--muted)',
-                  textTransform: 'uppercase',
-                  letterSpacing: '.08em',
-                  display: 'block',
-                  marginBottom: 6,
-                }}
-              >
-                Price per Share ($)
-              </label>
-              <input
-                type="number"
-                min="0"
-                step="any"
-                value={price}
-                onChange={(e) => {
-                  setPrice(e.target.value)
-                  setError('')
-                }}
-                placeholder="0.00"
-                style={inputStyle}
-                onFocus={(e) => (e.target.style.borderColor = accent)}
-                onBlur={(e) => (e.target.style.borderColor = 'var(--border-md)')}
-              />
-            </div>
-          )}
+          <div>
+            <label
+              style={{
+                fontSize: 'var(--fs-xs)',
+                fontWeight: 700,
+                color: 'var(--muted)',
+                textTransform: 'uppercase',
+                letterSpacing: '.08em',
+                display: 'block',
+                marginBottom: 6,
+              }}
+            >
+              {isBuy ? 'Price per Share ($)' : 'Sale Price per Share ($)'}
+            </label>
+            <input
+              type="number"
+              min="0"
+              step="any"
+              value={price}
+              onChange={(e) => {
+                setPrice(e.target.value)
+                setError('')
+              }}
+              placeholder="0.00"
+              style={inputStyle}
+              onFocus={(e) => (e.target.style.borderColor = accent)}
+              onBlur={(e) => (e.target.style.borderColor = 'var(--border-md)')}
+            />
+          </div>
         </div>
 
         {/* Preview */}
@@ -401,6 +397,24 @@ export function TradeModal({ isOpen, holding, livePrice, onClose, onSave }: Trad
                   {newShares.toFixed(4)}
                 </div>
               </div>
+              {!isBuy && tradeShares > 0 && tradePrice > 0 && (
+                <div>
+                  <div style={{ fontSize: 'var(--fs-2xs)', color: 'var(--faint)' }}>
+                    Realized P/L
+                  </div>
+                  <div
+                    style={{
+                      fontFamily: 'var(--font-body)',
+                      fontSize: 'var(--fs-md)',
+                      fontWeight: 700,
+                      color: after.realized >= 0 ? 'var(--green)' : 'var(--red)',
+                    }}
+                  >
+                    {after.realized >= 0 ? '+' : '-'}
+                    {fmt(Math.abs(after.realized))}
+                  </div>
+                </div>
+              )}
               {isBuy && (
                 <div>
                   <div style={{ fontSize: 'var(--fs-2xs)', color: 'var(--faint)' }}>

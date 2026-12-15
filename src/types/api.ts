@@ -134,11 +134,23 @@ export interface NewsItem {
 export interface Valuation {
   ticker: string
   current_forward_pe?: number | null
+  /** today's price / latest trailing-12-month EPS */
+  current_pe?: number | null
+  /** past quarter-end trailing P/Es behind historical_median_pe */
+  history_points?: number | null
   historical_median_pe?: number | null
   discount_pct?: number | null
   valuation_flag?: 'Deep Discount' | 'Heavy Premium' | 'Fair Value' | null
   error?: string
 }
+
+/** closing prices for the portfolio growth chart, oldest first */
+export interface HistoryPoint {
+  t: string
+  c: number
+}
+
+export type HistoryRange = '1D' | '1W' | '1M' | '3M' | '1Y'
 
 export interface Macro {
   ticker?: string

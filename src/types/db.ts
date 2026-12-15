@@ -26,6 +26,8 @@ export interface PortfolioFolder {
   name: string
   is_public: boolean | null
   created_at: string | null
+  /** profit locked in by sales (migration 20261216000000); absent before it runs */
+  realized_pnl?: number | null
 }
 
 export interface Holding {

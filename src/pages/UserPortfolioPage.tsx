@@ -213,6 +213,11 @@ export function UserPortfolioPage({ user, feed, feedHoldings, onBack }: UserPort
       <GrowthChart
         costBasis={totalCostBasis}
         currentValue={totalValue}
+        positions={pieDataWithPct.map((h) => ({
+          ticker: h.ticker,
+          amount: parseFloat(String(h.amount)) || 0,
+          fallbackPrice: h.livePrice,
+        }))}
         defaultCurrency={currency}
         thbRate={thbRate}
       />

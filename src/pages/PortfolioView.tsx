@@ -23,6 +23,9 @@ import { fetchThbRate, fmtCurrency as fmt } from '../lib/formatters'
 import { CHART_COLORS as COLORS } from '../lib/constants'
 import { ArrowLeftRight, Pencil, X } from 'lucide-react'
 import type { Holding, WatchlistFolder } from '../types/db'
+import type { HistoryRange } from '../types/api'
+import { usePriceHistory } from '../hooks/useMarketQueries'
+import { buildPortfolioSeries, type SeriesHolding } from '../lib/portfolioHistory'
 
 /** a holding with live price, value and P&L worked out, as the portfolio views show it */
 export interface EnrichedHolding extends Holding {
@@ -262,57 +265,7 @@ export function PieLegend({ data }: { data: { ticker: string; pct: number }[] })
   )
 }
 
-interface RangeConfig {
-  points: number
-  labelFn: (i: number) => string
-  noise: number
-  drift: number
-}
-
-type Range = '1D' | '1W' | '1M' | '3M' | '1Y'
-
-const RANGE_CONFIG: Record<Range, RangeConfig> = {
-  '1D': { points: 24, labelFn: (i) => (i % 6 === 0 ? `${i}h` : ''), noise: 0.003, drift: 0.008 },
-  '1W': {
-    points: 7,
-    labelFn: (i) => ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][i],
-    noise: 0.008,
-    drift: 0.02,
-  },
-  '1M': {
-    points: 30,
-    labelFn: (i) => (i % 7 === 0 ? `Day ${i + 1}` : ''),
-    noise: 0.012,
-    drift: 0.05,
-  },
-  '3M': { points: 13, labelFn: (i) => `W${i + 1}`, noise: 0.018, drift: 0.1 },
-  '1Y': {
-    points: 12,
-    labelFn: (i) =>
-      ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][i],
-    noise: 0.025,
-    drift: 0.15,
-  },
-}
-
-function buildGrowthData(costBasis: number, currentValue: number, range: Range) {
-  if (costBasis <= 0) return []
-  const { points, labelFn, noise } = RANGE_CONFIG[range]
-  const totalGain = currentValue / costBasis - 1
-  let seed = Math.floor(costBasis) % 9999
-  const rng = () => {
-    seed = (seed * 1664525 + 1013904223) & 0xffffffff
-    return (seed >>> 0) / 0xffffffff
-  }
-  const values = [costBasis]
-  for (let i = 1; i < points; i++) {
-    const t = i / (points - 1)
-    const trend = costBasis * (1 + totalGain * Math.pow(t, 1.3))
-    values.push(Math.max(0, trend + (rng() - 0.5) * 2 * noise * costBasis))
-  }
-  values[values.length - 1] = currentValue
-  return values.map((v, i) => ({ label: labelFn(i), value: parseFloat(v.toFixed(2)) }))
-}
+const RANGES: HistoryRange[] = ['1D', '1W', '1M', '3M', '1Y']
 
 const MONTH_LABELS = [
   'Jan',
@@ -444,6 +397,10 @@ function StatPill({
 interface GrowthChartProps {
   costBasis: number
   currentValue: number
+  /** current positions, priced at past closes to draw the line */
+  positions: SeriesHolding[]
+  /** profit already locked in by sales; hidden when unknown */
+  realizedPnl?: number | null
   defaultCurrency: string
   thbRate: number
 }
@@ -451,22 +408,38 @@ interface GrowthChartProps {
 export function GrowthChart({
   costBasis,
   currentValue,
+  positions,
+  realizedPnl,
   defaultCurrency,
   thbRate,
 }: GrowthChartProps) {
-  const [range, setRange] = useState<Range>('1M')
+  const [range, setRange] = useState<HistoryRange>('1M')
   const [currency, setCurrency] = useState<string>(defaultCurrency || 'USD')
   const symb = currency === 'THB' ? '฿' : '$'
+  const rate = currency === 'THB' ? thbRate : 1
+  const tickers = [...new Set(positions.filter((p) => p.amount > 0).map((p) => p.ticker))]
+    .map((t) => t.toUpperCase())
+    .sort()
+    .join(',')
+  const history = usePriceHistory(tickers, range)
+  // values come back in USD; convert so the line, axis and cost line agree
   const data = useMemo(
-    () => buildGrowthData(costBasis, currentValue, range),
-    [costBasis, currentValue, range],
+    () =>
+      buildPortfolioSeries(positions, history.data, range).map((p) => ({
+        ...p,
+        value: p.value * rate,
+      })),
+    [positions, history.data, range, rate],
   )
   const pnl = currentValue - costBasis
   const pnlPct = costBasis > 0 ? (pnl / costBasis) * 100 : 0
   const isUp = pnl >= 0
   const lineColor = isUp ? '#16a34a' : '#dc2626'
   const gradId = isUp ? 'growthGradGreen' : 'growthGradRed'
-  const displayedCost = currency === 'THB' ? costBasis * thbRate : costBasis
+  const displayedCost = costBasis * rate
+  // Postgres numerics can arrive as strings
+  const realized = realizedPnl == null ? null : Number(realizedPnl)
+  const realizedUp = (realized ?? 0) >= 0
 
   return (
     <div className="chart-card">
@@ -518,7 +491,7 @@ export function GrowthChart({
               border: '1px solid var(--border-md)',
             }}
           >
-            {(Object.keys(RANGE_CONFIG) as Range[]).map((r) => (
+            {RANGES.map((r) => (
               <RangeButton key={r} label={r} active={range === r} onClick={() => setRange(r)} />
             ))}
           </div>
@@ -538,6 +511,13 @@ export function GrowthChart({
           value={`${isUp ? '+' : ''}${pnlPct.toFixed(2)}%`}
           highlight={isUp ? 'var(--green)' : 'var(--red)'}
         />
+        {realized != null && Number.isFinite(realized) && (
+          <StatPill
+            label="Realized P/L"
+            value={`${realizedUp ? '+' : '-'}${fmt(Math.abs(realized), currency, thbRate)}`}
+            highlight={realizedUp ? 'var(--green)' : 'var(--red)'}
+          />
+        )}
       </div>
       {data.length > 0 ? (
         <ResponsiveContainer width="100%" height={200}>
@@ -565,7 +545,7 @@ export function GrowthChart({
               domain={['auto', 'auto']}
             />
             <LineTooltip
-              formatter={(v) => [fmt(v as number, currency, thbRate), 'Portfolio Value']}
+              formatter={(v) => [fmt((v as number) / rate, currency, thbRate), 'Portfolio Value']}
               contentStyle={{
                 background: 'var(--surface)',
                 border: '1px solid var(--border-md)',
@@ -596,7 +576,18 @@ export function GrowthChart({
           </AreaChart>
         </ResponsiveContainer>
       ) : (
-        <div className="chart-empty">Add holdings to see growth chart.</div>
+        <div className="chart-empty">
+          {!tickers
+            ? 'Add holdings to see growth chart.'
+            : history.isPending
+              ? 'Loading price history…'
+              : 'Price history is unavailable right now.'}
+        </div>
+      )}
+      {data.length > 0 && (
+        <p style={{ margin: '6px 8px 0', fontSize: 'var(--fs-2xs)', color: 'var(--faint)' }}>
+          Current holdings valued at past closing prices.
+        </p>
       )}
     </div>
   )
@@ -851,7 +842,10 @@ interface PortfolioViewProps {
     ticker: string,
     amount: number,
     buyPrice: number,
+    realized?: number,
   ) => void
+  /** the portfolio's realized P/L; undefined before the DB column exists */
+  realizedPnl?: number | null
   removeHolding: (id: number) => void
   openConfirmModal: (title: string, message: string, onConfirm: () => void) => void
 }
@@ -863,6 +857,7 @@ export function PortfolioView({
   loadingHoldings,
   marketFolders,
   saveHolding,
+  realizedPnl,
   removeHolding,
   openConfirmModal,
 }: PortfolioViewProps) {
@@ -916,6 +911,12 @@ export function PortfolioView({
   const pieDataWithPct = pieData.map((h) => ({
     ...h,
     pct: totalPortfolioValue > 0 ? (h.currentValue / totalPortfolioValue) * 100 : 0,
+  }))
+
+  const positions = pieData.map((h) => ({
+    ticker: h.ticker,
+    amount: parseFloat(String(h.amount)) || 0,
+    fallbackPrice: h.livePrice,
   }))
 
   const totalPnL = totalPortfolioValue - totalCostBasis
@@ -1088,6 +1089,8 @@ export function PortfolioView({
       <GrowthChart
         costBasis={totalCostBasis}
         currentValue={totalPortfolioValue}
+        positions={positions}
+        realizedPnl={realizedPnl}
         defaultCurrency={currency}
         thbRate={thbRate}
       />

@@ -454,6 +454,17 @@ function buildVerdict(score: number, scores: MaybeScore[]): Verdict {
   }
 }
 
+/**
+ * Yahoo leaves out a negative P/E, so a company losing money would otherwise
+ * just have no valuation score and be averaged over its other four metrics.
+ * With no forward P/E and a negative net margin, treat it as loss-making.
+ */
+export function isLossMaking(metrics: Partial<Metrics> | null | undefined): boolean {
+  if (!metrics) return false
+  const nm = metrics.net_margin
+  return metrics.forward_pe == null && nm != null && nm < 0
+}
+
 export function generateMetricsSummary(
   metrics: Partial<Metrics> | null | undefined,
 ): MetricsSummary | null {
@@ -462,7 +473,7 @@ export function generateMetricsSummary(
   const warChest = scoreWarChest(metrics.war_chest_ratio)
   const fcf = scoreFcf(metrics.fcf)
   const margin = scoreGrossMargin(metrics.gross_margin)
-  const pe = scoreForwardPE(metrics.forward_pe)
+  const pe = scoreForwardPE(isLossMaking(metrics) ? -1 : metrics.forward_pe)
   const growth = scoreRevenueYoY(metrics.revenue_yoy)
 
   const scores = [warChest, fcf, margin, pe, growth]
