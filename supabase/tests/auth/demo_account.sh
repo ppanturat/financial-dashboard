@@ -23,6 +23,17 @@ curl -s -o /dev/null "$api/auth/v1/admin/users" \
   -H 'Content-Type: application/json' \
   -d '{"email":"real-e2e@test.local","password":"real-password-1","email_confirm":true,"user_metadata":{"username":"real_e2e"}}'
 
+# Production has foreign keys from watchlist/holding tickers to global_metrics
+# that the migrations don't create. Mirror them here and start from an empty
+# ticker list, so the seed has to fill global_metrics first.
+db=$(jq -r '.DB_URL' <<<"$status_json")
+psql "$db" -q <<'SQL'
+delete from public.global_metrics;
+alter table public.portfolio_items drop constraint if exists portfolio_items_ticker_fkey;
+alter table public.portfolio_items add constraint portfolio_items_ticker_fkey
+  foreign key (ticker) references public.global_metrics(ticker);
+SQL
+
 python3 scripts/seed_demo.py
 python3 scripts/seed_demo.py   # second run = nightly reset, must be idempotent
 
