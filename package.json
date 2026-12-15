@@ -3,6 +3,9 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -12,8 +15,8 @@
     "format:check": "prettier --check . && ruff format --check .",
     "test": "vitest run",
     "typecheck": "tsc && tsc -p e2e",
-    "e2e": "playwright test",
-    "screenshots": "SCREENSHOTS=1 playwright test screenshots --project desktop"
+    "e2e": "playwright test -c e2e",
+    "screenshots": "SCREENSHOTS=1 playwright test -c e2e screenshots --project desktop"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

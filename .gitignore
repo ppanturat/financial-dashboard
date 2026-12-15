@@ -34,3 +34,7 @@ src.zip
 # Playwright
 test-results/
 playwright-report/
+
+# Python tool caches
+.pytest_cache/
+.ruff_cache/

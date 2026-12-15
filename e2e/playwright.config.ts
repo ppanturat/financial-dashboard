@@ -1,11 +1,13 @@
 import { defineConfig, devices } from '@playwright/test'
-import { FAKE_SUPABASE_URL } from './e2e/fakeBackend'
+import { FAKE_SUPABASE_URL } from './fakeBackend'
 
 const PORT = 4173
 
 export default defineConfig({
-  testDir: 'e2e',
+  testDir: '.',
   testMatch: '**/*.e2e.ts',
+  // keep results at the repo root (gitignored, uploaded by CI on failure)
+  outputDir: '../test-results',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
@@ -20,6 +22,7 @@ export default defineConfig({
   ],
   // builds the real app against the fake Supabase URL, then serves the bundle
   webServer: {
+    cwd: '..',
     command: `npm run build && npx vite preview --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
