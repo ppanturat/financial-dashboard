@@ -60,18 +60,15 @@ export const formatXAxis = (tickItem, timeframe) => {
 export const formatTooltipLabel = (label) => {
   if (!label) return ''
   return new Date(label).toLocaleDateString('en-GB', {
-    day: 'numeric', month: 'short', year: 'numeric',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
   })
 }
 
 export const cleanDescription = (raw = '') => {
   // strip everything from the first ellipsis or truncation marker onward
-  let s = raw
-    .split('...')[0]
-    .split('\u2026')[0]
-    .split('Read more')[0]
-    .split('&#8230;')[0]
-    .trim()
+  let s = raw.split('...')[0].split('\u2026')[0].split('Read more')[0].split('&#8230;')[0].trim()
 
   // cut at the last clean sentence boundary — never leave a dangling fragment
   const last = Math.max(s.lastIndexOf('.'), s.lastIndexOf('!'), s.lastIndexOf('?'))
@@ -84,14 +81,22 @@ export async function fetchThbRate() {
     const res = await fetch('https://open.er-api.com/v6/latest/USD')
     const data = await res.json()
     return data.rates?.THB ?? 34.5
-  } catch { return 34.5 }
+  } catch {
+    return 34.5
+  }
 }
 
 // formats a dollar amount in either USD or THB
 export function fmtCurrency(val, currency, thbRate) {
   const num = parseFloat(val) || 0
   if (currency === 'THB') {
-    return '฿' + (num * thbRate).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+    return (
+      '฿' +
+      (num * thbRate).toLocaleString('th-TH', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      })
+    )
   }
   return '$' + num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 }

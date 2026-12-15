@@ -6,19 +6,37 @@ import { fmt, getMetricColor } from '../lib/formatters'
 function ScaleBar({ scale }) {
   if (!scale) return null
   // parse the scale string into segments
-  const segments = scale.split('·').map(s => s.trim()).filter(Boolean)
+  const segments = scale
+    .split('·')
+    .map((s) => s.trim())
+    .filter(Boolean)
   return (
     <div style={{ marginTop: 10 }}>
-      <div style={{ fontSize: 11, fontWeight: 700, color: 'rgba(255,255,255,0.45)', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 6 }}>
+      <div
+        style={{
+          fontSize: 11,
+          fontWeight: 700,
+          color: 'rgba(255,255,255,0.45)',
+          textTransform: 'uppercase',
+          letterSpacing: '0.07em',
+          marginBottom: 6,
+        }}
+      >
         Scale
       </div>
       {segments.map((seg, i) => (
-        <div key={i} style={{
-          fontSize: 12, color: 'rgba(255,255,255,0.65)',
-          fontFamily: "var(--font-body),monospace",
-          lineHeight: 1.5, marginBottom: 2,
-          paddingLeft: 8, borderLeft: `2px solid rgba(255,255,255,${0.1 + (i / segments.length) * 0.3})`,
-        }}>
+        <div
+          key={i}
+          style={{
+            fontSize: 12,
+            color: 'rgba(255,255,255,0.65)',
+            fontFamily: 'var(--font-body),monospace',
+            lineHeight: 1.5,
+            marginBottom: 2,
+            paddingLeft: 8,
+            borderLeft: `2px solid rgba(255,255,255,${0.1 + (i / segments.length) * 0.3})`,
+          }}
+        >
           {seg}
         </div>
       ))}
@@ -59,7 +77,7 @@ function MetricCard({ def, value, isEtf, loading, tooltipOpen, onToggleTip }) {
       if (naturalLeft < edgePadding) {
         shift = edgePadding - naturalLeft
       } else if (naturalRight > viewportWidth - edgePadding) {
-        shift = (viewportWidth - edgePadding) - naturalRight
+        shift = viewportWidth - edgePadding - naturalRight
       }
       setTooltipShiftX(shift)
     }
@@ -75,14 +93,13 @@ function MetricCard({ def, value, isEtf, loading, tooltipOpen, onToggleTip }) {
   const arrowShiftX = Math.max(-90, Math.min(90, -tooltipShiftX))
 
   return (
-    <div
-      ref={cardElRef}
-      className={`metric-card ${color}`}
-      style={{ position: 'relative' }}
-    >
+    <div ref={cardElRef} className={`metric-card ${color}`} style={{ position: 'relative' }}>
       {/* Label row */}
       <div className="metric-top">
-        <span className="metric-label" style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.04em' }}>
+        <span
+          className="metric-label"
+          style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.04em' }}
+        >
           {def.label}
         </span>
 
@@ -90,29 +107,54 @@ function MetricCard({ def, value, isEtf, loading, tooltipOpen, onToggleTip }) {
         {!isEtf && (
           <button
             className="metric-info-btn"
-            onClick={e => { e.stopPropagation(); onToggleTip(def.key) }}
+            onClick={(e) => {
+              e.stopPropagation()
+              onToggleTip(def.key)
+            }}
             aria-label={`Info about ${def.label}`}
             style={{
-              width: 22, height: 22, borderRadius: '50%',
+              width: 22,
+              height: 22,
+              borderRadius: '50%',
               background: tooltipOpen === def.key ? 'rgba(0,0,0,0.12)' : 'rgba(0,0,0,0.05)',
               border: '1px solid rgba(0,0,0,0.12)',
-              fontSize: 11, fontWeight: 700, color: tooltipOpen === def.key ? 'var(--text)' : 'var(--faint)',
-              cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
-              flexShrink: 0, fontFamily: 'serif',
+              fontSize: 11,
+              fontWeight: 700,
+              color: tooltipOpen === def.key ? 'var(--text)' : 'var(--faint)',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+              fontFamily: 'serif',
               transition: 'background .12s, color .12s',
             }}
-          >i</button>
+          >
+            i
+          </button>
         )}
       </div>
 
       {/* Value */}
-      <div className="metric-value" style={{ fontSize: 22, fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.1, marginTop: 4 }}>
-        {loading
-          ? <span className="skeleton-val">—</span>
-          : isEtf
-            ? <span className="skeleton-val" style={{ fontSize: 14 }}>N/A</span>
-            : fmt(value, def.type)
-        }
+      <div
+        className="metric-value"
+        style={{
+          fontSize: 22,
+          fontWeight: 600,
+          letterSpacing: '-0.02em',
+          lineHeight: 1.1,
+          marginTop: 4,
+        }}
+      >
+        {loading ? (
+          <span className="skeleton-val">—</span>
+        ) : isEtf ? (
+          <span className="skeleton-val" style={{ fontSize: 14 }}>
+            N/A
+          </span>
+        ) : (
+          fmt(value, def.type)
+        )}
       </div>
 
       {/* Tooltip */}
@@ -137,12 +179,18 @@ function MetricCard({ def, value, isEtf, loading, tooltipOpen, onToggleTip }) {
         >
           {/* Arrow — shifted opposite the tooltip box so it stays visually
               anchored over the card even when the box itself is clamped */}
-          <div style={{
-            position: 'absolute', top: -5, left: '50%',
-            transform: `translateX(calc(-50% + ${arrowShiftX}px))`,
-            width: 10, height: 10, background: '#111',
-            clipPath: 'polygon(50% 0%, 0% 100%, 100% 100%)',
-          }} />
+          <div
+            style={{
+              position: 'absolute',
+              top: -5,
+              left: '50%',
+              transform: `translateX(calc(-50% + ${arrowShiftX}px))`,
+              width: 10,
+              height: 10,
+              background: '#111',
+              clipPath: 'polygon(50% 0%, 0% 100%, 100% 100%)',
+            }}
+          />
 
           <div style={{ fontSize: 13, fontWeight: 700, color: '#fff', marginBottom: 6 }}>
             {def.label}
@@ -160,13 +208,13 @@ function MetricCard({ def, value, isEtf, loading, tooltipOpen, onToggleTip }) {
 // main
 export function MetricsGrid({ metrics, isEtf, loading }) {
   const [tooltipOpen, setTooltipOpen] = useState(null)
-  const [category, setCategory]       = useState('Key')
+  const [category, setCategory] = useState('Key')
   const gridRef = useRef(null)
 
   // close tooltip on outside click
   useEffect(() => {
     if (!tooltipOpen) return
-    const fn = e => {
+    const fn = (e) => {
       if (gridRef.current && !gridRef.current.contains(e.target)) {
         setTooltipOpen(null)
       }
@@ -175,15 +223,21 @@ export function MetricsGrid({ metrics, isEtf, loading }) {
     return () => document.removeEventListener('mousedown', fn)
   }, [tooltipOpen])
 
-  const toggleTip = key => setTooltipOpen(p => p === key ? null : key)
+  const toggleTip = (key) => setTooltipOpen((p) => (p === key ? null : key))
 
-  const categories = ['Key', ...new Set(METRIC_DEFS.map(d => d.category))]
-  const visibleDefs = category === 'Key' ? METRIC_DEFS.filter(d => d.primary) : METRIC_DEFS.filter(d => d.category === category)
+  const categories = ['Key', ...new Set(METRIC_DEFS.map((d) => d.category))]
+  const visibleDefs =
+    category === 'Key'
+      ? METRIC_DEFS.filter((d) => d.primary)
+      : METRIC_DEFS.filter((d) => d.category === category)
 
   return (
     <>
       <div className="section-header">
-        <span className="section-title" style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.1em' }}>
+        <span
+          className="section-title"
+          style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.1em' }}
+        >
           Key Metrics
         </span>
         {isEtf && (
@@ -193,24 +247,30 @@ export function MetricsGrid({ metrics, isEtf, loading }) {
         )}
         {!isEtf && (
           <span style={{ fontSize: 12, color: 'var(--faint)', fontStyle: 'italic' }}>
-            Click <strong style={{ fontFamily: 'serif', fontStyle: 'normal' }}>i</strong> on any metric for explanation &amp; scale
+            Click <strong style={{ fontFamily: 'serif', fontStyle: 'normal' }}>i</strong> on any
+            metric for explanation &amp; scale
           </span>
         )}
       </div>
 
       {!isEtf && (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 14 }}>
-          {categories.map(cat => (
+          {categories.map((cat) => (
             <button
               key={cat}
               onClick={() => setCategory(cat)}
               style={{
-                padding: '7px 16px', borderRadius: 999, cursor: 'pointer',
+                padding: '7px 16px',
+                borderRadius: 999,
+                cursor: 'pointer',
                 border: `1px solid ${category === cat ? 'transparent' : 'var(--border-md)'}`,
                 background: category === cat ? 'var(--accent)' : 'var(--surface-2)',
                 color: category === cat ? '#fff' : 'var(--text)',
-                fontSize: 12, fontWeight: 600, fontFamily: "var(--font-body), sans-serif",
-                transition: 'all .15s', whiteSpace: 'nowrap',
+                fontSize: 12,
+                fontWeight: 600,
+                fontFamily: 'var(--font-body), sans-serif',
+                transition: 'all .15s',
+                whiteSpace: 'nowrap',
               }}
             >
               {cat}
@@ -222,9 +282,13 @@ export function MetricsGrid({ metrics, isEtf, loading }) {
       <div
         ref={gridRef}
         className="metrics-grid"
-        style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 10 }}
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))',
+          gap: 10,
+        }}
       >
-        {visibleDefs.map(def => (
+        {visibleDefs.map((def) => (
           <MetricCard
             key={def.key}
             def={def}

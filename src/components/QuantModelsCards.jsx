@@ -14,52 +14,103 @@ import {
 
 function QuantCard({ badge, title, color, mainValue, mainLabel, text, footnote }) {
   return (
-    <div style={{
-      background:   color + '0d',
-      border:       `1px solid ${color}33`,
-      borderTop:    `3px solid ${color}`,
-      borderRadius: 8,
-      padding:      '14px 16px',
-      display:      'flex',
-      flexDirection:'column',
-      gap:          10,
-      boxSizing:    'border-box',
-      height:       '100%',
-    }}>
+    <div
+      style={{
+        background: color + '0d',
+        border: `1px solid ${color}33`,
+        borderTop: `3px solid ${color}`,
+        borderRadius: 8,
+        padding: '14px 16px',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 10,
+        boxSizing: 'border-box',
+        height: '100%',
+      }}
+    >
       <div>
-        <span style={{ fontSize: 10, fontWeight: 700, color, textTransform: 'uppercase', letterSpacing: '0.07em' }}>
+        <span
+          style={{
+            fontSize: 10,
+            fontWeight: 700,
+            color,
+            textTransform: 'uppercase',
+            letterSpacing: '0.07em',
+          }}
+        >
           {badge}
         </span>
-        <div style={{ fontSize: 13, fontWeight: 700, color: '#111', lineHeight: 1.3, marginTop: 2 }}>
+        <div
+          style={{ fontSize: 13, fontWeight: 700, color: '#111', lineHeight: 1.3, marginTop: 2 }}
+        >
           {title}
         </div>
       </div>
 
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
-        <span style={{ fontFamily: "var(--font-body),monospace", fontSize: 24, fontWeight: 800, color }}>
+        <span
+          style={{ fontFamily: 'var(--font-body),monospace', fontSize: 24, fontWeight: 800, color }}
+        >
           {mainValue}
         </span>
-        <span style={{
-          fontSize: 11, fontWeight: 700, color, background: color + '18',
-          border: `1px solid ${color}44`, borderRadius: 24, padding: '3px 10px',
-        }}>
+        <span
+          style={{
+            fontSize: 11,
+            fontWeight: 700,
+            color,
+            background: color + '18',
+            border: `1px solid ${color}44`,
+            borderRadius: 24,
+            padding: '3px 10px',
+          }}
+        >
           {mainLabel}
         </span>
       </div>
 
       <p style={{ margin: 0, fontSize: 12.5, color: '#374151', lineHeight: 1.6 }}>{text}</p>
-      {footnote && <p style={{ margin: 0, fontSize: 10.5, color: '#6b6a65', fontStyle: 'italic', lineHeight: 1.5 }}>{footnote}</p>}
+      {footnote && (
+        <p
+          style={{
+            margin: 0,
+            fontSize: 10.5,
+            color: '#6b6a65',
+            fontStyle: 'italic',
+            lineHeight: 1.5,
+          }}
+        >
+          {footnote}
+        </p>
+      )}
     </div>
   )
 }
 
 function PiotroskiTestList({ tests }) {
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '3px 10px', marginTop: -4 }}>
-      {tests.map(t => (
-        <div key={t.key} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 10.5, color: t.pass ? '#15803d' : '#9ca3af' }}>
+    <div
+      style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
+        gap: '3px 10px',
+        marginTop: -4,
+      }}
+    >
+      {tests.map((t) => (
+        <div
+          key={t.key}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 5,
+            fontSize: 10.5,
+            color: t.pass ? '#15803d' : '#9ca3af',
+          }}
+        >
           <span>{t.pass ? '✓' : '✕'}</span>
-          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.label}</span>
+          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {t.label}
+          </span>
         </div>
       ))}
     </div>
@@ -86,7 +137,14 @@ export function QuantModelsCards({ altmanInputs, piotroskiInputs, beneishInputs,
         </span>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 10, alignItems: 'stretch' }}>
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+          gap: 10,
+          alignItems: 'stretch',
+        }}
+      >
         {z && (
           <QuantCard
             badge="Altman Z-Score"
@@ -125,11 +183,25 @@ export function QuantModelsCards({ altmanInputs, piotroskiInputs, beneishInputs,
       </div>
 
       {f && (
-        <div style={{
-          marginTop: 10, background: f.color + '0d', border: `1px solid ${f.color}33`,
-          borderRadius: 8, padding: '12px 16px',
-        }}>
-          <div style={{ fontSize: 10, fontWeight: 700, color: f.color, textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 8 }}>
+        <div
+          style={{
+            marginTop: 10,
+            background: f.color + '0d',
+            border: `1px solid ${f.color}33`,
+            borderRadius: 8,
+            padding: '12px 16px',
+          }}
+        >
+          <div
+            style={{
+              fontSize: 10,
+              fontWeight: 700,
+              color: f.color,
+              textTransform: 'uppercase',
+              letterSpacing: '0.07em',
+              marginBottom: 8,
+            }}
+          >
             Piotroski Test Breakdown
           </div>
           <PiotroskiTestList tests={f.tests} />

@@ -4,15 +4,31 @@ import { InvestorSearchBar } from './InvestorSearchBar'
 
 const CLEAN_TABS = new Set(['social', 'intelligence'])
 
-export function Header({ activeTab, folderName, tickers, activeTicker, onSelectTicker, onRemoveTicker, onHamburger, search, social, hideSearch }) {
+export function Header({
+  activeTab,
+  folderName,
+  tickers,
+  activeTicker,
+  onSelectTicker,
+  onRemoveTicker,
+  onHamburger,
+  search,
+  social,
+  hideSearch,
+}) {
   const [dropOpen, setDropOpen] = useState(false)
   const isClean = CLEAN_TABS.has(activeTab) || hideSearch
 
-  const handleDropSelect = t => { onSelectTicker(t); setDropOpen(false) }
+  const handleDropSelect = (t) => {
+    onSelectTicker(t)
+    setDropOpen(false)
+  }
 
   return (
     <header className="header">
-      <button className="hamburger" onClick={onHamburger}>☰</button>
+      <button className="hamburger" onClick={onHamburger}>
+        ☰
+      </button>
 
       <div className="header-left">
         {!isClean && activeTab === 'market' ? (
@@ -21,10 +37,14 @@ export function Header({ activeTab, folderName, tickers, activeTicker, onSelectT
 
             {/* Desktop chips */}
             <div className="ticker-tabs desktop-ticker-tabs">
-              {tickers?.map(t => (
+              {tickers?.map((t) => (
                 <div key={t} className={`ticker-chip ${activeTicker === t ? 'active' : ''}`}>
-                  <button className="chip-ticker" onClick={() => onSelectTicker(t)}>{t}</button>
-                  <button className="chip-remove" onClick={() => onRemoveTicker(t)} title="Remove">✕</button>
+                  <button className="chip-ticker" onClick={() => onSelectTicker(t)}>
+                    {t}
+                  </button>
+                  <button className="chip-remove" onClick={() => onRemoveTicker(t)} title="Remove">
+                    ✕
+                  </button>
                 </div>
               ))}
             </div>
@@ -32,16 +52,30 @@ export function Header({ activeTab, folderName, tickers, activeTicker, onSelectT
             {/* Mobile dropdown */}
             {tickers?.length > 0 && (
               <div className="ticker-dropdown-wrap mobile-ticker-dropdown">
-                <button className="ticker-dropdown-btn" onClick={() => setDropOpen(o => !o)}>
+                <button className="ticker-dropdown-btn" onClick={() => setDropOpen((o) => !o)}>
                   <span className="ticker-dropdown-active">{activeTicker || 'Select'}</span>
                   <span className="ticker-dropdown-arrow">{dropOpen ? '▲' : '▼'}</span>
                 </button>
                 {dropOpen && (
                   <div className="ticker-dropdown-menu">
-                    {tickers.map(t => (
-                      <div key={t} className={`ticker-dropdown-item ${activeTicker === t ? 'active' : ''}`}>
-                        <button className="ticker-drop-select" onClick={() => handleDropSelect(t)}>{t}</button>
-                        <button className="ticker-drop-remove" onClick={() => { onRemoveTicker(t); setDropOpen(false) }} title="Remove">✕</button>
+                    {tickers.map((t) => (
+                      <div
+                        key={t}
+                        className={`ticker-dropdown-item ${activeTicker === t ? 'active' : ''}`}
+                      >
+                        <button className="ticker-drop-select" onClick={() => handleDropSelect(t)}>
+                          {t}
+                        </button>
+                        <button
+                          className="ticker-drop-remove"
+                          onClick={() => {
+                            onRemoveTicker(t)
+                            setDropOpen(false)
+                          }}
+                          title="Remove"
+                        >
+                          ✕
+                        </button>
                       </div>
                     ))}
                   </div>
@@ -54,7 +88,11 @@ export function Header({ activeTab, folderName, tickers, activeTicker, onSelectT
         ) : null}
       </div>
 
-      {activeTab === 'social' ? <InvestorSearchBar social={social} /> : !isClean && <SearchBar {...search} />}
+      {activeTab === 'social' ? (
+        <InvestorSearchBar social={social} />
+      ) : (
+        !isClean && <SearchBar {...search} />
+      )}
     </header>
   )
 }

@@ -1,12 +1,12 @@
 import { useState, useEffect, useRef } from 'react'
 
-const BASE_URL = window.location.hostname === "localhost" ? "http://localhost:8000/api" : "/api"
+const BASE_URL = window.location.hostname === 'localhost' ? 'http://localhost:8000/api' : '/api'
 
 export function HoldingModal({ isOpen, holding, marketFolders, onClose, onSave }) {
   const [ticker, setTicker] = useState('')
   const [amount, setAmount] = useState('')
   const [buyPrice, setBuyPrice] = useState('')
-  
+
   const [searchQuery, setSearchQuery] = useState('')
   const [searchResults, setSearchResults] = useState([])
   const [isSearching, setIsSearching] = useState(false)
@@ -27,7 +27,9 @@ export function HoldingModal({ isOpen, holding, marketFolders, onClose, onSave }
   // close on Escape
   useEffect(() => {
     if (!isOpen) return
-    const handler = (e) => { if (e.key === 'Escape') onClose() }
+    const handler = (e) => {
+      if (e.key === 'Escape') onClose()
+    }
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
   }, [isOpen, onClose])
@@ -35,7 +37,11 @@ export function HoldingModal({ isOpen, holding, marketFolders, onClose, onSave }
   // debounced ticker search as the user types
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (!searchQuery.trim()) { setSearchResults([]); setIsSearching(false); return }
+    if (!searchQuery.trim()) {
+      setSearchResults([])
+      setIsSearching(false)
+      return
+    }
     setIsSearching(true)
     const q = searchQuery.toUpperCase().trim()
     const fetchSearch = async () => {
@@ -43,7 +49,9 @@ export function HoldingModal({ isOpen, holding, marketFolders, onClose, onSave }
         const res = await fetch(`${BASE_URL}/search/${encodeURIComponent(q)}`)
         const data = await res.json()
         setSearchResults(data.results || [])
-      } catch { setSearchResults([]) }
+      } catch {
+        setSearchResults([])
+      }
       setIsSearching(false)
     }
     const id = setTimeout(fetchSearch, 300)
@@ -53,7 +61,7 @@ export function HoldingModal({ isOpen, holding, marketFolders, onClose, onSave }
   if (!isOpen) return null
 
   const handleSave = () => {
-    if (!ticker || !amount || !buyPrice) return alert("Please fill in all fields.")
+    if (!ticker || !amount || !buyPrice) return alert('Please fill in all fields.')
     onSave(holding?.id, ticker, parseFloat(amount), parseFloat(buyPrice))
     onClose()
   }
@@ -74,7 +82,9 @@ export function HoldingModal({ isOpen, holding, marketFolders, onClose, onSave }
         {/* header */}
         <div className="hmodal-header">
           <h3 className="hmodal-title">{holding ? 'Edit Holding' : 'Add Holding'}</h3>
-          <button className="hmodal-close" onClick={onClose}>✕</button>
+          <button className="hmodal-close" onClick={onClose}>
+            ✕
+          </button>
         </div>
 
         <div className="hmodal-body">
@@ -86,23 +96,28 @@ export function HoldingModal({ isOpen, holding, marketFolders, onClose, onSave }
                 <input
                   className="hmodal-input"
                   value={searchQuery}
-                  onChange={e => setSearchQuery(e.target.value)}
+                  onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search (e.g. MSFT, AAPL)…"
                   autoFocus
                 />
                 {searchQuery && (
                   <ul className="hmodal-search-list">
-                    {isSearching
-                      ? <li className="hmodal-search-empty">Searching…</li>
-                      : searchResults.length === 0
-                        ? <li className="hmodal-search-empty">No matches found.</li>
-                        : searchResults.map(r => (
-                          <li key={r.symbol} className="hmodal-search-item" onClick={() => handleSelectTicker(r.symbol)}>
-                            <span className="hmodal-search-sym">{r.symbol}</span>
-                            <span className="hmodal-search-name">{r.shortname}</span>
-                          </li>
-                        ))
-                    }
+                    {isSearching ? (
+                      <li className="hmodal-search-empty">Searching…</li>
+                    ) : searchResults.length === 0 ? (
+                      <li className="hmodal-search-empty">No matches found.</li>
+                    ) : (
+                      searchResults.map((r) => (
+                        <li
+                          key={r.symbol}
+                          className="hmodal-search-item"
+                          onClick={() => handleSelectTicker(r.symbol)}
+                        >
+                          <span className="hmodal-search-sym">{r.symbol}</span>
+                          <span className="hmodal-search-name">{r.shortname}</span>
+                        </li>
+                      ))
+                    )}
                   </ul>
                 )}
               </div>
@@ -112,16 +127,18 @@ export function HoldingModal({ isOpen, holding, marketFolders, onClose, onSave }
                 <div className="hmodal-folder-section">
                   <span className="hmodal-section-label">Or pick from your watchlists</span>
                   <div className="hmodal-folder-list">
-                    {marketFolders.map(f => (
+                    {marketFolders.map((f) => (
                       <div key={f.id} className="hmodal-folder-row">
                         <span className="hmodal-folder-name">{f.name}</span>
                         <div className="hmodal-ticker-chips">
-                          {f.tickers?.map(t => (
+                          {f.tickers?.map((t) => (
                             <button
                               key={t}
                               className={`hmodal-ticker-chip ${ticker === t ? 'selected' : ''}`}
                               onClick={() => handleSelectTicker(t)}
-                            >{t}</button>
+                            >
+                              {t}
+                            </button>
                           ))}
                           {(!f.tickers || f.tickers.length === 0) && (
                             <span className="hmodal-empty-note">Empty folder</span>
@@ -142,7 +159,7 @@ export function HoldingModal({ isOpen, holding, marketFolders, onClose, onSave }
               <input
                 className={`hmodal-input hmodal-ticker-display ${ticker ? 'has-value' : ''}`}
                 value={ticker}
-                onChange={e => !holding && setTicker(e.target.value.toUpperCase())}
+                onChange={(e) => !holding && setTicker(e.target.value.toUpperCase())}
                 placeholder="Select a ticker above"
                 readOnly={!!holding}
               />
@@ -155,7 +172,7 @@ export function HoldingModal({ isOpen, holding, marketFolders, onClose, onSave }
                   type="number"
                   className="hmodal-input"
                   value={amount}
-                  onChange={e => setAmount(e.target.value)}
+                  onChange={(e) => setAmount(e.target.value)}
                   placeholder="0.00"
                   min="0"
                   step="any"
@@ -167,7 +184,7 @@ export function HoldingModal({ isOpen, holding, marketFolders, onClose, onSave }
                   type="number"
                   className="hmodal-input"
                   value={buyPrice}
-                  onChange={e => setBuyPrice(e.target.value)}
+                  onChange={(e) => setBuyPrice(e.target.value)}
                   placeholder="0.00"
                   min="0"
                   step="any"
@@ -178,12 +195,16 @@ export function HoldingModal({ isOpen, holding, marketFolders, onClose, onSave }
         </div>
 
         <div className="hmodal-footer">
-          <button className="hmodal-btn-cancel" onClick={onClose}>Cancel</button>
+          <button className="hmodal-btn-cancel" onClick={onClose}>
+            Cancel
+          </button>
           <button
             className="hmodal-btn-save"
             onClick={handleSave}
             disabled={!ticker || !amount || !buyPrice}
-          >Save Holding</button>
+          >
+            Save Holding
+          </button>
         </div>
       </div>
     </div>

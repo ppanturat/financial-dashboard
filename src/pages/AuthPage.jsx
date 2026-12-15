@@ -9,7 +9,7 @@ const inputStyle = {
   background: 'var(--surface-2)',
   color: 'var(--text)',
   fontSize: 14,
-  fontFamily: "var(--font-body), sans-serif",
+  fontFamily: 'var(--font-body), sans-serif',
   outline: 'none',
   boxSizing: 'border-box',
   transition: 'border-color .15s',
@@ -50,29 +50,55 @@ function PasswordField({ value, onChange, placeholder, autoComplete, error, onFo
       />
       <button
         type="button"
-        onClick={() => setShow(s => !s)}
+        onClick={() => setShow((s) => !s)}
         style={{
-          position: 'absolute', right: 12, top: '50%',
+          position: 'absolute',
+          right: 12,
+          top: '50%',
           transform: 'translateY(-50%)',
-          background: 'none', border: 'none', cursor: 'pointer',
-          padding: 2, color: 'var(--muted)', fontSize: 16, lineHeight: 1,
-          display: 'flex', alignItems: 'center',
+          background: 'none',
+          border: 'none',
+          cursor: 'pointer',
+          padding: 2,
+          color: 'var(--muted)',
+          fontSize: 16,
+          lineHeight: 1,
+          display: 'flex',
+          alignItems: 'center',
         }}
         tabIndex={-1}
         aria-label={show ? 'Hide password' : 'Show password'}
       >
         {show ? (
           // eye-off icon
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
-            <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
-            <line x1="1" y1="1" x2="23" y2="23"/>
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+            <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+            <line x1="1" y1="1" x2="23" y2="23" />
           </svg>
         ) : (
           // eye icon
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-            <circle cx="12" cy="12" r="3"/>
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+            <circle cx="12" cy="12" r="3" />
           </svg>
         )}
       </button>
@@ -84,11 +110,17 @@ function PasswordField({ value, onChange, placeholder, autoComplete, error, onFo
 function ErrorBanner({ message }) {
   if (!message) return null
   return (
-    <div style={{
-      background: '#fef2f2', border: '1px solid #fecaca',
-      borderRadius: 8, padding: '10px 13px',
-      fontSize: 13, color: '#dc2626', fontWeight: 500,
-    }}>
+    <div
+      style={{
+        background: '#fef2f2',
+        border: '1px solid #fecaca',
+        borderRadius: 8,
+        padding: '10px 13px',
+        fontSize: 13,
+        color: '#dc2626',
+        fontWeight: 500,
+      }}
+    >
       {message}
     </div>
   )
@@ -99,33 +131,33 @@ export function AuthPage({ onSignIn, onSignUp, onResetPassword }) {
   const [view, setView] = useState('login')
 
   // login state
-  const [loginEmail, setLoginEmail]       = useState('')
+  const [loginEmail, setLoginEmail] = useState('')
   const [loginPassword, setLoginPassword] = useState('')
-  const [loginErrors, setLoginErrors]     = useState({})
+  const [loginErrors, setLoginErrors] = useState({})
 
   // register state
-  const [regName, setRegName]         = useState('')
+  const [regName, setRegName] = useState('')
   const [regUsername, setRegUsername] = useState('')
-  const [regEmail, setRegEmail]       = useState('')
+  const [regEmail, setRegEmail] = useState('')
   const [regPassword, setRegPassword] = useState('')
-  const [regErrors, setRegErrors]     = useState({})
+  const [regErrors, setRegErrors] = useState({})
 
   // forgot-password state
-  const [resetEmail, setResetEmail]   = useState('')
-  const [resetError, setResetError]   = useState('')
-  const [resendIn, setResendIn]       = useState(0)
+  const [resetEmail, setResetEmail] = useState('')
+  const [resetError, setResetError] = useState('')
+  const [resendIn, setResendIn] = useState(0)
 
-  const [loading, setLoading]     = useState(false)
+  const [loading, setLoading] = useState(false)
   const [sentEmail, setSentEmail] = useState('')
 
   useEffect(() => {
     if (resendIn <= 0) return
-    const id = setInterval(() => setResendIn(s => s - 1), 1000)
+    const id = setInterval(() => setResendIn((s) => s - 1), 1000)
     return () => clearInterval(id)
   }, [resendIn])
 
   const handleToggleView = () => {
-    setView(v => v === 'login' ? 'register' : 'login')
+    setView((v) => (v === 'login' ? 'register' : 'login'))
     setLoginErrors({})
     setRegErrors({})
   }
@@ -143,14 +175,21 @@ export function AuthPage({ onSignIn, onSignUp, onResetPassword }) {
 
       if (error) {
         const msg = error.message?.toLowerCase() || ''
-        if (msg.includes('invalid') || msg.includes('credentials') || msg.includes('password') || msg.includes('email')) {
+        if (
+          msg.includes('invalid') ||
+          msg.includes('credentials') ||
+          msg.includes('password') ||
+          msg.includes('email')
+        ) {
           setLoginErrors({ general: 'Incorrect email or password. Please try again.' })
         } else if (msg.includes('confirm') || msg.includes('verified')) {
           setLoginErrors({ general: 'Please verify your email before signing in.' })
         } else if (msg.includes('network') || msg.includes('fetch') || msg.includes('connection')) {
           setLoginErrors({ general: 'Connection error. Check your internet and try again.' })
         } else if (msg.includes('not configured')) {
-          setLoginErrors({ general: 'Authentication is not set up on this deployment. Contact support.' })
+          setLoginErrors({
+            general: 'Authentication is not set up on this deployment. Contact support.',
+          })
         } else {
           setLoginErrors({ general: error.message || 'Sign in failed. Please try again.' })
         }
@@ -170,22 +209,26 @@ export function AuthPage({ onSignIn, onSignUp, onResetPassword }) {
 
     // client-side validation first, no network call needed
     const errs = {}
-    if (!regName.trim())         errs.name = 'Display name is required'
-    if (!regUsername.trim())     errs.username = 'Username is required'
+    if (!regName.trim()) errs.name = 'Display name is required'
+    if (!regUsername.trim()) errs.username = 'Username is required'
     else if (regUsername.length < 3) errs.username = 'Username must be at least 3 characters'
-    else if (!/^[a-z0-9_]+$/.test(regUsername)) errs.username = 'Only lowercase letters, numbers and underscores'
-    if (!regEmail.trim())        errs.email = 'Email is required'
-    if (!regPassword)            errs.password = 'Password is required'
+    else if (!/^[a-z0-9_]+$/.test(regUsername))
+      errs.username = 'Only lowercase letters, numbers and underscores'
+    if (!regEmail.trim()) errs.email = 'Email is required'
+    if (!regPassword) errs.password = 'Password is required'
     else if (regPassword.length < 6) errs.password = 'Password must be at least 6 characters'
 
-    if (Object.keys(errs).length) { setRegErrors(errs); return }
+    if (Object.keys(errs).length) {
+      setRegErrors(errs)
+      return
+    }
 
     setRegErrors({})
     setLoading(true)
 
     try {
-      const result   = await onSignUp(regEmail, regPassword, regName.trim(), regUsername)
-      const error    = result?.error ?? null
+      const result = await onSignUp(regEmail, regPassword, regName.trim(), regUsername)
+      const error = result?.error ?? null
 
       if (error) {
         const msg = error.message?.toLowerCase() || ''
@@ -215,12 +258,15 @@ export function AuthPage({ onSignIn, onSignUp, onResetPassword }) {
   // ── forgot-password submit ──────────────────────────────────────────────────
   const handleResetSubmit = async (e) => {
     e.preventDefault()
-    if (!resetEmail.trim()) { setResetError('Email is required'); return }
+    if (!resetEmail.trim()) {
+      setResetError('Email is required')
+      return
+    }
     setResetError('')
     setLoading(true)
     try {
       const result = await onResetPassword(resetEmail.trim())
-      const error  = result?.error ?? null
+      const error = result?.error ?? null
       if (error) {
         setResetError(error.message || 'Could not send reset email. Please try again.')
       } else {
@@ -248,93 +294,127 @@ export function AuthPage({ onSignIn, onSignUp, onResetPassword }) {
   }
 
   // ── check-email confirmation screen ─────────────────────────────────────────
-  if (view === 'check_email') return (
-    <div className="auth-wrap">
-      <div className="auth-card">
-        <div className="auth-logo">◈</div>
-        <h2>Check your email</h2>
-        <p className="auth-sub">
-          Confirmation link sent to <strong>{sentEmail}</strong>
-        </p>
-        <p style={{ fontSize: 13, color: 'var(--muted)', margin: '8px 0 16px', textAlign: 'center', lineHeight: 1.5 }}>
-          Click the link in the email to activate your account, then sign in below.
-        </p>
-        <button className="btn-text" onClick={() => setView('login')}>
-          Back to sign in
-        </button>
+  if (view === 'check_email')
+    return (
+      <div className="auth-wrap">
+        <div className="auth-card">
+          <div className="auth-logo">◈</div>
+          <h2>Check your email</h2>
+          <p className="auth-sub">
+            Confirmation link sent to <strong>{sentEmail}</strong>
+          </p>
+          <p
+            style={{
+              fontSize: 13,
+              color: 'var(--muted)',
+              margin: '8px 0 16px',
+              textAlign: 'center',
+              lineHeight: 1.5,
+            }}
+          >
+            Click the link in the email to activate your account, then sign in below.
+          </p>
+          <button className="btn-text" onClick={() => setView('login')}>
+            Back to sign in
+          </button>
+        </div>
       </div>
-    </div>
-  )
+    )
 
   // ── forgot-password form ─────────────────────────────────────────────────────
-  if (view === 'forgot') return (
-    <div className="auth-wrap">
-      <div className="auth-card">
-        <div className="auth-logo">◈</div>
-        <h2>Reset your password</h2>
-        <p className="auth-sub">Enter your email and we'll send you a reset link</p>
+  if (view === 'forgot')
+    return (
+      <div className="auth-wrap">
+        <div className="auth-card">
+          <div className="auth-logo">◈</div>
+          <h2>Reset your password</h2>
+          <p className="auth-sub">Enter your email and we'll send you a reset link</p>
 
-        <form
-          className="auth-form"
-          onSubmit={handleResetSubmit}
-          style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
-          noValidate
-        >
-          <ErrorBanner message={resetError} />
-          <Field>
-            <input
-              type="email"
-              placeholder="Email address"
-              autoComplete="email"
-              value={resetEmail}
-              onChange={e => setResetEmail(e.target.value)}
-              style={{ ...inputStyle, borderColor: resetError ? '#fca5a5' : undefined }}
-              onFocus={e => e.target.style.borderColor = 'var(--accent)'}
-              onBlur={e  => e.target.style.borderColor = resetError ? '#fca5a5' : 'var(--border-md)'}
-              required
-            />
-          </Field>
-          <button className="btn-primary" type="submit" disabled={loading} style={{ marginTop: 4 }}>
-            {loading ? 'Sending…' : 'Send reset link'}
+          <form
+            className="auth-form"
+            onSubmit={handleResetSubmit}
+            style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
+            noValidate
+          >
+            <ErrorBanner message={resetError} />
+            <Field>
+              <input
+                type="email"
+                placeholder="Email address"
+                autoComplete="email"
+                value={resetEmail}
+                onChange={(e) => setResetEmail(e.target.value)}
+                style={{ ...inputStyle, borderColor: resetError ? '#fca5a5' : undefined }}
+                onFocus={(e) => (e.target.style.borderColor = 'var(--accent)')}
+                onBlur={(e) =>
+                  (e.target.style.borderColor = resetError ? '#fca5a5' : 'var(--border-md)')
+                }
+                required
+              />
+            </Field>
+            <button
+              className="btn-primary"
+              type="submit"
+              disabled={loading}
+              style={{ marginTop: 4 }}
+            >
+              {loading ? 'Sending…' : 'Send reset link'}
+            </button>
+          </form>
+
+          <button
+            className="btn-text"
+            onClick={() => {
+              setView('login')
+              setResetError('')
+            }}
+            type="button"
+          >
+            Back to sign in
           </button>
-        </form>
-
-        <button className="btn-text" onClick={() => { setView('login'); setResetError('') }} type="button">
-          Back to sign in
-        </button>
+        </div>
       </div>
-    </div>
-  )
+    )
 
   // ── reset-link-sent screen with resend countdown ────────────────────────────
-  if (view === 'reset_sent') return (
-    <div className="auth-wrap">
-      <div className="auth-card">
-        <div className="auth-logo">◈</div>
-        <h2>Check your email</h2>
-        <p className="auth-sub">
-          Reset link sent to <strong>{sentEmail}</strong>
-        </p>
-        <p style={{ fontSize: 13, color: 'var(--muted)', margin: '8px 0 16px', textAlign: 'center', lineHeight: 1.5 }}>
-          Click the link in the email to set a new password. Didn't get it? Check spam, or resend below.
-        </p>
+  if (view === 'reset_sent')
+    return (
+      <div className="auth-wrap">
+        <div className="auth-card">
+          <div className="auth-logo">◈</div>
+          <h2>Check your email</h2>
+          <p className="auth-sub">
+            Reset link sent to <strong>{sentEmail}</strong>
+          </p>
+          <p
+            style={{
+              fontSize: 13,
+              color: 'var(--muted)',
+              margin: '8px 0 16px',
+              textAlign: 'center',
+              lineHeight: 1.5,
+            }}
+          >
+            Click the link in the email to set a new password. Didn't get it? Check spam, or resend
+            below.
+          </p>
 
-        <button
-          className="btn-primary"
-          type="button"
-          onClick={handleResend}
-          disabled={resendIn > 0 || loading}
-          style={{ marginBottom: 10 }}
-        >
-          {loading ? 'Sending…' : resendIn > 0 ? `Resend in ${resendIn}s` : 'Resend email'}
-        </button>
+          <button
+            className="btn-primary"
+            type="button"
+            onClick={handleResend}
+            disabled={resendIn > 0 || loading}
+            style={{ marginBottom: 10 }}
+          >
+            {loading ? 'Sending…' : resendIn > 0 ? `Resend in ${resendIn}s` : 'Resend email'}
+          </button>
 
-        <button className="btn-text" onClick={() => setView('login')} type="button">
-          Back to sign in
-        </button>
+          <button className="btn-text" onClick={() => setView('login')} type="button">
+            Back to sign in
+          </button>
+        </div>
       </div>
-    </div>
-  )
+    )
 
   // ── main auth card ──────────────────────────────────────────────────────────
   return (
@@ -362,10 +442,12 @@ export function AuthPage({ onSignIn, onSignUp, onResetPassword }) {
                 placeholder="Email address"
                 autoComplete="username email"
                 value={loginEmail}
-                onChange={e => setLoginEmail(e.target.value)}
+                onChange={(e) => setLoginEmail(e.target.value)}
                 style={{ ...inputStyle, borderColor: loginErrors.email ? '#fca5a5' : undefined }}
-                onFocus={e  => e.target.style.borderColor = 'var(--accent)'}
-                onBlur={e   => e.target.style.borderColor = loginErrors.email ? '#fca5a5' : 'var(--border-md)'}
+                onFocus={(e) => (e.target.style.borderColor = 'var(--accent)')}
+                onBlur={(e) =>
+                  (e.target.style.borderColor = loginErrors.email ? '#fca5a5' : 'var(--border-md)')
+                }
                 required
               />
             </Field>
@@ -373,19 +455,36 @@ export function AuthPage({ onSignIn, onSignUp, onResetPassword }) {
             <Field error={loginErrors.password}>
               <PasswordField
                 value={loginPassword}
-                onChange={e => setLoginPassword(e.target.value)}
+                onChange={(e) => setLoginPassword(e.target.value)}
                 placeholder="Password"
                 autoComplete="current-password"
                 error={loginErrors.password}
-                onFocus={e  => e.target.style.borderColor = 'var(--accent)'}
-                onBlur={e   => e.target.style.borderColor = loginErrors.password ? '#fca5a5' : 'var(--border-md)'}
+                onFocus={(e) => (e.target.style.borderColor = 'var(--accent)')}
+                onBlur={(e) =>
+                  (e.target.style.borderColor = loginErrors.password
+                    ? '#fca5a5'
+                    : 'var(--border-md)')
+                }
               />
             </Field>
 
             <button
               type="button"
-              onClick={() => { setView('forgot'); setResetEmail(loginEmail); setResetError('') }}
-              style={{ background: 'none', border: 'none', padding: 0, alignSelf: 'flex-end', color: 'var(--muted)', fontSize: 12, cursor: 'pointer', marginTop: -6 }}
+              onClick={() => {
+                setView('forgot')
+                setResetEmail(loginEmail)
+                setResetError('')
+              }}
+              style={{
+                background: 'none',
+                border: 'none',
+                padding: 0,
+                alignSelf: 'flex-end',
+                color: 'var(--muted)',
+                fontSize: 12,
+                cursor: 'pointer',
+                marginTop: -6,
+              }}
             >
               Forgot password?
             </button>
@@ -417,20 +516,28 @@ export function AuthPage({ onSignIn, onSignUp, onResetPassword }) {
                 placeholder="Display name"
                 autoComplete="name"
                 value={regName}
-                onChange={e => setRegName(e.target.value)}
+                onChange={(e) => setRegName(e.target.value)}
                 style={{ ...inputStyle, borderColor: regErrors.name ? '#fca5a5' : undefined }}
-                onFocus={e  => e.target.style.borderColor = 'var(--accent)'}
-                onBlur={e   => e.target.style.borderColor = regErrors.name ? '#fca5a5' : 'var(--border-md)'}
+                onFocus={(e) => (e.target.style.borderColor = 'var(--accent)')}
+                onBlur={(e) =>
+                  (e.target.style.borderColor = regErrors.name ? '#fca5a5' : 'var(--border-md)')
+                }
               />
             </Field>
 
             <Field error={regErrors.username}>
               <div style={{ position: 'relative' }}>
-                <span style={{
-                  position: 'absolute', left: 14, top: '50%',
-                  transform: 'translateY(-50%)',
-                  color: 'var(--muted)', fontSize: 14, pointerEvents: 'none',
-                }}>
+                <span
+                  style={{
+                    position: 'absolute',
+                    left: 14,
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    color: 'var(--muted)',
+                    fontSize: 14,
+                    pointerEvents: 'none',
+                  }}
+                >
                   @
                 </span>
                 <input
@@ -438,10 +545,20 @@ export function AuthPage({ onSignIn, onSignUp, onResetPassword }) {
                   placeholder="username"
                   autoComplete="username"
                   value={regUsername}
-                  onChange={e => setRegUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))}
-                  style={{ ...inputStyle, paddingLeft: 30, borderColor: regErrors.username ? '#fca5a5' : undefined }}
-                  onFocus={e  => e.target.style.borderColor = 'var(--accent)'}
-                  onBlur={e   => e.target.style.borderColor = regErrors.username ? '#fca5a5' : 'var(--border-md)'}
+                  onChange={(e) =>
+                    setRegUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))
+                  }
+                  style={{
+                    ...inputStyle,
+                    paddingLeft: 30,
+                    borderColor: regErrors.username ? '#fca5a5' : undefined,
+                  }}
+                  onFocus={(e) => (e.target.style.borderColor = 'var(--accent)')}
+                  onBlur={(e) =>
+                    (e.target.style.borderColor = regErrors.username
+                      ? '#fca5a5'
+                      : 'var(--border-md)')
+                  }
                 />
               </div>
             </Field>
@@ -452,10 +569,12 @@ export function AuthPage({ onSignIn, onSignUp, onResetPassword }) {
                 placeholder="Email address"
                 autoComplete="email"
                 value={regEmail}
-                onChange={e => setRegEmail(e.target.value)}
+                onChange={(e) => setRegEmail(e.target.value)}
                 style={{ ...inputStyle, borderColor: regErrors.email ? '#fca5a5' : undefined }}
-                onFocus={e  => e.target.style.borderColor = 'var(--accent)'}
-                onBlur={e   => e.target.style.borderColor = regErrors.email ? '#fca5a5' : 'var(--border-md)'}
+                onFocus={(e) => (e.target.style.borderColor = 'var(--accent)')}
+                onBlur={(e) =>
+                  (e.target.style.borderColor = regErrors.email ? '#fca5a5' : 'var(--border-md)')
+                }
                 required
               />
             </Field>
@@ -463,12 +582,14 @@ export function AuthPage({ onSignIn, onSignUp, onResetPassword }) {
             <Field error={regErrors.password}>
               <PasswordField
                 value={regPassword}
-                onChange={e => setRegPassword(e.target.value)}
+                onChange={(e) => setRegPassword(e.target.value)}
                 placeholder="Password (min 6 chars)"
                 autoComplete="new-password"
                 error={regErrors.password}
-                onFocus={e  => e.target.style.borderColor = 'var(--accent)'}
-                onBlur={e   => e.target.style.borderColor = regErrors.password ? '#fca5a5' : 'var(--border-md)'}
+                onFocus={(e) => (e.target.style.borderColor = 'var(--accent)')}
+                onBlur={(e) =>
+                  (e.target.style.borderColor = regErrors.password ? '#fca5a5' : 'var(--border-md)')
+                }
               />
             </Field>
 

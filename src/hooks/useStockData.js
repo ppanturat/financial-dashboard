@@ -3,10 +3,10 @@ import { api } from '../lib/api'
 import { cleanDescription, deriveCashRunway } from '../lib/formatters'
 
 export function useStockData(ticker, timeframe) {
-  const [chartData, setChartData]     = useState([])
+  const [chartData, setChartData] = useState([])
   const [currentPrice, setCurrentPrice] = useState(null)
-  const [quoteType, setQuoteType]     = useState('EQUITY')
-  const [metrics, setMetrics]         = useState(null)
+  const [quoteType, setQuoteType] = useState('EQUITY')
+  const [metrics, setMetrics] = useState(null)
   const [description, setDescription] = useState('')
   const [etfHoldings, setEtfHoldings] = useState(null)
   const [loadingData, setLoadingData] = useState(false)
@@ -15,9 +15,9 @@ export function useStockData(ticker, timeframe) {
   // raw inputs for the Altman Z / Piotroski F / Beneish M quant models —
   // each is either a fully-populated object or null (see api/index.py's
   // _build_quant_model_inputs, which never returns a partial object)
-  const [altmanInputs, setAltmanInputs]       = useState(null)
+  const [altmanInputs, setAltmanInputs] = useState(null)
   const [piotroskiInputs, setPiotroskiInputs] = useState(null)
-  const [beneishInputs, setBeneishInputs]     = useState(null)
+  const [beneishInputs, setBeneishInputs] = useState(null)
 
   const prevTickerRef = useRef(null)
 
@@ -55,7 +55,9 @@ export function useStockData(ticker, timeframe) {
           // runTerminalRedFlagSweep does it internally, so it can be shown
           // as its own tile in the Financial Health pill
           const rawMetrics = data.metrics ?? null
-          setMetrics(rawMetrics ? { ...rawMetrics, cash_runway: deriveCashRunway(rawMetrics) } : null)
+          setMetrics(
+            rawMetrics ? { ...rawMetrics, cash_runway: deriveCashRunway(rawMetrics) } : null,
+          )
           setDescription(cleanDescription(data.description ?? ''))
           setAltmanInputs(data.altman_inputs ?? null)
           setPiotroskiInputs(data.piotroski_inputs ?? null)
@@ -66,7 +68,9 @@ export function useStockData(ticker, timeframe) {
             try {
               const holdings = await api.etfHoldings(ticker, ctrl.signal)
               setEtfHoldings(holdings ?? [])
-            } catch { setEtfHoldings([]) }
+            } catch {
+              setEtfHoldings([])
+            }
           }
 
           setLoadingExtra(false)
@@ -84,8 +88,7 @@ export function useStockData(ticker, timeframe) {
     return () => ctrl.abort()
   }, [ticker, timeframe])
 
-  const isUp = chartData.length > 1
-    && chartData[chartData.length - 1].price >= chartData[0].price
+  const isUp = chartData.length > 1 && chartData[chartData.length - 1].price >= chartData[0].price
 
   return {
     chartData,
@@ -99,9 +102,10 @@ export function useStockData(ticker, timeframe) {
     altmanInputs,
     piotroskiInputs,
     beneishInputs,
-    graphColor:  isUp ? '#16a34a' : '#dc2626',
-    priceChange: chartData.length > 1
-      ? ((chartData[chartData.length - 1].price - chartData[0].price) / chartData[0].price * 100)
-      : null,
+    graphColor: isUp ? '#16a34a' : '#dc2626',
+    priceChange:
+      chartData.length > 1
+        ? ((chartData[chartData.length - 1].price - chartData[0].price) / chartData[0].price) * 100
+        : null,
   }
 }

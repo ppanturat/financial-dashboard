@@ -5,8 +5,8 @@ import { supabase } from '../lib/supabaseClient'
 async function ensureProfile(user) {
   if (!user) return
   try {
-    const meta     = user.user_metadata || {}
-    const name     = meta.name || meta.full_name || ''
+    const meta = user.user_metadata || {}
+    const name = meta.name || meta.full_name || ''
     const username = meta.username || ''
 
     const { data: existing } = await supabase
@@ -84,7 +84,11 @@ export function useAuth() {
 
     return () => {
       clearTimeout(timeout)
-      try { subscription?.unsubscribe() } catch { /* already unsubscribed / noop client — non-critical, ignore */ }
+      try {
+        subscription?.unsubscribe()
+      } catch {
+        /* already unsubscribed / noop client — non-critical, ignore */
+      }
     }
   }, [])
 
@@ -99,7 +103,12 @@ export function useAuth() {
       }
       return { data: null, error: { message: 'Sign in failed. Please try again.' } }
     } catch (err) {
-      return { data: null, error: { message: err?.message || 'Network error. Please check your connection and try again.' } }
+      return {
+        data: null,
+        error: {
+          message: err?.message || 'Network error. Please check your connection and try again.',
+        },
+      }
     }
   }
 
@@ -117,7 +126,10 @@ export function useAuth() {
       }
 
       if (existing) {
-        return { data: null, error: { message: 'Username @' + username + ' is already taken. Please choose another.' } }
+        return {
+          data: null,
+          error: { message: 'Username @' + username + ' is already taken. Please choose another.' },
+        }
       }
 
       const result = await supabase.auth.signUp({
@@ -136,7 +148,12 @@ export function useAuth() {
 
       return { data: null, error: { message: 'Registration failed. Please try again.' } }
     } catch (err) {
-      return { data: null, error: { message: err?.message || 'Network error. Please check your connection and try again.' } }
+      return {
+        data: null,
+        error: {
+          message: err?.message || 'Network error. Please check your connection and try again.',
+        },
+      }
     }
   }
 
@@ -151,7 +168,12 @@ export function useAuth() {
       }
       return { data: null, error: { message: 'Could not send reset email. Please try again.' } }
     } catch (err) {
-      return { data: null, error: { message: err?.message || 'Network error. Please check your connection and try again.' } }
+      return {
+        data: null,
+        error: {
+          message: err?.message || 'Network error. Please check your connection and try again.',
+        },
+      }
     }
   }
 
@@ -175,9 +197,23 @@ export function useAuth() {
       }
       return { data: null, error: { message: 'Could not update password. Please try again.' } }
     } catch (err) {
-      return { data: null, error: { message: err?.message || 'Network error. Please check your connection and try again.' } }
+      return {
+        data: null,
+        error: {
+          message: err?.message || 'Network error. Please check your connection and try again.',
+        },
+      }
     }
   }
 
-  return { session, loading, signIn, signUp, signOut, resetPassword, passwordRecovery, updatePassword }
+  return {
+    session,
+    loading,
+    signIn,
+    signUp,
+    signOut,
+    resetPassword,
+    passwordRecovery,
+    updatePassword,
+  }
 }

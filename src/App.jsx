@@ -21,39 +21,66 @@ import { ConfirmModal } from './components/ConfirmModal'
 import './App.css'
 
 export default function App() {
-  const { session, loading: authLoading, signIn, signUp, signOut, resetPassword, passwordRecovery, updatePassword } = useAuth()
+  const {
+    session,
+    loading: authLoading,
+    signIn,
+    signUp,
+    signOut,
+    resetPassword,
+    passwordRecovery,
+    updatePassword,
+  } = useAuth()
 
   const {
-    folders, loading: foldersLoading,
-    createFolder, renameFolder, deleteFolder, addTicker, removeTicker,
+    folders,
+    loading: foldersLoading,
+    createFolder,
+    renameFolder,
+    deleteFolder,
+    addTicker,
+    removeTicker,
   } = useFolders(session)
 
   const {
-    portfolioFolders, activePortfolioId, setActivePortfolioId,
+    portfolioFolders,
+    activePortfolioId,
+    setActivePortfolioId,
     loadingFolders: portfolioLoading,
     togglePortfolioPrivacy: _togglePrivacy,
-    holdings, livePrices, loadingHoldings,
-    createPortfolioFolder, importMarketFolder,
-    renamePortfolioFolder, deletePortfolioFolder,
-    saveHolding, removeHolding,
+    holdings,
+    livePrices,
+    loadingHoldings,
+    createPortfolioFolder,
+    importMarketFolder,
+    renamePortfolioFolder,
+    deletePortfolioFolder,
+    saveHolding,
+    removeHolding,
   } = usePortfolio(session)
 
   // fallback in case the hook doesn't expose togglePortfolioPrivacy yet
-  const togglePortfolioPrivacy = _togglePrivacy ?? ((folderId, isPublic) => {
-    supabase.from('portfolio_folders').update({ is_public: isPublic }).eq('id', folderId)
-  })
+  const togglePortfolioPrivacy =
+    _togglePrivacy ??
+    ((folderId, isPublic) => {
+      supabase.from('portfolio_folders').update({ is_public: isPublic }).eq('id', folderId)
+    })
 
-  const [activeTab, setActiveTab]           = useState('market')
+  const [activeTab, setActiveTab] = useState('market')
   const [activeFolderId, setActiveFolderId] = useState(null)
-  const [activeTicker, setActiveTicker]     = useState('')
-  const [sidebarOpen, setSidebarOpen]       = useState(false)
+  const [activeTicker, setActiveTicker] = useState('')
+  const [sidebarOpen, setSidebarOpen] = useState(false)
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
-    try { return localStorage.getItem('sc_sidebar_collapsed') === 'true' } catch { return false }
+    try {
+      return localStorage.getItem('sc_sidebar_collapsed') === 'true'
+    } catch {
+      return false
+    }
   })
 
   const { modal, confirm, close: closeModal, execute: executeModal } = useModal()
-  const search    = useSearch()
-  const social    = useSocial(session)
+  const search = useSearch()
+  const social = useSocial(session)
   const searchRef = useRef(null)
 
   // auto-select first folder on load. kept as an effect (not derived at
@@ -70,7 +97,9 @@ export default function App() {
 
   // close search dropdown on outside click
   useEffect(() => {
-    const fn = e => { if (searchRef.current && !searchRef.current.contains(e.target)) search.close() }
+    const fn = (e) => {
+      if (searchRef.current && !searchRef.current.contains(e.target)) search.close()
+    }
     document.addEventListener('mousedown', fn)
     return () => document.removeEventListener('mousedown', fn)
   }, [])
@@ -86,7 +115,7 @@ export default function App() {
   // off whenever the viewport drops into mobile territory.
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 768px)')
-    const applyMobileState = e => {
+    const applyMobileState = (e) => {
       if (e.matches) {
         // eslint-disable-next-line react-hooks/set-state-in-effect
         setSidebarCollapsed(false)
@@ -98,56 +127,80 @@ export default function App() {
   }, [])
 
   const handleToggleCollapse = () => {
-    setSidebarCollapsed(c => {
+    setSidebarCollapsed((c) => {
       const next = !c
-      try { localStorage.setItem('sc_sidebar_collapsed', String(next)) } catch { /* private browsing / quota exceeded — non-critical, ignore */ }
+      try {
+        localStorage.setItem('sc_sidebar_collapsed', String(next))
+      } catch {
+        /* private browsing / quota exceeded — non-critical, ignore */
+      }
       return next
     })
   }
 
-  if (authLoading) return (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', background: 'var(--bg, #f5f3ee)' }}>
-      <span style={{ opacity: 0.4, fontSize: 16 }}>Loading…</span>
-    </div>
-  )
-  if (!session) return <AuthPage onSignIn={signIn} onSignUp={signUp} onResetPassword={resetPassword} />
-  if (passwordRecovery) return <SetNewPasswordPage onUpdatePassword={updatePassword} onSignOut={signOut} />
+  if (authLoading)
+    return (
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          height: '100vh',
+          background: 'var(--bg, #f5f3ee)',
+        }}
+      >
+        <span style={{ opacity: 0.4, fontSize: 16 }}>Loading…</span>
+      </div>
+    )
+  if (!session)
+    return <AuthPage onSignIn={signIn} onSignUp={signUp} onResetPassword={resetPassword} />
+  if (passwordRecovery)
+    return <SetNewPasswordPage onUpdatePassword={updatePassword} onSignOut={signOut} />
 
   // which folder list + active id to show in the sidebar
-  const isMarket        = activeTab === 'market'
-  const currentFolders  = isMarket ? folders : portfolioFolders
+  const isMarket = activeTab === 'market'
+  const currentFolders = isMarket ? folders : portfolioFolders
   const currentActiveId = isMarket ? activeFolderId : activePortfolioId
-  const currentLoading  = isMarket ? foldersLoading : portfolioLoading
+  const currentLoading = isMarket ? foldersLoading : portfolioLoading
 
   // active folder for header title
   const activeFolder = isMarket
-    ? folders.find(f => f.id === activeFolderId)
-    : portfolioFolders.find(f => f.id === activePortfolioId)
+    ? folders.find((f) => f.id === activeFolderId)
+    : portfolioFolders.find((f) => f.id === activePortfolioId)
 
   // tabs that show no folder name / ticker chips in the header
   const cleanHeaderTabs = new Set(['social', 'intelligence'])
 
   // ── Folder handlers ────────────────────────────────────────────────────────
-  const handleSelectFolder = folder => {
-    if (isMarket) { setActiveFolderId(folder.id); setActiveTicker(folder.tickers[0] ?? '') }
-    else { setActivePortfolioId(folder.id) }
+  const handleSelectFolder = (folder) => {
+    if (isMarket) {
+      setActiveFolderId(folder.id)
+      setActiveTicker(folder.tickers[0] ?? '')
+    } else {
+      setActivePortfolioId(folder.id)
+    }
     setSidebarOpen(false)
   }
 
-  const handleCreateFolder = name =>
-    isMarket ? createFolder(name) : createPortfolioFolder(name)
+  const handleCreateFolder = (name) => (isMarket ? createFolder(name) : createPortfolioFolder(name))
 
   const handleRenameFolder = (id, name) =>
     confirm('Rename Folder', `Rename to "${name}"?`, () =>
-      isMarket ? renameFolder(id, name) : renamePortfolioFolder(id, name))
+      isMarket ? renameFolder(id, name) : renamePortfolioFolder(id, name),
+    )
 
-  const handleDeleteFolder = id =>
+  const handleDeleteFolder = (id) =>
     confirm('Delete Folder', 'Permanently delete this folder?', () => {
-      if (isMarket) { deleteFolder(id); if (activeFolderId === id) setActiveFolderId(null) }
-      else { deletePortfolioFolder(id); if (activePortfolioId === id) setActivePortfolioId(null) }
+      if (isMarket) {
+        deleteFolder(id)
+        if (activeFolderId === id) setActiveFolderId(null)
+      } else {
+        deletePortfolioFolder(id)
+        if (activePortfolioId === id) setActivePortfolioId(null)
+      }
     })
 
-  const handleAddTicker = async symbol => {
+  const handleAddTicker = async (symbol) => {
     if (activeTab === 'portfolio') setActiveTab('market')
     let fid = activeFolderId
     if (!fid && folders.length === 0) {
@@ -194,14 +247,20 @@ export default function App() {
           tickers={activeTab === 'market' ? (activeFolder?.tickers ?? []) : []}
           activeTicker={activeTicker}
           onSelectTicker={setActiveTicker}
-          onRemoveTicker={symbol =>
-            confirm('Remove Asset', `Remove ${symbol}?`, () => removeTicker(activeFolderId, symbol))}
-          onHamburger={() => setSidebarOpen(o => !o)}
+          onRemoveTicker={(symbol) =>
+            confirm('Remove Asset', `Remove ${symbol}?`, () => removeTicker(activeFolderId, symbol))
+          }
+          onHamburger={() => setSidebarOpen((o) => !o)}
           social={social}
           search={{
-            query: search.query, results: search.results, open: search.open,
+            query: search.query,
+            results: search.results,
+            open: search.open,
             selectedIndex: search.selectedIndex,
-            onQueryChange: q => { search.setQuery(q); search.setOpen(true) },
+            onQueryChange: (q) => {
+              search.setQuery(q)
+              search.setOpen(true)
+            },
             onFocus: () => search.setOpen(true),
             onKey: search.handleKey,
             onSelect: handleAddTicker,
