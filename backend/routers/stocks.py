@@ -1,0 +1,272 @@
+"""Single-stock endpoints: chart + metrics, ETF holdings, technicals, statements, valuation."""
+
+import pandas as pd
+import yfinance as yf
+from fastapi import APIRouter
+
+from ..helpers import normalise_sector, sf
+from ..quant import _build_quant_model_inputs
+
+router = APIRouter(prefix="/api")
+
+
+@router.get("/data/{ticker}")
+def get_market_data(ticker: str, timeframe: str = "1M"):
+    try:
+        stock = yf.Ticker(ticker)
+        period_map = {"1W": "5d", "1M": "1mo", "6M": "6mo", "1Y": "1y"}
+        interval_map = {"1W": "15m", "1M": "1d", "6M": "1d", "1Y": "1d"}
+
+        hist = stock.history(
+            period=period_map.get(timeframe, "1mo"), interval=interval_map.get(timeframe, "1d")
+        )
+        chart_data = []
+        if not hist.empty:
+            # drop NaN prices to avoid JSON serialization errors
+            hist = hist.dropna(subset=["Close"])
+            chart_data = [
+                {"timestamp": d.isoformat(), "price": round(float(r["Close"]), 2)}
+                for d, r in hist.iterrows()
+            ]
+
+        info = stock.info
+        quote_type = info.get("quoteType", "EQUITY")
+
+        metrics = None
+        altman_inputs = None
+        piotroski_inputs = None
+        beneish_inputs = None
+
+        if quote_type != "ETF":
+            cash = info.get("totalCash", 0)
+            debt = info.get("totalDebt", 0)
+            wcr = round(cash / debt, 4) if debt and debt > 0 else (999 if cash else None)
+
+            forward_pe = info.get("forwardPE")
+            if forward_pe is not None and forward_pe < 0:
+                forward_pe = None
+
+            trailing_pe = info.get("trailingPE")
+            if trailing_pe is not None and trailing_pe < 0:
+                trailing_pe = None
+
+            metrics = {
+                "war_chest_ratio": sf(wcr),
+                "fcf": sf(info.get("freeCashflow"), 0),
+                "gross_margin": sf(info.get("grossMargins")),
+                "operating_margin": sf(info.get("operatingMargins")),
+                "net_margin": sf(info.get("profitMargins")),
+                "forward_pe": sf(forward_pe, 2),
+                "trailing_pe": sf(trailing_pe, 2),
+                "ps_ratio": sf(info.get("priceToSalesTrailing12Months"), 2),
+                "pb_ratio": sf(info.get("priceToBook"), 2),
+                "revenue_yoy": sf(info.get("revenueGrowth")),
+                "earnings_yoy": sf(info.get("earningsGrowth")),
+                "debt_to_equity": sf(info.get("debtToEquity"), 2),
+                "current_ratio": sf(info.get("currentRatio"), 2),
+                "roe": sf(info.get("returnOnEquity")),
+                "roa": sf(info.get("returnOnAssets")),
+                "short_ratio": sf(info.get("shortRatio"), 2),
+                "insider_pct": sf(info.get("heldPercentInsiders")),
+                "institution_pct": sf(info.get("heldPercentInstitutions")),
+                "total_cash": sf(info.get("totalCash"), 0),
+                "total_debt": sf(info.get("totalDebt"), 0),
+                "revenue": sf(info.get("totalRevenue"), 0),
+                "research_development": sf(info.get("researchDevelopment"), 0),
+                "gross_profit": sf(info.get("grossProfits"), 0),
+                "five_yr_avg_pe": sf(info.get("fiveYearAverageReturn")),
+            }
+
+            # Altman Z / Piotroski F / Beneish M raw inputs — pulled from the
+            # two most recent annual balance_sheet/financials/cashflow columns.
+            # Each sub-object is None (not partially filled) if any required
+            # field for that model is unavailable.
+            try:
+                altman_inputs, piotroski_inputs, beneish_inputs = _build_quant_model_inputs(
+                    stock, info
+                )
+            except Exception as e:
+                print(f"Error building quant model inputs for {ticker}: {e}")
+                altman_inputs = piotroski_inputs = beneish_inputs = None
+
+        sector = normalise_sector(info.get("sector"))
+
+        return {
+            "quoteType": quote_type,
+            "sector": sector,
+            "chart": chart_data,
+            "metrics": metrics,
+            "description": info.get("longBusinessSummary", ""),
+            "altman_inputs": altman_inputs,
+            "piotroski_inputs": piotroski_inputs,
+            "beneish_inputs": beneish_inputs,
+        }
+    except Exception as e:
+        print(f"Error fetching data for {ticker}: {e}")
+        # safe fallback so the frontend still gets a valid response on crash
+        return {
+            "quoteType": "EQUITY",
+            "sector": None,
+            "chart": [],
+            "metrics": None,
+            "description": "Data temporarily unavailable.",
+            "altman_inputs": None,
+            "piotroski_inputs": None,
+            "beneish_inputs": None,
+        }
+
+
+@router.get("/etf-holdings/{ticker}")
+def get_etf_holdings(ticker: str):
+    try:
+        stock = yf.Ticker(ticker)
+        df = stock.funds_data.top_holdings
+        if df is None or df.empty:
+            return []
+        result = []
+        for symbol, row in df.iterrows():
+            weight = sf(row.get("Holding Percent", 0)) or 0
+            result.append(
+                {
+                    "ticker": str(symbol),
+                    "weight": round(float(weight), 6),
+                    "name": str(row.get("Name", "")) or None,
+                }
+            )
+        result.sort(key=lambda x: x["weight"], reverse=True)
+        return result[:25]
+    except Exception:
+        return []
+
+
+# ── Financial statements ─────────────────────────────────────────────────────
+
+
+@router.get("/technicals/{ticker}")
+def get_technicals(ticker: str):
+    """raw daily close + volume history for the TechnicalTriggerModule (RSI/SMA/volume). last 50 trading days, oldest first."""
+    try:
+        stock = yf.Ticker(ticker)
+        # wider window than needed so holidays/gaps still leave >= 50 rows
+        hist = stock.history(period="4mo", interval="1d")
+        hist = hist.dropna(subset=["Close", "Volume"]).tail(50)
+
+        return {
+            "dates": [d.strftime("%Y-%m-%d") for d in hist.index],
+            "closes": [sf(c, 4) for c in hist["Close"]],
+            "volumes": [int(v) for v in hist["Volume"]],
+        }
+    except Exception as e:
+        print(f"Error fetching technicals for {ticker}: {e}")
+        return {"dates": [], "closes": [], "volumes": []}
+
+
+@router.get("/financials/{ticker}")
+def get_financials(ticker: str):
+    try:
+        stock = yf.Ticker(ticker)
+        info = stock.info
+
+        def df_to_records(df: pd.DataFrame | None) -> list[dict]:
+            if df is None or df.empty:
+                return []
+            result = {}
+            for col in df.columns:
+                period_str = col.strftime("%Y-%m-%d") if hasattr(col, "strftime") else str(col)
+                result[period_str] = {
+                    idx: (
+                        None if pd.isna(val) else int(val) if abs(val) > 1 else round(float(val), 6)
+                    )
+                    for idx, val in df[col].items()
+                }
+            return result
+
+        income_stmt = df_to_records(stock.income_stmt)
+        balance_sheet = df_to_records(stock.balance_sheet)
+        cash_flow = df_to_records(stock.cashflow)
+
+        forward_pe = info.get("forwardPE")
+        if forward_pe is not None and forward_pe < 0:
+            forward_pe = None
+
+        return {
+            "ticker": ticker.upper(),
+            "forward_pe": sf(forward_pe, 2),
+            "trailing_pe": sf(info.get("trailingPE"), 2),
+            "income_stmt": income_stmt,
+            "balance_sheet": balance_sheet,
+            "cash_flow": cash_flow,
+        }
+    except Exception as e:
+        return {"error": str(e), "ticker": ticker.upper()}
+
+
+# ── Valuation comparison ─────────────────────────────────────────────────────
+
+
+@router.get("/valuation/{ticker}")
+def get_valuation_context(ticker: str):
+    try:
+        stock = yf.Ticker(ticker)
+        info = stock.info
+
+        current_fpe = info.get("forwardPE")
+        if current_fpe is not None and current_fpe < 0:
+            current_fpe = None
+
+        quarterly_income = stock.quarterly_income_stmt
+        quarterly_price = stock.history(period="3y", interval="3mo")
+
+        historical_pes = []
+
+        if (
+            quarterly_income is not None
+            and not quarterly_income.empty
+            and not quarterly_price.empty
+        ):
+            eps_row = None
+            for candidate in ["Diluted EPS", "Basic EPS", "EPS"]:
+                if candidate in quarterly_income.index:
+                    eps_row = quarterly_income.loc[candidate]
+                    break
+
+            if eps_row is not None:
+                for i in range(3, len(eps_row)):
+                    ttm_eps = eps_row.iloc[i - 3 : i + 1].sum()
+                    if ttm_eps and ttm_eps > 0:
+                        period_date = eps_row.index[i]
+                        price_idx = quarterly_price.index.searchsorted(period_date)
+                        if 0 <= price_idx < len(quarterly_price):
+                            price = float(quarterly_price["Close"].iloc[price_idx])
+                            implied_pe = price / float(ttm_eps)
+                            if 3 < implied_pe < 500:
+                                historical_pes.append(implied_pe)
+
+        if not historical_pes:
+            tpe = info.get("trailingPE")
+            if tpe and tpe > 0:
+                historical_pes = [float(tpe)]
+
+        historical_median_pe = float(pd.Series(historical_pes).median()) if historical_pes else None
+
+        discount_pct = None
+        valuation_flag = None
+
+        if current_fpe and historical_median_pe:
+            discount_pct = (current_fpe - historical_median_pe) / historical_median_pe
+            if discount_pct <= -0.20:
+                valuation_flag = "Deep Discount"
+            elif discount_pct >= 0.25:
+                valuation_flag = "Heavy Premium"
+            else:
+                valuation_flag = "Fair Value"
+
+        return {
+            "ticker": ticker.upper(),
+            "current_forward_pe": sf(current_fpe, 2),
+            "historical_median_pe": sf(historical_median_pe, 2),
+            "discount_pct": sf(discount_pct, 4),
+            "valuation_flag": valuation_flag,
+        }
+    except Exception as e:
+        return {"ticker": ticker.upper(), "error": str(e)}
