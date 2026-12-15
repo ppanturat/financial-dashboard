@@ -1,6 +1,7 @@
 // quantitative assessment engine
 
 import { generateMetricsSummary, VERDICT_HEX } from '../lib/metricsSummary'
+import type { EtfHolding, Metrics } from '../types/api'
 import {
   Building2,
   Minus,
@@ -17,8 +18,8 @@ import {
   Zap,
 } from 'lucide-react'
 
-function runFundamentalSweep(metrics = {}) {
-  const sweep = []
+function runFundamentalSweep(metrics: Partial<Metrics> | null | undefined = {}) {
+  const sweep: { title: string; type: string; text: string }[] = []
   let flagCount = 0,
     bullCount = 0,
     bearCount = 0
@@ -189,7 +190,7 @@ function runFundamentalSweep(metrics = {}) {
       sweep.push({
         title: 'Growth Velocity',
         type: 'Flag',
-        text: `Revenue contracted by ${Math.abs(pct)}% YoY. Active demand destruction or structural market share erosion represents a severe fundamental decay that must be decisively reversed.`,
+        text: `Revenue contracted by ${Math.abs(Number(pct))}% YoY. Active demand destruction or structural market share erosion represents a severe fundamental decay that must be decisively reversed.`,
       })
     }
   }
@@ -197,7 +198,7 @@ function runFundamentalSweep(metrics = {}) {
   const summary = generateMetricsSummary(metrics)
   const score = summary?.score ?? 50
   const verdict = summary?.verdict?.label ?? 'Mixed but Stable'
-  const verdictColor = VERDICT_HEX[summary?.verdict?.color] ?? VERDICT_HEX.neutral
+  const verdictColor = (summary && VERDICT_HEX[summary.verdict.color]) ?? VERDICT_HEX.neutral
 
   let probabilityText
   if (flagCount > 0) {
@@ -505,9 +506,9 @@ const ENERGY_TICKERS = new Set([
   'FANG',
 ])
 
-function analyseEtf(ticker, holdings) {
+function analyseEtf(ticker: string, holdings: EtfHolding[] | null | undefined) {
   const t = ticker.toUpperCase()
-  const profile = KNOWN_ETF_PROFILES[t] || null
+  const profile = KNOWN_ETF_PROFILES[t as keyof typeof KNOWN_ETF_PROFILES] || null
 
   const tickers = (holdings || []).map((h) => h.ticker?.toUpperCase())
   const top10Weight = (holdings || []).slice(0, 10).reduce((s, h) => s + (h.weight || 0), 0)
@@ -684,7 +685,7 @@ function analyseEtf(ticker, holdings) {
     },
   }
 
-  const meta = CATEGORY_META[category] || CATEGORY_META['broad']
+  const meta = CATEGORY_META[category as keyof typeof CATEGORY_META] || CATEGORY_META['broad']
 
   const risks = []
   if (top1Weight > 0.12)
@@ -751,7 +752,21 @@ function analyseEtf(ticker, holdings) {
 
 // sub-components
 
-function EtfFullWidthMetric({ label, value, valueColor, description, borderColor }) {
+interface EtfFullWidthMetricProps {
+  label: string
+  value: string
+  valueColor?: string | null
+  description?: string | null
+  borderColor?: string | null
+}
+
+function EtfFullWidthMetric({
+  label,
+  value,
+  valueColor,
+  description,
+  borderColor,
+}: EtfFullWidthMetricProps) {
   return (
     <div
       style={{
@@ -802,7 +817,15 @@ function EtfFullWidthMetric({ label, value, valueColor, description, borderColor
   )
 }
 
-function RiskSignal({ label, detail, severity }) {
+function RiskSignal({
+  label,
+  detail,
+  severity,
+}: {
+  label: string
+  detail: string
+  severity: string
+}) {
   const color = severity === 'warn' ? '#ea580c' : '#6366f1'
   const bg = severity === 'warn' ? '#ea580c14' : '#6366f114'
   const Icon = severity === 'warn' ? TriangleAlert : Info
@@ -837,7 +860,7 @@ function RiskSignal({ label, detail, severity }) {
   )
 }
 
-function AssessmentBadge({ type }) {
+function AssessmentBadge({ type }: { type: string }) {
   const badgeMap = {
     Bull: { bg: '#16a34a14', border: '#16a34a33', color: '#16a34a', icon: TrendingUp },
     Neutral: { bg: '#ca8a0414', border: '#ca8a0433', color: '#ca8a04', icon: Minus },
@@ -845,7 +868,7 @@ function AssessmentBadge({ type }) {
     Flag: { bg: '#dc262614', border: '#dc262633', color: '#dc2626', icon: TriangleAlert },
   }
 
-  const style = badgeMap[type]
+  const style = badgeMap[type as keyof typeof badgeMap]
   if (!style) return null
 
   return (
@@ -873,7 +896,7 @@ function AssessmentBadge({ type }) {
   )
 }
 
-function EtfHoldingsBreakdown({ holdings }) {
+function EtfHoldingsBreakdown({ holdings }: { holdings: EtfHolding[] | null | undefined }) {
   if (!holdings?.length) return null
   const topHoldings = holdings.slice(0, 10)
   const maxPct = topHoldings[0]?.weight || 1
@@ -974,8 +997,14 @@ function EtfHoldingsBreakdown({ holdings }) {
 
 // main ETF card
 
-function EtfAnalysisCard({ ticker, etfHoldings }) {
-  const hasHoldings = etfHoldings?.length > 0
+function EtfAnalysisCard({
+  ticker,
+  etfHoldings,
+}: {
+  ticker: string
+  etfHoldings: EtfHolding[] | null | undefined
+}) {
+  const hasHoldings = (etfHoldings?.length ?? 0) > 0
   const analysis = analyseEtf(ticker, hasHoldings ? etfHoldings : [])
   const {
     meta,
@@ -1158,7 +1187,21 @@ function EtfAnalysisCard({ ticker, etfHoldings }) {
 
 // stock assessment card
 
-export function RuleBasedAssessmentCard({ ticker, metrics, isEtf, etfHoldings, loading }) {
+interface RuleBasedAssessmentCardProps {
+  ticker: string
+  metrics: Partial<Metrics> | null | undefined
+  isEtf: boolean
+  etfHoldings: EtfHolding[] | null | undefined
+  loading: boolean
+}
+
+export function RuleBasedAssessmentCard({
+  ticker,
+  metrics,
+  isEtf,
+  etfHoldings,
+  loading,
+}: RuleBasedAssessmentCardProps) {
   if (loading) return null
 
   if (isEtf) {

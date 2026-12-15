@@ -33,13 +33,13 @@ State lives in `usePortfolio`. Each portfolio folder holds tickers with `amount`
 
 ## Network View
 
-One merged tab — this used to be two separate tabs ("Network" for the activity feed, "Profile" for follow lists + settings), combined into one page (`SocialView.jsx`) because they were really the same feature split across two clicks.
+One merged tab — this used to be two separate tabs ("Network" for the activity feed, "Profile" for follow lists + settings), combined into one page (`SocialView.tsx`) because they were really the same feature split across two clicks.
 
 **Profile header** — avatar, name, username, Edit Profile button, and 4 stats. Following/Followers/Portfolios are all click-to-reveal — clicking any of them opens a `ListModal` with that specific list, rather than showing all three lists inline at all times (which was the original, much longer layout). Portfolios opens the same privacy-toggle UI that used to be its own always-visible card.
 
 **Investor search** moved from an inline card into the top header bar (`InvestorSearchBar.tsx`), in the same visual slot the ticker search occupies on Market View — searches the already-loaded `profiles` list client-side (no debounce needed, unlike ticker search which hits the backend).
 
-**Feed** (`NetworkFeed.jsx`) — shows recent buy/sell activity from people you follow. Each item shows the price the trade happened at (top-right, labeled "bought at"/"sold at") and the live price + live P&L (next to each other, in the detail row) — these two used to be swapped (live price was top-right, trade price wasn't shown at all), fixed so users can actually compare entry price against current price.
+**Feed** (`NetworkFeed.tsx`) — shows recent buy/sell activity from people you follow. Each item shows the price the trade happened at (top-right, labeled "bought at"/"sold at") and the live price + live P&L (next to each other, in the detail row) — these two used to be swapped (live price was top-right, trade price wasn't shown at all), fixed so users can actually compare entry price against current price.
 
 ## Authentication
 
@@ -48,7 +48,7 @@ One merged tab — this used to be two separate tabs ("Network" for the activity
 1. "Forgot password?" on the login form → email input → `onResetPassword` (Supabase `resetPasswordForEmail`)
 2. Confirmation screen with a 60-second countdown before "Resend" is enabled
 3. User clicks the emailed link → Supabase establishes a **recovery session** and fires a `PASSWORD_RECOVERY` auth event
-4. `useAuth.js` listens for that event and flips a `passwordRecovery` flag; `App.jsx` checks this flag *before* rendering the normal dashboard and shows `SetNewPasswordPage.jsx` instead — this step is easy to miss (a recovery session looks like a normal logged-in session otherwise) and was specifically implemented to close that gap
+4. `useAuth.js` listens for that event and flips a `passwordRecovery` flag; `App.tsx` checks this flag *before* rendering the normal dashboard and shows `SetNewPasswordPage.jsx` instead — this step is easy to miss (a recovery session looks like a normal logged-in session otherwise) and was specifically implemented to close that gap
 5. New password + confirm, submit, success screen, back to normal sign-in
 
 ## News Feed

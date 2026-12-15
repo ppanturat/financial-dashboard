@@ -4,6 +4,18 @@ A personal finance web app for tracking stocks, managing investment portfolios, 
 
 📖 **For architecture, file map, database schema, design system, and the full build history, see the [wiki](./docs/README.md).** This README covers how to use the app and how to run it locally.
 
+**Live demo:** [financial-dashboard-ppanturat.vercel.app](https://financial-dashboard-ppanturat.vercel.app). Click **Try the demo** on the sign-in page to look around without an account.
+
+| Market View | Portfolio |
+| --- | --- |
+| ![Market View with a price chart, key metrics and watchlist folders](docs/screenshots/market.png) | ![Portfolio with total balance, allocation chart and growth chart](docs/screenshots/portfolio.png) |
+| **Network** | **News Feed** |
+| ![Network feed showing trades from followed investors](docs/screenshots/network.png) | ![News Feed with the Fear & Greed gauge and market headlines](docs/screenshots/news.png) |
+
+<p align="center"><img src="docs/screenshots/mobile-portfolio.png" alt="Portfolio on a phone, with the bottom tab bar" width="280"></p>
+
+_Screenshots use made-up sample data, not live prices. Regenerate them with `npm run screenshots`._
+
 ---
 
 ## ⚠️ Disclaimer
@@ -141,13 +153,17 @@ The frontend expects the Python backend at `http://localhost:8000/api` in develo
 ```bash
 npm run lint            # ESLint
 npm run format:check    # Prettier + Ruff formatting (npm run format to fix)
-npm test                # Vitest: scoring logic in src/lib/
+npm run typecheck       # TypeScript
+npm test                # Vitest: scoring logic, hooks and components
+npm run e2e             # Playwright smoke tests (first run: npx playwright install chromium)
 
 pip install -r requirements-dev.txt
 pytest                  # API endpoint tests, yfinance mocked
 ```
 
 The API tests compare each endpoint's response against JSON snapshots in `tests/backend/snapshots/`. If you change an endpoint on purpose, regenerate them with `UPDATE_SNAPSHOTS=1 pytest` and review the diff.
+
+The Playwright smoke tests build the app, sign in and open every tab and linkable URL on a desktop and a phone viewport, failing on any crash or console error. They fake Supabase and the API at the network layer (`e2e/fakeBackend.ts`), so they need no accounts or keys.
 
 GitHub Actions runs all of these, plus `npm run build`, on every pull request (`.github/workflows/ci.yml`).
 

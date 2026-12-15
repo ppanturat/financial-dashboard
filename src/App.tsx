@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, lazy, Suspense } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
+import type { Session } from '@supabase/supabase-js'
 import { supabase } from './lib/supabaseClient'
 import { useAuth } from './hooks/useAuth'
 import { useFolders } from './hooks/useFolders'
@@ -30,12 +31,14 @@ import { BottomNav } from './components/BottomNav'
 import { ConfirmModal } from './components/ConfirmModal'
 import { NotificationBell } from './components/NotificationBell'
 
-import { parseRoute, stockPath, tabPath } from './lib/routes'
+import { parseRoute, stockPath, tabPath, type Tab } from './lib/routes'
+import type { SidebarFolder } from './components/Sidebar'
+import type { WatchlistFolder } from './types/db'
 import './App.css'
 
 export default function App() {
   const {
-    session,
+    session: authSession,
     loading: authLoading,
     signIn,
     signUp,
@@ -44,6 +47,10 @@ export default function App() {
     passwordRecovery,
     updatePassword,
   } = useAuth()
+  // useAuth is still JS, so its session type is inferred as `undefined`. At
+  // runtime it starts undefined (loading), then holds the session or null;
+  // the hooks below only test it for truthiness, so undefined acts as null.
+  const session = authSession as unknown as Session | null
 
   const {
     folders,
@@ -75,7 +82,7 @@ export default function App() {
   // fallback in case the hook doesn't expose togglePortfolioPrivacy yet
   const togglePortfolioPrivacy =
     _togglePrivacy ??
-    ((folderId, isPublic) => {
+    ((folderId: number, isPublic: boolean) => {
       supabase.from('portfolio_folders').update({ is_public: isPublic }).eq('id', folderId)
     })
 
@@ -94,16 +101,19 @@ export default function App() {
 
   // re-selecting the current tab does nothing, as before routing (so an open
   // friend portfolio stays open and no duplicate history entry is added)
-  const setActiveTab = (tab) => {
+  const setActiveTab = (tab: Tab) => {
     if (tab !== activeTab) navigate(tabPath(tab, lastTicker))
   }
   // updates the remembered ticker; only changes the URL on the market tab
-  const setActiveTicker = (ticker, { replace = false, showMarket = false } = {}) => {
+  const setActiveTicker = (
+    ticker: string,
+    { replace = false, showMarket = false }: { replace?: boolean; showMarket?: boolean } = {},
+  ) => {
     setLastTicker(ticker)
     if (activeTab === 'market' || showMarket) navigate(stockPath(ticker), { replace })
   }
 
-  const [activeFolderId, setActiveFolderId] = useState(null)
+  const [activeFolderId, setActiveFolderId] = useState<string | null>(null)
   const [sidebarOpen, setSidebarOpen] = useState(false)
   // collapsed icon-only sidebar on wide screens, remembered between visits
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
@@ -128,7 +138,7 @@ export default function App() {
   const social = useSocial(session)
   usePriceAlertChecker(session)
   useEarningsReminders(session)
-  const searchRef = useRef(null)
+  const searchRef = useRef<HTMLDivElement>(null)
 
   // auto-select first folder on load. kept as an effect (not derived at
   // render) because several handlers below read `activeFolderId` directly
@@ -145,8 +155,8 @@ export default function App() {
 
   // close search dropdown on outside click
   useEffect(() => {
-    const fn = (e) => {
-      if (searchRef.current && !searchRef.current.contains(e.target)) search.close()
+    const fn = (e: MouseEvent) => {
+      if (searchRef.current && !searchRef.current.contains(e.target as Node)) search.close()
     }
     document.addEventListener('mousedown', fn)
     return () => document.removeEventListener('mousedown', fn)
@@ -187,39 +197,40 @@ export default function App() {
   const cleanHeaderTabs = new Set(['social', 'intelligence'])
 
   // ── Folder handlers ────────────────────────────────────────────────────────
-  const handleSelectFolder = (folder) => {
+  const handleSelectFolder = (folder: SidebarFolder) => {
     if (isMarket) {
-      setActiveFolderId(folder.id)
-      setActiveTicker(folder.tickers[0] ?? '')
+      setActiveFolderId(folder.id as string)
+      setActiveTicker((folder as WatchlistFolder).tickers[0] ?? '')
     } else {
-      setActivePortfolioId(folder.id)
+      setActivePortfolioId(folder.id as number)
     }
     setSidebarOpen(false)
   }
 
-  const handleCreateFolder = (name) => (isMarket ? createFolder(name) : createPortfolioFolder(name))
+  const handleCreateFolder = (name: string) =>
+    isMarket ? createFolder(name) : createPortfolioFolder(name)
 
-  const handleRenameFolder = (id, name) =>
+  const handleRenameFolder = (id: string | number, name: string) =>
     confirm('Rename Folder', `Rename to "${name}"?`, () =>
-      isMarket ? renameFolder(id, name) : renamePortfolioFolder(id, name),
+      isMarket ? renameFolder(id as string, name) : renamePortfolioFolder(id as number, name),
     )
 
-  const handleDeleteFolder = (id) =>
+  const handleDeleteFolder = (id: string | number) =>
     confirm('Delete Folder', 'Permanently delete this folder?', () => {
       if (isMarket) {
-        deleteFolder(id)
+        deleteFolder(id as string)
         if (activeFolderId === id) setActiveFolderId(null)
       } else {
-        deletePortfolioFolder(id)
+        deletePortfolioFolder(id as number)
         if (activePortfolioId === id) setActivePortfolioId(null)
       }
     })
 
-  const handleAddTicker = async (symbol) => {
+  const handleAddTicker = async (symbol: string) => {
     // adding from the portfolio tab switches to Market View, as before
     const showMarket = activeTab === 'portfolio'
     if (showMarket) setActiveTab('market')
-    let fid = activeFolderId
+    let fid: string | null | undefined = activeFolderId
     if (!fid && folders.length === 0) {
       const f = await createFolder('My Folder')
       fid = f?.id
@@ -265,11 +276,17 @@ export default function App() {
         <Header
           activeTab={activeTab}
           folderName={cleanHeaderTabs.has(activeTab) ? null : activeFolder?.name}
-          tickers={activeTab === 'market' ? (activeFolder?.tickers ?? []) : []}
+          tickers={
+            activeTab === 'market'
+              ? ((activeFolder as WatchlistFolder | undefined)?.tickers ?? [])
+              : []
+          }
           activeTicker={activeTicker}
           onSelectTicker={setActiveTicker}
           onRemoveTicker={(symbol) =>
-            confirm('Remove Asset', `Remove ${symbol}?`, () => removeTicker(activeFolderId, symbol))
+            confirm('Remove Asset', `Remove ${symbol}?`, () =>
+              removeTicker(activeFolderId as string, symbol),
+            )
           }
           onHamburger={() => setSidebarOpen((o) => !o)}
           social={social}

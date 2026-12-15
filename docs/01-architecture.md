@@ -45,7 +45,7 @@ Two completely separate backends, and the frontend talks to both directly:
 ```
 
 - Anything under `/api/*` is routed to `api/index.py`, which Vercel runs as a Python serverless function. That file only imports `app` from the `backend/` package.
-- Everything else falls through to `index.html` — this is what makes client-side routing work (there's no server-side router; `App.jsx` decides what to show based on React state, not URL paths).
+- Everything else falls through to `index.html` — this is what makes client-side routing work (there's no server-side router; `App.tsx` decides what to show based on React state, not URL paths).
 - Static assets (`/assets/*`) are served directly from the Vite build output.
 
 In local development this split is simulated by running two separate processes: `npm run dev` (Vite dev server, usually port 5173) and `uvicorn api.index:app --port 8000` (FastAPI). The frontend's `src/lib/api.js` auto-detects which environment it's in and points `BASE` at `http://localhost:8000/api` locally or `/api` in production.

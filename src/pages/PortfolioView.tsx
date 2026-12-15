@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, type CSSProperties } from 'react'
 import {
   PieChart,
   Pie,
@@ -22,13 +22,24 @@ import { api } from '../lib/api'
 import { fetchThbRate, fmtCurrency as fmt } from '../lib/formatters'
 import { CHART_COLORS as COLORS } from '../lib/constants'
 import { ArrowLeftRight, Pencil, X } from 'lucide-react'
+import type { Holding, WatchlistFolder } from '../types/db'
 
-function fmtK(val, symb) {
+/** a holding with live price, value and P&L worked out, as the portfolio views show it */
+export interface EnrichedHolding extends Holding {
+  currentValue: number
+  livePrice: number
+  profitLoss: number
+  profitLossPct: number
+  costBasis: number
+  pct: number
+}
+
+function fmtK(val: number, symb: string) {
   if (Math.abs(val) >= 1000) return symb + (val / 1000).toFixed(1) + 'k'
   return symb + val.toFixed(0)
 }
 
-const ROW_BTN_STYLE = {
+const ROW_BTN_STYLE: CSSProperties = {
   padding: '6px 12px',
   borderRadius: 8,
   cursor: 'pointer',
@@ -43,11 +54,34 @@ const ROW_BTN_STYLE = {
   gap: 5,
 }
 
-export function AssetRow({ holding: h, color, currency, thbRate, onTrade, onEdit, onDelete }) {
+interface AssetRowProps {
+  holding: EnrichedHolding
+  color: string
+  currency: string
+  thbRate: number
+  onTrade?: () => void
+  onEdit?: () => void
+  onDelete?: () => void
+}
+
+export function AssetRow({
+  holding: h,
+  color,
+  currency,
+  thbRate,
+  onTrade,
+  onEdit,
+  onDelete,
+}: AssetRowProps) {
   const [open, setOpen] = useState(false)
   const pnlColor = h.profitLoss >= 0 ? 'var(--green)' : 'var(--red)'
-  const colStyle = { display: 'flex', flexDirection: 'column', gap: 2, alignItems: 'flex-end' }
-  const microLabel = {
+  const colStyle: CSSProperties = {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 2,
+    alignItems: 'flex-end',
+  }
+  const microLabel: CSSProperties = {
     fontSize: 'var(--fs-2xs)',
     color: 'var(--faint)',
     fontWeight: 600,
@@ -137,7 +171,9 @@ export function AssetRow({ holding: h, color, currency, thbRate, onTrade, onEdit
                 className="font-mono"
                 style={{ fontSize: 'var(--fs-md)', color: 'var(--muted)' }}
               >
-                {parseFloat(h.amount).toLocaleString(undefined, { maximumFractionDigits: 6 })}
+                {parseFloat(String(h.amount)).toLocaleString(undefined, {
+                  maximumFractionDigits: 6,
+                })}
               </div>
             </div>
             <div>
@@ -212,7 +248,7 @@ export function AssetRow({ holding: h, color, currency, thbRate, onTrade, onEdit
   )
 }
 
-export function PieLegend({ data }) {
+export function PieLegend({ data }: { data: { ticker: string; pct: number }[] }) {
   return (
     <div className="pie-legend">
       {data.map((entry, i) => (
@@ -226,7 +262,16 @@ export function PieLegend({ data }) {
   )
 }
 
-const RANGE_CONFIG = {
+interface RangeConfig {
+  points: number
+  labelFn: (i: number) => string
+  noise: number
+  drift: number
+}
+
+type Range = '1D' | '1W' | '1M' | '3M' | '1Y'
+
+const RANGE_CONFIG: Record<Range, RangeConfig> = {
   '1D': { points: 24, labelFn: (i) => (i % 6 === 0 ? `${i}h` : ''), noise: 0.003, drift: 0.008 },
   '1W': {
     points: 7,
@@ -250,7 +295,7 @@ const RANGE_CONFIG = {
   },
 }
 
-function buildGrowthData(costBasis, currentValue, range) {
+function buildGrowthData(costBasis: number, currentValue: number, range: Range) {
   if (costBasis <= 0) return []
   const { points, labelFn, noise } = RANGE_CONFIG[range]
   const totalGain = currentValue / costBasis - 1
@@ -285,17 +330,22 @@ const MONTH_LABELS = [
 ]
 const MONTHLY_WEIGHTS = [0.05, 0.05, 0.18, 0.05, 0.05, 0.18, 0.05, 0.05, 0.18, 0.05, 0.05, 0.18]
 
-function buildDividendDisplay(holdings, divData, currency, thbRate) {
-  const applyRate = (v) => (currency === 'THB' ? v * thbRate : v)
+function buildDividendDisplay(
+  holdings: Holding[],
+  divData: Record<string, { dps: number; yield: number }> | null,
+  currency: string,
+  thbRate: number,
+) {
+  const applyRate = (v: number) => (currency === 'THB' ? v * thbRate : v)
   const s = currency === 'THB' ? '฿' : '$'
   const holdingDivs = holdings.map((h) => {
-    const shares = parseFloat(h.amount) || 0
+    const shares = parseFloat(String(h.amount)) || 0
     const dps = divData?.[h.ticker.toUpperCase()]?.dps ?? 0
     return { ticker: h.ticker, annual: shares * dps }
   })
   const totalAnnual = holdingDivs.reduce((s, d) => s + d.annual, 0)
   const costBasisTotal = holdings.reduce(
-    (s, h) => s + (parseFloat(h.amount) || 0) * (parseFloat(h.buy_price) || 0),
+    (s, h) => s + (parseFloat(String(h.amount)) || 0) * (parseFloat(String(h.buy_price)) || 0),
     0,
   )
   const monthData = MONTH_LABELS.map((m, i) => ({
@@ -321,7 +371,15 @@ function buildDividendDisplay(holdings, divData, currency, thbRate) {
   }
 }
 
-function RangeButton({ label, active, onClick }) {
+function RangeButton({
+  label,
+  active,
+  onClick,
+}: {
+  label: string
+  active: boolean
+  onClick: () => void
+}) {
   return (
     <button
       onClick={onClick}
@@ -344,7 +402,15 @@ function RangeButton({ label, active, onClick }) {
   )
 }
 
-function StatPill({ label, value, highlight }) {
+function StatPill({
+  label,
+  value,
+  highlight,
+}: {
+  label: string
+  value: string
+  highlight?: string
+}) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
       <span
@@ -372,9 +438,21 @@ function StatPill({ label, value, highlight }) {
   )
 }
 
-export function GrowthChart({ costBasis, currentValue, defaultCurrency, thbRate }) {
-  const [range, setRange] = useState('1M')
-  const [currency, setCurrency] = useState(defaultCurrency || 'USD')
+interface GrowthChartProps {
+  costBasis: number
+  currentValue: number
+  defaultCurrency: string
+  thbRate: number
+}
+
+export function GrowthChart({
+  costBasis,
+  currentValue,
+  defaultCurrency,
+  thbRate,
+}: GrowthChartProps) {
+  const [range, setRange] = useState<Range>('1M')
+  const [currency, setCurrency] = useState<string>(defaultCurrency || 'USD')
   const symb = currency === 'THB' ? '฿' : '$'
   const data = useMemo(
     () => buildGrowthData(costBasis, currentValue, range),
@@ -437,7 +515,7 @@ export function GrowthChart({ costBasis, currentValue, defaultCurrency, thbRate 
               border: '1px solid var(--border-md)',
             }}
           >
-            {Object.keys(RANGE_CONFIG).map((r) => (
+            {(Object.keys(RANGE_CONFIG) as Range[]).map((r) => (
               <RangeButton key={r} label={r} active={range === r} onClick={() => setRange(r)} />
             ))}
           </div>
@@ -484,7 +562,7 @@ export function GrowthChart({ costBasis, currentValue, defaultCurrency, thbRate 
               domain={['auto', 'auto']}
             />
             <LineTooltip
-              formatter={(v) => [fmt(v, currency, thbRate), 'Portfolio Value']}
+              formatter={(v) => [fmt(v as number, currency, thbRate), 'Portfolio Value']}
               contentStyle={{
                 background: 'var(--surface)',
                 border: '1px solid var(--border-md)',
@@ -523,12 +601,20 @@ export function GrowthChart({ costBasis, currentValue, defaultCurrency, thbRate 
 
 const DIV_VIEWS = ['Monthly', 'By Stock']
 
-export function DividendChart({ holdings, defaultCurrency, thbRate }) {
+interface DividendChartProps {
+  holdings: Holding[]
+  defaultCurrency: string
+  thbRate: number
+}
+
+export function DividendChart({ holdings, defaultCurrency, thbRate }: DividendChartProps) {
   const [view, setView] = useState('Monthly')
-  const [currency, setCurrency] = useState(defaultCurrency || 'USD')
-  const [divData, setDivData] = useState(null)
+  const [currency, setCurrency] = useState<string>(defaultCurrency || 'USD')
+  const [divData, setDivData] = useState<Record<string, { dps: number; yield: number }> | null>(
+    null,
+  )
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState(null)
+  const [error, setError] = useState<string | null>(null)
   const accentColor = '#d97706'
 
   // fetch dividend data whenever the holdings list changes
@@ -670,7 +756,7 @@ export function DividendChart({ holdings, defaultCurrency, thbRate }) {
               />
               <LineTooltip
                 formatter={(v) => [
-                  `${div.symb}${v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+                  `${div.symb}${(v as number).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
                   'Dividend',
                 ]}
                 contentStyle={{
@@ -713,7 +799,7 @@ export function DividendChart({ holdings, defaultCurrency, thbRate }) {
               />
               <LineTooltip
                 formatter={(v, key) => [
-                  `${div.symb}${v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+                  `${div.symb}${(v as number).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
                   key === 'annual' ? 'Annual' : 'Monthly',
                 ]}
                 contentStyle={{
@@ -751,6 +837,22 @@ export function DividendChart({ holdings, defaultCurrency, thbRate }) {
 
 // ── Main ──────────────────────────────────────────────────────────────────────
 
+interface PortfolioViewProps {
+  activePortfolioId: number | null
+  holdings: Holding[]
+  livePrices: Record<string, number>
+  loadingHoldings: boolean
+  marketFolders: WatchlistFolder[]
+  saveHolding: (
+    id: number | null | undefined,
+    ticker: string,
+    amount: number,
+    buyPrice: number,
+  ) => void
+  removeHolding: (id: number) => void
+  openConfirmModal: (title: string, message: string, onConfirm: () => void) => void
+}
+
 export function PortfolioView({
   activePortfolioId,
   holdings,
@@ -760,10 +862,10 @@ export function PortfolioView({
   saveHolding,
   removeHolding,
   openConfirmModal,
-}) {
+}: PortfolioViewProps) {
   const [modalOpen, setModalOpen] = useState(false)
-  const [editingObj, setEditingObj] = useState(null)
-  const [tradeObj, setTradeObj] = useState(null)
+  const [editingObj, setEditingObj] = useState<Holding | null>(null)
+  const [tradeObj, setTradeObj] = useState<{ holding: Holding } | null>(null)
   const [tradeModalOpen, setTradeModalOpen] = useState(false)
   const [currency, setCurrency] = useState('USD')
   const [thbRate, setThbRate] = useState(34.5)
@@ -772,15 +874,15 @@ export function PortfolioView({
     fetchThbRate().then(setThbRate)
   }, [])
 
-  const handleOpenModal = (holding = null) => {
+  const handleOpenModal = (holding: Holding | null = null) => {
     setEditingObj(holding)
     setModalOpen(true)
   }
-  const handleDelete = (id, ticker) =>
+  const handleDelete = (id: number, ticker: string) =>
     openConfirmModal('Delete Holding', `Remove ${ticker} from this folder?`, () =>
       removeHolding(id),
     )
-  const handleOpenTrade = (holding) => {
+  const handleOpenTrade = (holding: Holding) => {
     setTradeObj({ holding })
     setTradeModalOpen(true)
   }
@@ -790,13 +892,13 @@ export function PortfolioView({
 
   const pieData = holdings
     .map((h) => {
-      const amount = parseFloat(h.amount) || 0
-      const buyPrice = parseFloat(h.buy_price) || 0
+      const amount = parseFloat(String(h.amount)) || 0
+      const buyPrice = parseFloat(String(h.buy_price)) || 0
       const raw =
         livePrices?.[h.ticker] ??
         livePrices?.[h.ticker?.toUpperCase()] ??
         livePrices?.[h.ticker?.toLowerCase()]
-      const livePrice = raw !== undefined ? parseFloat(raw) : buyPrice
+      const livePrice = raw !== undefined ? parseFloat(String(raw)) : buyPrice
       const currentValue = amount * livePrice
       const costBasis = amount * buyPrice
       const profitLoss = currentValue - costBasis
@@ -898,7 +1000,7 @@ export function PortfolioView({
                     ))}
                   </Pie>
                   <ChartTooltip
-                    formatter={(v, name) => [fmt(v, currency, thbRate), name]}
+                    formatter={(v, name) => [fmt(v as number, currency, thbRate), name]}
                     contentStyle={{
                       background: 'var(--surface)',
                       border: '1px solid var(--border-md)',

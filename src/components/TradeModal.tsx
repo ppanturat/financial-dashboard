@@ -3,21 +3,30 @@
  * buy adds shares and recalculates weighted avg cost; sell subtracts shares
  * and keeps avg cost unchanged.
  */
-import { useState, useEffect } from 'react'
+import { useState, useEffect, type CSSProperties } from 'react'
 import { X } from 'lucide-react'
+import type { Holding } from '../types/db'
 
-function fmt(v) {
+function fmt(v: string | number | null | undefined) {
   return (
     '$' +
-    (parseFloat(v) || 0).toLocaleString('en-US', {
+    (parseFloat(String(v)) || 0).toLocaleString('en-US', {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     })
   )
 }
 
-export function TradeModal({ isOpen, holding, livePrice, onClose, onSave }) {
-  const [side, setSide] = useState('buy') // 'buy' | 'sell'
+interface TradeModalProps {
+  isOpen: boolean
+  holding: Holding | null | undefined
+  livePrice: number | null
+  onClose: () => void
+  onSave: (id: number, ticker: string, amount: number, buyPrice: number) => void
+}
+
+export function TradeModal({ isOpen, holding, livePrice, onClose, onSave }: TradeModalProps) {
+  const [side, setSide] = useState<'buy' | 'sell'>('buy')
   const [shares, setShares] = useState('')
   const [price, setPrice] = useState('')
   const [error, setError] = useState('')
@@ -28,13 +37,13 @@ export function TradeModal({ isOpen, holding, livePrice, onClose, onSave }) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setSide('buy')
       setShares('')
-      setPrice(livePrice ? livePrice.toFixed(2) : holding?.buy_price || '')
+      setPrice(livePrice ? livePrice.toFixed(2) : String(holding?.buy_price || ''))
       setError('')
     }
   }, [isOpen, holding, livePrice])
 
   useEffect(() => {
-    const handler = (e) => {
+    const handler = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
     }
     if (isOpen) window.addEventListener('keydown', handler)
@@ -43,8 +52,8 @@ export function TradeModal({ isOpen, holding, livePrice, onClose, onSave }) {
 
   if (!isOpen || !holding) return null
 
-  const existingShares = parseFloat(holding.amount) || 0
-  const existingAvg = parseFloat(holding.buy_price) || 0
+  const existingShares = parseFloat(String(holding.amount)) || 0
+  const existingAvg = parseFloat(String(holding.buy_price)) || 0
   const tradeShares = parseFloat(shares) || 0
   const tradePrice = parseFloat(price) || 0
   const totalTrade = tradeShares * tradePrice
@@ -84,7 +93,7 @@ export function TradeModal({ isOpen, holding, livePrice, onClose, onSave }) {
 
   const isBuy = side === 'buy'
   const accent = isBuy ? '#16a34a' : '#dc2626'
-  const inputStyle = {
+  const inputStyle: CSSProperties = {
     width: '100%',
     padding: '10px 13px',
     background: 'var(--surface-2)',
@@ -183,7 +192,7 @@ export function TradeModal({ isOpen, holding, livePrice, onClose, onSave }) {
             marginBottom: 18,
           }}
         >
-          {['buy', 'sell'].map((s) => (
+          {(['buy', 'sell'] as const).map((s) => (
             <button
               key={s}
               onClick={() => {
