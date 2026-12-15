@@ -4,7 +4,7 @@
  * fakeBackend.ts), so these check the frontend only.
  */
 import { expect, test, type Page } from '@playwright/test'
-import { installFakeBackend } from './fakeBackend'
+import { installFakeBackend, snapshot } from './fakeBackend'
 
 // errors the fake backend can cause on purpose, not app bugs
 const IGNORED_ERRORS = [/Failed to load resource/]
@@ -89,4 +89,42 @@ test('deep links open a stock and a friend portfolio', async ({ page }) => {
   await page.getByRole('button', { name: /back/i }).first().click()
   await expect(page).toHaveURL(/\/network$/)
   expect(errors).toEqual([])
+})
+
+test('market view groups its cards into sections you can jump to', async ({ page }) => {
+  const errors = collectErrors(page)
+  await signIn(page)
+  const chips = page.getByRole('group', { name: 'Jump to section' })
+  await expect(chips.getByRole('button')).toHaveText([
+    'Overview',
+    'Key metrics',
+    'Assessment',
+    'Valuation & technicals',
+    'Risk & quant models',
+    'News',
+  ])
+
+  await chips.getByRole('button', { name: 'Risk & quant models' }).click()
+  await expect(page.getByText('Altman Z-Score')).toBeInViewport()
+  await expect(page.getByText('Piotroski F-Score')).toBeVisible()
+  await expect(page.getByText('Beneish M-Score')).toBeVisible()
+
+  await chips.getByRole('button', { name: 'Valuation & technicals' }).click()
+  await expect(page.getByText('Technical Trigger')).toBeInViewport()
+  await expect(page.getByText(/Based on daily closes through/)).toBeVisible()
+
+  // the sample stock has more bear than bull points: the box is red
+  await expect(page.getByTestId('probability-check')).toHaveAttribute('data-stance', 'bear')
+  expect(errors).toEqual([])
+})
+
+test('an ETF hides the sections that only apply to single stocks', async ({ page }) => {
+  await installFakeBackend(page, {
+    apiOverrides: { '/api/data/': () => JSON.parse(snapshot('data_etf')) },
+  })
+  await signIn(page)
+  const chips = page.getByRole('group', { name: 'Jump to section' })
+  await expect(chips.getByRole('button')).toHaveText(['Overview', 'Holdings', 'Assessment', 'News'])
+  await expect(page.getByText('Technical Trigger')).toHaveCount(0)
+  await expect(page.getByText('Quant Models')).toHaveCount(0)
 })
