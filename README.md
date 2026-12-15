@@ -101,8 +101,8 @@ Your profile, connections, and activity feed all live on one tab.
 
 ### Prerequisites
 
-- Node.js 18 or later
-- Python 3.10+ (for the FastAPI backend)
+- Node.js 22 (see `.nvmrc`)
+- Python 3.12 (3.11+ works; for the FastAPI backend)
 - A Supabase project (for auth and database)
 
 ### Environment variables
@@ -129,6 +129,21 @@ uvicorn api.index:app --reload --port 8000
 ```
 
 The frontend expects the Python backend at `http://localhost:8000/api` in development. In production it proxies requests to `/api` on the same origin (see `vercel.json`).
+
+### Checks and tests
+
+```bash
+npm run lint            # ESLint
+npm run format:check    # Prettier + Ruff formatting (npm run format to fix)
+npm test                # Vitest: scoring logic in src/lib/
+
+pip install -r requirements-dev.txt
+pytest                  # API endpoint tests, yfinance mocked
+```
+
+The API tests compare each endpoint's response against JSON snapshots in `tests/backend/snapshots/`. If you change an endpoint on purpose, regenerate them with `UPDATE_SNAPSHOTS=1 pytest` and review the diff.
+
+GitHub Actions runs all of these, plus `npm run build`, on every pull request (`.github/workflows/ci.yml`).
 
 ### Database setup
 

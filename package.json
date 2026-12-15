@@ -8,8 +8,9 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "format": "prettier --write . && ruff format api",
-    "format:check": "prettier --check . && ruff format --check api"
+    "format": "prettier --write . && ruff format .",
+    "format:check": "prettier --check . && ruff format --check .",
+    "test": "vitest run"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
@@ -27,6 +28,7 @@
     "eslint-plugin-react-refresh": "^0.5.8",
     "globals": "^17.15.0",
     "prettier": "3.10.3",
-    "vite": "^8.4.3"
+    "vite": "^8.4.3",
+    "vitest": "5.1.2"
   }
 }

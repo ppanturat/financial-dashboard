@@ -1,0 +1,169 @@
+{
+  "altman_inputs": {
+    "ebit": 120000000000.0,
+    "market_cap": 3400000000000.0,
+    "retained_earnings": 80000000000.0,
+    "total_assets": 400000000000.0,
+    "total_liabilities": 250000000000.0,
+    "total_revenue": 400000000000.0,
+    "working_capital": 30000000000.0
+  },
+  "beneish_inputs": {
+    "cash_flow_from_ops": 110000000000.0,
+    "cogs": 220000000000.0,
+    "cogs_prior": 215000000000.0,
+    "current_assets": 150000000000.0,
+    "current_assets_prior": 140000000000.0,
+    "depreciation": 11000000000.0,
+    "depreciation_prior": 10000000000.0,
+    "net_income": 95000000000.0,
+    "net_receivables": 60000000000.0,
+    "net_receivables_prior": 55000000000.0,
+    "ppe": 45000000000.0,
+    "ppe_prior": 42000000000.0,
+    "sales": 400000000000.0,
+    "sales_prior": 380000000000.0,
+    "securities": 30000000000.0,
+    "securities_prior": 28000000000.0,
+    "sga_expense": 25000000000.0,
+    "sga_expense_prior": 24000000000.0,
+    "total_assets": 400000000000.0,
+    "total_assets_prior": 380000000000.0,
+    "total_debt": 100000000000.0,
+    "total_debt_prior": 105000000000.0
+  },
+  "chart": [
+    {
+      "price": 129.7,
+      "timestamp": "2026-12-03T00:00:00-05:00"
+    },
+    {
+      "price": 129.14,
+      "timestamp": "2026-12-04T00:00:00-05:00"
+    },
+    {
+      "price": 128.56,
+      "timestamp": "2026-12-07T00:00:00-05:00"
+    },
+    {
+      "price": 127.96,
+      "timestamp": "2026-12-08T00:00:00-05:00"
+    },
+    {
+      "price": 127.37,
+      "timestamp": "2026-12-09T00:00:00-05:00"
+    },
+    {
+      "price": 126.79,
+      "timestamp": "2026-12-10T00:00:00-05:00"
+    },
+    {
+      "price": 126.24,
+      "timestamp": "2026-12-11T00:00:00-05:00"
+    },
+    {
+      "price": 125.73,
+      "timestamp": "2026-12-14T00:00:00-05:00"
+    },
+    {
+      "price": 125.28,
+      "timestamp": "2026-12-15T00:00:00-05:00"
+    },
+    {
+      "price": 124.9,
+      "timestamp": "2026-12-16T00:00:00-05:00"
+    },
+    {
+      "price": 124.6,
+      "timestamp": "2026-12-17T00:00:00-05:00"
+    },
+    {
+      "price": 124.38,
+      "timestamp": "2026-12-18T00:00:00-05:00"
+    },
+    {
+      "price": 124.26,
+      "timestamp": "2026-12-21T00:00:00-05:00"
+    },
+    {
+      "price": 124.23,
+      "timestamp": "2026-12-22T00:00:00-05:00"
+    },
+    {
+      "price": 124.31,
+      "timestamp": "2026-12-23T00:00:00-05:00"
+    },
+    {
+      "price": 124.48,
+      "timestamp": "2026-12-24T00:00:00-05:00"
+    },
+    {
+      "price": 124.76,
+      "timestamp": "2026-12-25T00:00:00-05:00"
+    },
+    {
+      "price": 125.14,
+      "timestamp": "2026-12-28T00:00:00-05:00"
+    },
+    {
+      "price": 125.6,
+      "timestamp": "2026-12-29T00:00:00-05:00"
+    },
+    {
+      "price": 126.15,
+      "timestamp": "2026-12-30T00:00:00-05:00"
+    },
+    {
+      "price": 126.78,
+      "timestamp": "2026-12-31T00:00:00-05:00"
+    }
+  ],
+  "description": "Makes widgets.",
+  "metrics": {
+    "current_ratio": 1.25,
+    "debt_to_equity": 150.2,
+    "earnings_yoy": 0.1,
+    "fcf": 95000000000.0,
+    "five_yr_avg_pe": null,
+    "forward_pe": 28.5,
+    "gross_margin": 0.45,
+    "gross_profit": 180000000000.0,
+    "insider_pct": 0.02,
+    "institution_pct": 0.61,
+    "net_margin": 0.24,
+    "operating_margin": 0.3,
+    "pb_ratio": 45.3,
+    "ps_ratio": 8.1,
+    "research_development": null,
+    "revenue": 400000000000.0,
+    "revenue_yoy": 0.06,
+    "roa": 0.22,
+    "roe": 1.5,
+    "short_ratio": 1.4,
+    "total_cash": 60000000000.0,
+    "total_debt": 100000000000.0,
+    "trailing_pe": 31.2,
+    "war_chest_ratio": 0.6
+  },
+  "piotroski_inputs": {
+    "asset_turnover": 1.0,
+    "asset_turnover_prior": 1.0,
+    "current_assets": 150000000000.0,
+    "current_assets_prior": 140000000000.0,
+    "current_liabilities": 120000000000.0,
+    "current_liabilities_prior": 125000000000.0,
+    "gross_margin": 0.45,
+    "gross_margin_prior": 0.434211,
+    "long_term_debt": 90000000000.0,
+    "long_term_debt_prior": 95000000000.0,
+    "net_income": 95000000000.0,
+    "net_income_prior": 90000000000.0,
+    "operating_cash_flow": 110000000000.0,
+    "shares_outstanding": 15000000000.0,
+    "shares_outstanding_prior": 15500000000.0,
+    "total_assets": 400000000000.0,
+    "total_assets_prior": 380000000000.0
+  },
+  "quoteType": "EQUITY",
+  "sector": "tech"
+}

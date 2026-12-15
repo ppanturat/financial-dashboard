@@ -295,7 +295,7 @@ export function getSegmentStyle(segment) {
   return SEGMENT_COLORS[segment] || SEGMENT_COLORS['EQUITY']
 }
 
-// maps the backend's normalised sector (see normalise_sector in api/index.py)
+// maps the backend's normalised sector (see normalise_sector in backend/helpers.py)
 // to one of our tag names, for tickers not covered by SEGMENTS_MAP above
 const BACKEND_SECTOR_TAG = {
   tech: 'TECH',

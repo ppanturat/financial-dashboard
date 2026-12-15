@@ -1,0 +1,63 @@
+{
+  "balance_sheet": {
+    "2024-12-31": {
+      "Current Assets": 140000000000,
+      "Current Liabilities": 125000000000,
+      "Long Term Debt": 95000000000,
+      "Net PPE": 42000000000,
+      "Other Short Term Investments": 28000000000,
+      "Receivables": 55000000000,
+      "Retained Earnings": 70000000000,
+      "Share Issued": 15500000000,
+      "Total Assets": 380000000000,
+      "Total Debt": 105000000000,
+      "Total Liabilities Net Minority Interest": 260000000000
+    },
+    "2025-12-31": {
+      "Current Assets": 150000000000,
+      "Current Liabilities": 120000000000,
+      "Long Term Debt": 90000000000,
+      "Net PPE": 45000000000,
+      "Other Short Term Investments": 30000000000,
+      "Receivables": 60000000000,
+      "Retained Earnings": 80000000000,
+      "Share Issued": 15000000000,
+      "Total Assets": 400000000000,
+      "Total Debt": 100000000000,
+      "Total Liabilities Net Minority Interest": 250000000000
+    }
+  },
+  "cash_flow": {
+    "2024-12-31": {
+      "Depreciation And Amortization": 10000000000,
+      "Operating Cash Flow": 105000000000
+    },
+    "2025-12-31": {
+      "Depreciation And Amortization": 11000000000,
+      "Operating Cash Flow": 110000000000
+    }
+  },
+  "forward_pe": 28.5,
+  "income_stmt": {
+    "2024-12-31": {
+      "Basic Average Shares": 15500000000,
+      "Cost Of Revenue": 215000000000,
+      "EBIT": 110000000000,
+      "Gross Profit": 165000000000,
+      "Net Income": 90000000000,
+      "Selling General And Administration": 24000000000,
+      "Total Revenue": 380000000000
+    },
+    "2025-12-31": {
+      "Basic Average Shares": 15000000000,
+      "Cost Of Revenue": 220000000000,
+      "EBIT": 120000000000,
+      "Gross Profit": 180000000000,
+      "Net Income": 95000000000,
+      "Selling General And Administration": 25000000000,
+      "Total Revenue": 400000000000
+    }
+  },
+  "ticker": "AAPL",
+  "trailing_pe": 31.2
+}

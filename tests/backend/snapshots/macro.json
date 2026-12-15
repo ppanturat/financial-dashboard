@@ -1,0 +1,10 @@
+{
+  "current_price": 126.78,
+  "dma200": 118.23,
+  "dma_deviation": 0.0724,
+  "fear_greed_score": 70,
+  "label": "Greed",
+  "rsi14": 55.59,
+  "severity": "warning",
+  "ticker": "VOO"
+}
