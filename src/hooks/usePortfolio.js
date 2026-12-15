@@ -1,9 +1,10 @@
 import { useState, useEffect, useCallback } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabaseClient'
-
-const BASE_URL = window.location.hostname === 'localhost' ? 'http://localhost:8000/api' : '/api'
+import { bulkPricesQuery } from './useMarketQueries'
 
 export function usePortfolio(session) {
+  const queryClient = useQueryClient()
   const [portfolioFolders, setPortfolioFolders] = useState([])
   const [activePortfolioId, setActivePortfolioId] = useState(null)
   const [holdings, setHoldings] = useState([])
@@ -57,19 +58,17 @@ export function usePortfolio(session) {
 
     setHoldings(data || [])
 
-    // fetch live prices via python backend
+    // fetch live prices via python backend (cached and shared through TanStack Query)
     if (data && data.length > 0) {
       const tickers = [...new Set(data.map((h) => h.ticker))].join(',')
       try {
-        const res = await fetch(`${BASE_URL}/bulk_prices?tickers=${tickers}`)
-        const prices = await res.json()
-        setLivePrices(prices)
+        setLivePrices(await queryClient.fetchQuery(bulkPricesQuery(tickers)))
       } catch (e) {
         console.error('failed to fetch prices', e)
       }
     }
     setLoadingHoldings(false)
-  }, [session, activePortfolioId])
+  }, [session, activePortfolioId, queryClient])
 
   // loads holdings for the active portfolio folder — fetch-on-
   // dependency-change pattern (loadHoldings itself sets state on completion).
