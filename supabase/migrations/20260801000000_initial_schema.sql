@@ -1,17 +1,8 @@
--- ============================================================================
--- CLEANUP EXISTING WORKSPACE OBJECTS
--- ============================================================================
-DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
-DROP FUNCTION IF EXISTS public.handle_new_user();
-
-DROP TABLE IF EXISTS public.follows CASCADE;
-DROP TABLE IF EXISTS public.follow_requests CASCADE;
-DROP TABLE IF EXISTS public.portfolio_holdings CASCADE;
-DROP TABLE IF EXISTS public.portfolio_folders CASCADE;
-DROP TABLE IF EXISTS public.portfolio_items CASCADE;
-DROP TABLE IF EXISTS public.folders CASCADE;
-DROP TABLE IF EXISTS public.global_metrics CASCADE;
-DROP TABLE IF EXISTS public.profiles CASCADE;
+-- Initial schema for the Financial Dashboard (formerly local.sql at the repo root).
+--
+-- Applied automatically by `supabase start` / `supabase db reset` on a local stack.
+-- Production was set up by hand from this same script, so never run it there again.
+-- Later changes go in new, timestamped files in this folder.
 
 -- ============================================================================
 -- TABLE INITIALIZATION

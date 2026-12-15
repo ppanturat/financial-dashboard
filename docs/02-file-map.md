@@ -105,7 +105,9 @@ Single file. Roughly top-to-bottom:
 
 | File | Purpose |
 |---|---|
-| `local.sql` | full database setup script — drops and recreates every table, RLS policy, and index. The source of truth for the schema (see [Database Schema](./03-database-schema.md)). |
+| `supabase/migrations/` | the database schema as ordered SQL migrations: tables, RLS policies, triggers, indexes. The source of truth for the schema (see [Database Schema](./03-database-schema.md)). Replaces the old root-level `local.sql`. |
+| `supabase/tests/database/` | pgTAP tests for RLS, run with `supabase test db` locally and by `.github/workflows/db-tests.yml` in CI |
+| `supabase/config.jsonc` | Supabase CLI config for the local stack (`supabase start`) |
 | `vercel.json` | routing config, see [Architecture](./01-architecture.md) |
 | `requirements.txt` | Python dependencies |
 | `package.json` | Node dependencies + npm scripts |

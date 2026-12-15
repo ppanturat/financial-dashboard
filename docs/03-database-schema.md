@@ -1,6 +1,6 @@
 # Database Schema
 
-Postgres via Supabase. The full setup script is `local.sql` at the repo root — run it in the Supabase SQL editor to (re)create everything from scratch. It **drops and recreates every table**, so only run it against a fresh project or one you're okay wiping. To apply schema changes to an *existing* database without losing data, use a targeted migration instead (see `schema_fixes_v2.sql` for the migration that brought an earlier deployment in line with what's documented here).
+Postgres via Supabase. The schema lives in `supabase/migrations/` as ordered SQL files (the first one, `20260801000000_initial_schema.sql`, is the old root-level `local.sql` without its drop-everything preamble). For a fresh project, run the files in order in the Supabase SQL editor, or use `supabase start` for a local copy. For an existing database, run only the migrations it doesn't have yet. RLS is covered by pgTAP tests in `supabase/tests/database/` (`supabase test db`).
 
 ## Entity overview
 
@@ -106,7 +106,7 @@ The username index is case-insensitive and partial (excludes null/empty username
 
 ## Resolved issues
 
-Earlier drafts of this page listed four open issues against this schema. All four have since been applied to `local.sql` (and, for an already-provisioned database, via `schema_fixes_v2.sql`):
+Earlier drafts of this page listed four open issues against this schema. All four have since been applied to the schema (now `supabase/migrations/`, and, for an already-provisioned database, via `schema_fixes_v2.sql`):
 
 1. ~~`global_metrics` UPDATE policy wide open~~ — policy removed.
 2. ~~`global_metrics` dead metric columns~~ — dropped, table is now ticker-only.

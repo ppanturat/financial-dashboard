@@ -132,7 +132,15 @@ The frontend expects the Python backend at `http://localhost:8000/api` in develo
 
 ### Database setup
 
-Run `local.sql` in the Supabase SQL editor to create all tables, RLS policies, and indexes. Full schema documentation is in the [wiki](./docs/03-database-schema.md).
+The schema lives in [`supabase/migrations/`](./supabase/migrations). For a new Supabase project, run each file there in order in the SQL editor. Full schema documentation is in the [wiki](./docs/03-database-schema.md).
+
+To run the database locally and test Row Level Security (needs Docker and the [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started)):
+
+```bash
+supabase start      # local Postgres + Auth, applies every migration
+supabase test db    # runs the pgTAP tests in supabase/tests/database/
+supabase stop
+```
 
 ### Backend endpoints
 
