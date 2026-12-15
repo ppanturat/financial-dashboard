@@ -7,8 +7,8 @@ export function useFolders(session) {
 
   // load folders + tickers from supabase on session change
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (!session) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setFolders([])
       setLoading(false)
       return

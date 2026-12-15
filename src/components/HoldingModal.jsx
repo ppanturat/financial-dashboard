@@ -36,8 +36,8 @@ export function HoldingModal({ isOpen, holding, marketFolders, onClose, onSave }
 
   // debounced ticker search as the user types
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (!searchQuery.trim()) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setSearchResults([])
       setIsSearching(false)
       return

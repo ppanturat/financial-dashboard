@@ -9,8 +9,8 @@ export function useSearch() {
 
   // debounced ticker search as the user types
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (!query.trim()) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setResults([])
       return
     }

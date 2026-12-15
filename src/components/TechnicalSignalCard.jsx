@@ -128,8 +128,8 @@ export function TechnicalSignalCard({ ticker, isEtf }) {
   const cardRef = useRef(null)
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (!ticker || isEtf) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setLoading(false)
       return
     }

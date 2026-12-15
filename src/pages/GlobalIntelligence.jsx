@@ -275,8 +275,8 @@ export function GlobalIntelligence() {
   }, [])
 
   // fetch news with cleanup/abort
-  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     const cleanup = load()
     return cleanup
   }, [load])
