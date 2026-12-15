@@ -53,10 +53,12 @@ Actual investment portfolios.
 
 | Table | Key columns |
 |---|---|
-| `portfolio_folders` | `id` (int8 identity PK), `user_id` → `profiles`, `name`, `is_public` (bool) |
+| `portfolio_folders` | `id` (int8 identity PK), `user_id` → `profiles`, `name`, `is_public` (bool), `realized_pnl` (numeric, default 0) |
 | `portfolio_holdings` | `id` (int8 identity PK), `folder_id` → `portfolio_folders`, `user_id` → `profiles`, `ticker`, `amount`, `buy_price` |
 
 `is_public` is the flag that controls what shows up in other users' Network feed and holdings view.
+
+`realized_pnl` totals (sale price − average cost) × shares over every sale in the portfolio. It lives on the folder so it survives deleting a fully sold holding. The app adds to it through `record_realized_pnl(folder_id, amount)`, an atomic increment that runs as the caller (security invoker), so RLS applies and a call on someone else's portfolio does nothing.
 
 ### `global_metrics`
 

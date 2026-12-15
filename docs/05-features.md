@@ -18,7 +18,7 @@ What each screen does and how it works underneath. File names are relative to `s
   - Folders of tickers, managed from the sidebar (create, rename, delete).
   - The active folder's tickers show as chips in the header.
   - The ticker search adds a symbol to the active folder and opens it.
-- **Price row and chart:** price, day change, sector tags, a **Price alert** button, and a 1W / 1M / 6M / 1Y chart.
+- **Price row and chart:** price, day change, sector tags, a **Price alert** button, and a 1W / 1M / 6M / 1Y / ALL chart.
 - **Key Metrics** (`market/MetricsGrid.tsx`):
   - 18 metrics defined in `lib/constants.js`, grouped into Financial Health, Profitability, Valuation, Growth, and Ownership & Sentiment.
   - The **Key** pill shows the 5 headline metrics.
@@ -45,11 +45,11 @@ What each screen does and how it works underneath. File names are relative to `s
 - **Holdings:**
   - **+ Add Holding** opens `portfolio/HoldingModal.tsx`: ticker search, shares and average cost.
   - Each holding is a row you tap to expand: shares, average cost, live price, P&L %, plus **Trade**, **Edit** and **Remove**.
-  - **Trade** (`portfolio/TradeModal.tsx`) has a buy/sell toggle. Buying recalculates the weighted average cost; selling keeps it.
+  - **Trade** (`portfolio/TradeModal.tsx`) has a buy/sell toggle. Buying recalculates the weighted average cost; selling keeps it and adds (sale price − average cost) × shares to the portfolio's realized P/L.
 - **Totals and charts:**
-  - Total balance and P&L.
+  - Total balance, open P&L and realized P/L from sales.
   - An allocation donut.
-  - A simulated growth chart (1D–1Y) from cost basis to current value. It's illustrative, not real history.
+  - A growth chart (1D–1Y): today's holdings priced at each past close from `/api/history` (`portfolio/portfolioHistory.ts`). The app stores positions, not dated trades, so it shows how the current holdings performed rather than the account's exact history.
   - A dividend income chart from `/api/dividends`, by month or by stock.
 - **Currency:** a USD/THB toggle with a live exchange rate.
 - **Privacy:** each portfolio is public or private, set from the Network tab. Only public portfolios appear to followers.

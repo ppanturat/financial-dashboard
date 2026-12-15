@@ -13,7 +13,7 @@ Five metrics each map to a 0–100 sub-score through fixed bands. The score is t
 | War chest ratio (cash ÷ debt) | 15% | ≥ 3 → 95 · ≥ 1.5 → 80 · ≥ 1 → 65 · ≥ 0.7 → 50 · ≥ 0.5 → 35 · ≥ 0.2 → 20 · below → 8 |
 | Free cash flow ($B) | 25% | ≥ 20 → 98 · ≥ 5 → 88 · ≥ 1 → 75 · ≥ 0.1 → 60 · ≥ 0 → 45 · ≥ −0.5 → 30 · ≥ −2 → 15 · below → 5 |
 | Gross margin (%) | 25% | ≥ 70 → 95 · ≥ 50 → 82 · ≥ 35 → 65 · ≥ 20 → 48 · ≥ 10 → 30 · ≥ 0 → 15 · below → 5 |
-| Forward P/E | 15% | ≤ 0 → 20 · < 10 → 88 · < 15 → 80 · < 20 → 68 · < 30 → 55 · < 40 → 40 · < 60 → 25 · above → 10 |
+| Forward P/E | 15% | ≤ 0, or missing with a negative net margin ("Loss-Making") → 20 · < 10 → 88 · < 15 → 80 · < 20 → 68 · < 30 → 55 · < 40 → 40 · < 60 → 25 · above → 10 |
 | Revenue growth YoY (%) | 20% | ≥ 50 → 98 · ≥ 25 → 88 · ≥ 15 → 75 · ≥ 8 → 60 · ≥ 3 → 48 · ≥ 0 → 35 · ≥ −10 → 20 · below → 8 |
 
 **Verdict.** The verdict uses the score and how many of the three critical metrics (war chest ratio, free cash flow, gross margin) landed in a red band:

@@ -47,7 +47,7 @@ Tests sit next to the file they test (`Foo.tsx` and `Foo.test.jsx`).
 |---|---|
 | `MarketPage.tsx` | the Market tab: price row, chart, metrics, score cards, quant models, news |
 | `PriceRow.tsx` | ticker, sector tags, price and change |
-| `StockChart.tsx` | price chart with 1W/1M/6M/1Y |
+| `StockChart.tsx` | price chart with 1W / 1M / 6M / 1Y / ALL |
 | `MetricsGrid.tsx` | Key Metrics: category pills and metric tiles with explanations |
 | `MetricsSummaryCard.tsx` | the 0–100 score and verdict |
 | `RuleBasedAssessmentCard.tsx` | narrative assessment that shares its score with the summary card; ETF analysis for funds |
@@ -72,7 +72,8 @@ The formulas are explained in [Scoring and Quant Models](./11-scoring-and-quant-
 | `PortfolioPage.tsx` | the Portfolio tab: balance, allocation pie, asset rows, growth and dividend charts. Also exports the pieces reused on a friend's portfolio. |
 | `HoldingModal.tsx` | add or edit a holding, with ticker search |
 | `TradeModal.tsx` | buy or sell an existing holding |
-| `usePortfolio.ts` | portfolio folders, holdings, live prices, privacy toggle (`portfolio_folders`, `portfolio_holdings`) |
+| `usePortfolio.ts` | portfolio folders, holdings, live prices, realized P/L, privacy toggle (`portfolio_folders`, `portfolio_holdings`) |
+| `portfolioHistory.ts` | growth chart series: today's holdings priced at past closes from `/api/history` |
 
 ## Network (`src/features/network/`)
 
@@ -155,7 +156,7 @@ The formulas are explained in [Scoring and Quant Models](./11-scoring-and-quant-
 | `backend/main.py` | FastAPI app, CORS, routers |
 | `backend/routers/market.py` | `/api/search`, `/api/macro` |
 | `backend/routers/stocks.py` | `/api/data`, `/api/etf-holdings`, `/api/technicals`, `/api/financials`, `/api/valuation` |
-| `backend/routers/portfolio.py` | `/api/dividends`, `/api/bulk_prices`, `/api/bulk_sectors`, `/api/earnings` |
+| `backend/routers/portfolio.py` | `/api/dividends`, `/api/bulk_prices`, `/api/bulk_sectors`, `/api/earnings`, `/api/history` |
 | `backend/routers/news.py` | `/api/news`, `/api/market-news` |
 | `backend/cache.py` | CDN cache headers and in-memory TTL cache |
 | `backend/models.py` | Pydantic response models |

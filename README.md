@@ -19,7 +19,7 @@ _Screenshots use made-up sample data, not live prices._
 ## Features
 
 - **Market research:**
-  - Watchlist folders and a price chart (1W–1Y).
+  - Watchlist folders and a price chart (1W to all-time).
   - 18 key metrics in five categories, each with an explanation.
   - A rule-based 0–100 score and verdict.
   - A technical trigger (RSI, SMA, volume), plus Adoption Reality Check and Terminal Red Flag cards.
@@ -28,6 +28,7 @@ _Screenshots use made-up sample data, not live prices._
 - **Portfolios:**
   - Several portfolios, with live P&L.
   - Buy and sell trades.
+  - Realized P/L from sales.
   - Allocation, growth and dividend charts, in USD or THB.
   - Import a watchlist as a portfolio.
 - **Network:** profiles, follow requests, public or private portfolios, a feed of friends' trades, and shareable friend portfolio links (`/u/username`).
