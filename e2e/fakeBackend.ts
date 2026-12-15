@@ -10,7 +10,7 @@ import type { Page, Route } from '@playwright/test'
 export const FAKE_SUPABASE_URL = 'http://127.0.0.1:5999'
 
 const snapshotDir = fileURLToPath(new URL('../tests/backend/snapshots/', import.meta.url))
-const snapshot = (name: string) => readFileSync(`${snapshotDir}${name}.json`, 'utf8')
+export const snapshot = (name: string) => readFileSync(`${snapshotDir}${name}.json`, 'utf8')
 
 const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url')
 const now = Math.floor(Date.now() / 1000)
@@ -41,9 +41,9 @@ const session = {
   user: demoUser,
 }
 
-type Row = Record<string, unknown>
+export type Row = Record<string, unknown>
 
-function makeTables(): Record<string, Row[]> {
+export function makeTables(): Record<string, Row[]> {
   return {
     folders: [
       {
@@ -114,6 +114,17 @@ function filterRows(rows: Row[], params: URLSearchParams) {
   return out
 }
 
+export const friendUserId = friendId
+
+export interface FakeBackendOptions {
+  /** Supabase rows by table name */
+  tables?: Record<string, Row[]>
+  /** what /api/bulk_prices returns */
+  prices?: Record<string, number>
+  /** replaces the JSON body of matching /api responses, by path prefix */
+  apiOverrides?: Record<string, (ticker: string | undefined) => unknown>
+}
+
 const API_SNAPSHOTS: [string, string][] = [
   ['/api/technicals', 'technicals'],
   ['/api/valuation', 'valuation'],
@@ -126,8 +137,9 @@ const API_SNAPSHOTS: [string, string][] = [
   ['/api/earnings', 'earnings'],
 ]
 
-export async function installFakeBackend(page: Page) {
-  const tables = makeTables()
+export async function installFakeBackend(page: Page, options: FakeBackendOptions = {}) {
+  const tables = options.tables ?? makeTables()
+  const prices = options.prices ?? { AAPL: 231.25, NVDA: 140.1 }
 
   await page.route('**/fonts.googleapis.com/**', (r) =>
     r.fulfill({ status: 200, contentType: 'text/css', body: '' }),
@@ -167,12 +179,18 @@ export async function installFakeBackend(page: Page) {
     const url = new URL(route.request().url())
     const path = url.pathname
     let body = '{}'
-    if (path.startsWith('/api/data/')) {
+    const override = Object.entries(options.apiOverrides ?? {}).find(([prefix]) =>
+      path.startsWith(prefix),
+    )
+    if (override) {
+      const ticker = path.split('/')[3]?.toUpperCase()
+      body = JSON.stringify(override[1](ticker))
+    } else if (path.startsWith('/api/data/')) {
       body = snapshot(
         url.searchParams.get('timeframe') === '1W' ? 'data_equity_1w' : 'data_equity_1m',
       )
     } else if (path.startsWith('/api/bulk_prices')) {
-      body = JSON.stringify({ AAPL: 231.25, NVDA: 140.1 })
+      body = JSON.stringify(prices)
     } else {
       const match = API_SNAPSHOTS.find(([prefix]) => path.startsWith(prefix))
       if (match) body = snapshot(match[1])

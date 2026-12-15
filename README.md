@@ -4,6 +4,18 @@ A personal finance web app for tracking stocks, managing investment portfolios, 
 
 📖 **For architecture, file map, database schema, design system, and the full build history, see the [wiki](./docs/README.md).** This README covers how to use the app and how to run it locally.
 
+**Live demo:** [financial-dashboard-ppanturat.vercel.app](https://financial-dashboard-ppanturat.vercel.app). Click **Try the demo** on the sign-in page to look around without an account.
+
+| Market View | Portfolio |
+| --- | --- |
+| ![Market View with a price chart, key metrics and watchlist folders](docs/screenshots/market.png) | ![Portfolio with total balance, allocation chart and growth chart](docs/screenshots/portfolio.png) |
+| **Network** | **News Feed** |
+| ![Network feed showing trades from followed investors](docs/screenshots/network.png) | ![News Feed with the Fear & Greed gauge and market headlines](docs/screenshots/news.png) |
+
+<p align="center"><img src="docs/screenshots/mobile-portfolio.png" alt="Portfolio on a phone, with the bottom tab bar" width="280"></p>
+
+_Screenshots use made-up sample data, not live prices. Regenerate them with `npm run screenshots`._
+
 ---
 
 ## ⚠️ Disclaimer
