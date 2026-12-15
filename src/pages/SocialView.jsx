@@ -5,6 +5,7 @@ import { NetworkFeed } from './NetworkFeed'
 import { UserPortfolioPage } from './UserPortfolioPage'
 import { matchesProfile, parseRoute, profilePath } from '../lib/routes'
 import { Avatar } from '../components/Avatar'
+import { Eye, Lock, Pencil, X } from 'lucide-react'
 
 // shared primitives
 
@@ -141,11 +142,11 @@ function AvatarUploader({ name, currentUrl, userId, onUploaded }) {
           }}
           title="Change photo"
         >
-          {uploading ? '…' : '✎'}
+          {uploading ? '…' : <Pencil size={12} aria-hidden="true" />}
         </button>
       </div>
       <span style={{ fontSize: 11, color: 'var(--faint)' }}>
-        {uploading ? 'Uploading…' : 'Click ✎ to change photo'}
+        {uploading ? 'Uploading…' : 'Click the pencil to change photo'}
       </span>
       <input
         ref={fileRef}
@@ -239,7 +240,7 @@ function EditProfileModal({ profile, userId, onSave, onClose }) {
               cursor: 'pointer',
             }}
           >
-            ✕
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
         <AvatarUploader
@@ -386,7 +387,7 @@ function PrivacyToggle({ isPublic, onClick }) {
         outline: isPublic ? '1px solid #bbf7d0' : '1px solid var(--border-md)',
       }}
     >
-      <span style={{ fontSize: 13 }}>{isPublic ? '👁' : '🔒'}</span>
+      {isPublic ? <Eye size={13} aria-hidden="true" /> : <Lock size={13} aria-hidden="true" />}
       {isPublic ? 'Public' : 'Private'}
     </button>
   )
@@ -532,7 +533,7 @@ function ListModal({ title, count, onClose, children }) {
               cursor: 'pointer',
             }}
           >
-            ✕
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
         <div style={{ overflowY: 'auto', display: 'grid', gap: 10 }}>{children}</div>

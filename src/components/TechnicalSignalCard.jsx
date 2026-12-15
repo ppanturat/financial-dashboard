@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { evaluateTechnicalSignal } from '../lib/assessmentEngine'
+import { Check, X } from 'lucide-react'
 
 const INFO = {
   rsi: {
@@ -98,7 +99,11 @@ function CriterionRow({ id, pass, label, detail, tooltipOpen, onToggleTip }) {
           background: pass ? '#15803d' : '#9ca3af',
         }}
       >
-        {pass ? '✓' : '✕'}
+        {pass ? (
+          <Check size={12} strokeWidth={3} aria-hidden="true" />
+        ) : (
+          <X size={12} strokeWidth={3} aria-hidden="true" />
+        )}
       </span>
       <div>
         <div

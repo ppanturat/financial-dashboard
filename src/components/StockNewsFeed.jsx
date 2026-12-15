@@ -4,6 +4,7 @@
  * usage: <StockNewsFeed ticker="AAPL" />
  */
 import { useStockNews } from '../hooks/useMarketQueries'
+import { Star } from 'lucide-react'
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -92,7 +93,7 @@ function SourceBadge({ source }) {
         padding: '2px 6px',
       }}
     >
-      {isCredible && <span style={{ fontSize: 8 }}>★</span>}
+      {isCredible && <Star size={9} fill="currentColor" aria-hidden="true" />}
       {source}
     </span>
   )

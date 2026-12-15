@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { SearchBar } from './SearchBar'
 import { InvestorSearchBar } from './InvestorSearchBar'
+import { Menu, X } from 'lucide-react'
 
 const CLEAN_TABS = new Set(['social', 'intelligence'])
 
@@ -26,8 +27,8 @@ export function Header({
 
   return (
     <header className="header">
-      <button className="hamburger" onClick={onHamburger}>
-        ☰
+      <button className="hamburger" onClick={onHamburger} aria-label="Open menu">
+        <Menu size={20} aria-hidden="true" />
       </button>
 
       <div className="header-left">
@@ -43,7 +44,7 @@ export function Header({
                     {t}
                   </button>
                   <button className="chip-remove" onClick={() => onRemoveTicker(t)} title="Remove">
-                    ✕
+                    <X size={16} aria-hidden="true" />
                   </button>
                 </div>
               ))}
@@ -74,7 +75,7 @@ export function Header({
                           }}
                           title="Remove"
                         >
-                          ✕
+                          <X size={16} aria-hidden="true" />
                         </button>
                       </div>
                     ))}
