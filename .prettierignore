@@ -4,3 +4,4 @@ package-lock.json
 *.md
 local.sql
 tests/backend/snapshots
+supabase/config.jsonc
