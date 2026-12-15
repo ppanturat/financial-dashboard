@@ -1,34 +1,22 @@
-import { useState, useEffect } from 'react'
-import { api } from '../lib/api'
+import { useState } from 'react'
+import { useTickerSearch } from './useTickerSearch'
 
 export function useSearch() {
   const [query, setQuery] = useState('')
-  const [results, setResults] = useState([])
   const [open, setOpen] = useState(false)
   const [selectedIndex, setSelectedIndex] = useState(-1)
 
-  // debounced ticker search as the user types
-  useEffect(() => {
-    if (!query.trim()) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setResults([])
-      return
-    }
-    const id = setTimeout(async () => {
-      try {
-        const data = await api.search(query.toUpperCase().trim())
-        setResults(data.results ?? [])
-        setSelectedIndex(-1)
-      } catch {
-        setResults([])
-      }
-    }, 250)
-    return () => clearTimeout(id)
-  }, [query])
+  const { results } = useTickerSearch(query, 250)
+
+  // new matches clear the keyboard highlight
+  const [shownResults, setShownResults] = useState(results)
+  if (results !== shownResults) {
+    setShownResults(results)
+    setSelectedIndex(-1)
+  }
 
   const clear = () => {
     setQuery('')
-    setResults([])
     setSelectedIndex(-1)
   }
   const close = () => {
