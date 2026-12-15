@@ -103,6 +103,25 @@ values ('FRIEND-' || upper(substr(md5(random()::text), 1, 8)), 1, 'for Mint')
 returning code;
 ```
 
+### `notifications`
+
+What the header bell shows. Only database triggers write it (they run as the table owner), so a browser can't create a notification for anyone, itself included.
+
+| Column | Type |
+|---|---|
+| `id` | int8 identity, PK |
+| `user_id` | uuid → `profiles`, who sees it |
+| `actor_id` | uuid → `profiles`, who caused it (null for price alerts) |
+| `type` | `'follow_request'` \| `'follow_accepted'` \| `'friend_trade'` \| `'price_alert'` |
+| `data` | jsonb: `request_id`, or `ticker`/`action`/`shares`/`price`/`portfolio_name`, or the alert's `ticker`/`direction`/`target_price`/`price` |
+| `read_at` | timestamptz, null while unread |
+
+Triggers: a new pending follow request notifies the target; accepting notifies the requester (and marks the request's notification read); cancelling removes it. A new holding, or a change in shares, in a **public** portfolio notifies the owner's accepted followers (0-share rows don't count). Marking a price alert triggered notifies its owner. RLS: users read, mark read (`read_at` is the only updatable column) and delete their own rows.
+
+### `price_alerts`
+
+"Tell me when TICKER goes above/below PRICE". Owner-only RLS, at most 50 open alerts per user. The app checks open alerts against `/api/bulk_prices` every 5 minutes while it's open and sets `triggered_at`/`triggered_price` on a hit, which fires the notification once.
+
 ## Demo and seed users
 
 `scripts/seed_demo.py` creates users through the Auth admin API and marks them in `auth.users.raw_app_meta_data` (only the service-role key can set this): `{"seed": true}` for every seeded user, plus `"demo": true` for the shared demo login. Migration `20261215020000_demo_account.sql` adds:

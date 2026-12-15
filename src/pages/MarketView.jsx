@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useStockData } from '../hooks/useStockData'
 import { PriceRow } from '../components/PriceRow'
+import { PriceAlerts } from '../components/PriceAlerts'
 import { StockChart } from '../components/StockChart'
 import { MetricsGrid } from '../components/MetricsGrid'
 import { MetricsSummaryCard } from '../components/MetricsSummaryCard'
@@ -13,7 +14,7 @@ import { TechnicalSignalCard } from '../components/TechnicalSignalCard'
 import { QuantModelsCards } from '../components/QuantModelsCards'
 import { runAdoptionCheck, runTerminalRedFlagSweep } from '../lib/assessmentEngine'
 
-export function MarketView({ activeTicker, foldersLoading }) {
+export function MarketView({ activeTicker, foldersLoading, session }) {
   const [timeframe, setTimeframe] = useState('1M')
   const [profileOpen, setProfileOpen] = useState(false)
   const stock = useStockData(activeTicker, timeframe)
@@ -34,6 +35,8 @@ export function MarketView({ activeTicker, foldersLoading }) {
         timeframe={timeframe}
         onTimeframeChange={setTimeframe}
       />
+
+      <PriceAlerts ticker={activeTicker} currentPrice={stock.currentPrice} session={session} />
 
       <StockChart
         chartData={stock.chartData}

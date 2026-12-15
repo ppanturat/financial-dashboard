@@ -17,6 +17,7 @@ export function Header({
   search,
   social,
   hideSearch,
+  bell,
 }) {
   const [dropOpen, setDropOpen] = useState(false)
   const isClean = CLEAN_TABS.has(activeTab) || hideSearch
@@ -97,6 +98,8 @@ export function Header({
       ) : (
         !isClean && <SearchBar {...search} />
       )}
+
+      {bell}
     </header>
   )
 }
