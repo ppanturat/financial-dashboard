@@ -45,3 +45,39 @@ export interface FollowRequest {
   status: 'pending' | 'accepted' | 'rejected' | string | null
   created_at: string | null
 }
+
+export type NotificationType = 'follow_request' | 'follow_accepted' | 'friend_trade' | 'price_alert'
+
+/** a row of public.notifications, with the actor's profile embedded */
+export interface AppNotification {
+  id: number
+  user_id: string
+  actor_id: string | null
+  type: NotificationType
+  data: {
+    request_id?: number
+    ticker?: string
+    action?: 'buy' | 'sell'
+    shares?: number
+    price?: number
+    portfolio_id?: number
+    portfolio_name?: string
+    alert_id?: number
+    direction?: 'above' | 'below'
+    target_price?: number
+  }
+  read_at: string | null
+  created_at: string
+  actor?: Pick<Profile, 'id' | 'username' | 'name' | 'avatar_url'> | null
+}
+
+export interface PriceAlert {
+  id: number
+  user_id: string
+  ticker: string
+  direction: 'above' | 'below'
+  target_price: number
+  triggered_at: string | null
+  triggered_price: number | null
+  created_at: string
+}

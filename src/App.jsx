@@ -7,6 +7,7 @@ import { usePortfolio } from './hooks/usePortfolio'
 import { useSearch } from './hooks/useSearch'
 import { useModal } from './hooks/useModal'
 import { useSocial } from './hooks/useSocial'
+import { usePriceAlertChecker } from './hooks/usePriceAlerts'
 
 import { AuthPage } from './pages/AuthPage'
 import { SetNewPasswordPage } from './pages/SetNewPasswordPage'
@@ -26,6 +27,7 @@ import { Sidebar } from './components/Sidebar'
 import { Header } from './components/Header'
 import { BottomNav } from './components/BottomNav'
 import { ConfirmModal } from './components/ConfirmModal'
+import { NotificationBell } from './components/NotificationBell'
 
 import { parseRoute, stockPath, tabPath } from './lib/routes'
 import './App.css'
@@ -123,6 +125,7 @@ export default function App() {
   const { modal, confirm, close: closeModal, execute: executeModal } = useModal()
   const search = useSearch()
   const social = useSocial(session)
+  usePriceAlertChecker(session)
   const searchRef = useRef(null)
 
   // auto-select first folder on load. kept as an effect (not derived at
@@ -268,6 +271,7 @@ export default function App() {
           }
           onHamburger={() => setSidebarOpen((o) => !o)}
           social={social}
+          bell={<NotificationBell session={session} social={social} />}
           search={{
             query: search.query,
             results: search.results,
@@ -290,7 +294,11 @@ export default function App() {
             {activeTab === 'intelligence' && <GlobalIntelligence />}
 
             {activeTab === 'market' && (
-              <MarketView activeTicker={activeTicker} foldersLoading={foldersLoading} />
+              <MarketView
+                activeTicker={activeTicker}
+                foldersLoading={foldersLoading}
+                session={session}
+              />
             )}
 
             {activeTab === 'portfolio' && (

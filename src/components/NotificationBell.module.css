@@ -1,0 +1,267 @@
+/* Notification bell in the header and its dropdown. Uses the design tokens in
+   src/styles/variables.css; below 640px the dropdown spans the screen width. */
+
+.wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.bellBtn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: var(--r);
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.bellBtn:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.bellBtn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.bellOpen,
+.bellOpen:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.badge {
+  position: absolute;
+  top: 4px;
+  right: 3px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  border: 2px solid var(--surface);
+  background: var(--red);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: center;
+  box-sizing: border-box;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── dropdown ──────────────────────────────────── */
+.panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 380px;
+  max-height: min(70vh, 560px);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border-md);
+  border-radius: var(--r-lg);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+  overflow: hidden;
+  z-index: 250;
+}
+
+.panelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--border);
+}
+.title {
+  font-size: var(--fs-base);
+  font-weight: 700;
+  color: var(--text);
+}
+.headActions {
+  display: flex;
+  gap: 4px;
+}
+.textBtn {
+  border: none;
+  background: none;
+  padding: 6px 8px;
+  border-radius: 8px;
+  color: var(--accent);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+.textBtn:hover {
+  background: var(--accent-soft);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+  overflow-y: auto;
+}
+
+.item {
+  border-bottom: 1px solid var(--border);
+}
+.item:last-child {
+  border-bottom: none;
+}
+.unread {
+  background: color-mix(in srgb, var(--accent-soft) 55%, transparent);
+}
+
+.itemMain {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 16px;
+  border: none;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: var(--text);
+  cursor: pointer;
+}
+.itemMain:hover {
+  background: var(--surface-2);
+}
+
+.avatar {
+  position: relative;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+}
+.alertIcon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.typeDot {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent);
+  color: #fff;
+  border: 2px solid var(--surface);
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.text {
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  color: var(--muted);
+}
+.text strong {
+  color: var(--text);
+  font-weight: 700;
+}
+.time {
+  font-size: var(--fs-2xs);
+  color: var(--faint);
+}
+.dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.requestActions {
+  display: flex;
+  gap: 8px;
+  padding: 0 16px 12px 64px;
+}
+.accept,
+.decline {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+.accept {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+.accept:hover {
+  background: var(--accent-strong);
+}
+.decline {
+  border: 1px solid var(--border-md);
+  background: var(--surface);
+  color: var(--muted);
+}
+.decline:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 32px 24px;
+  text-align: center;
+  color: var(--faint);
+  font-size: var(--fs-sm);
+}
+.empty p {
+  margin: 0;
+  color: var(--muted);
+  font-weight: 600;
+}
+.empty .hint {
+  color: var(--faint);
+  font-weight: 400;
+}
+
+@media (max-width: 640px) {
+  .panel {
+    position: fixed;
+    top: calc(var(--header-h) + 6px);
+    left: 8px;
+    right: 8px;
+    width: auto;
+    max-height: calc(100vh - var(--header-h) - var(--bottom-nav-h) - 20px);
+  }
+}
