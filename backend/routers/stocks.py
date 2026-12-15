@@ -22,6 +22,10 @@ router = APIRouter(prefix="/api")
 DATA_UNAVAILABLE = "Data temporarily unavailable."
 
 
+def _naive(ts: pd.Timestamp) -> pd.Timestamp:
+    return ts.tz_localize(None) if ts.tz is not None else ts
+
+
 def _no_error(result) -> bool:
     return "error" not in result
 
@@ -245,6 +249,11 @@ def get_valuation_context(ticker: Ticker):
 
         quarterly_income = stock.quarterly_income_stmt
         quarterly_price = stock.history(period="3y", interval="3mo")
+        # yfinance price history is tz-aware but statement dates are tz-naive;
+        # comparing them raised, so this endpoint always returned {"error": ...}
+        price_dates = quarterly_price.index
+        if getattr(price_dates, "tz", None) is not None:
+            price_dates = price_dates.tz_localize(None)
 
         historical_pes = []
 
@@ -263,8 +272,8 @@ def get_valuation_context(ticker: Ticker):
                 for i in range(3, len(eps_row)):
                     ttm_eps = eps_row.iloc[i - 3 : i + 1].sum()
                     if ttm_eps and ttm_eps > 0:
-                        period_date = eps_row.index[i]
-                        price_idx = quarterly_price.index.searchsorted(period_date)
+                        period_date = _naive(pd.Timestamp(eps_row.index[i]))
+                        price_idx = price_dates.searchsorted(period_date)
                         if 0 <= price_idx < len(quarterly_price):
                             price = float(quarterly_price["Close"].iloc[price_idx])
                             implied_pe = price / float(ttm_eps)
