@@ -46,7 +46,8 @@ export interface FollowRequest {
   created_at: string | null
 }
 
-export type NotificationType = 'follow_request' | 'follow_accepted' | 'friend_trade' | 'price_alert'
+export type NotificationType =
+  'follow_request' | 'follow_accepted' | 'friend_trade' | 'price_alert' | 'earnings'
 
 /** a row of public.notifications, with the actor's profile embedded */
 export interface AppNotification {
@@ -65,6 +66,8 @@ export interface AppNotification {
     alert_id?: number
     direction?: 'above' | 'below'
     target_price?: number
+    /** earnings date, YYYY-MM-DD */
+    date?: string
   }
   read_at: string | null
   created_at: string

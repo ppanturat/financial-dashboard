@@ -17,6 +17,36 @@ const money = (n: number | undefined) =>
 const shares = (n: number | undefined) =>
   n == null ? '' : Number(n).toLocaleString(undefined, { maximumFractionDigits: 4 })
 
+/** whole days from today (local) to a YYYY-MM-DD date; negative if past */
+export function daysUntil(isoDate: string, now = new Date()) {
+  const [y, m, d] = isoDate.split('-').map(Number)
+  const target = Date.UTC(y, m - 1, d)
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
+  return Math.round((target - today) / 86_400_000)
+}
+
+/** "today", "tomorrow", "in 3 days", "on Jan 28" (for past or far dates) */
+export function earningsWhen(isoDate: string, now = new Date()) {
+  const n = daysUntil(isoDate, now)
+  if (n === 0) return 'today'
+  if (n === 1) return 'tomorrow'
+  if (n > 1 && n <= 14) return `in ${n} days`
+  const [y, m, d] = isoDate.split('-').map(Number)
+  return `on ${new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`
+}
+
+/** notification types a user can mute, in the order the settings list shows them */
+export const MUTABLE_TYPES = [
+  { type: 'follow_request', label: 'Follow requests' },
+  { type: 'follow_accepted', label: 'Accepted follows' },
+  { type: 'friend_trade', label: "Friends' trades" },
+  { type: 'earnings', label: 'Earnings reminders', hint: 'Stocks you watch or hold, a week ahead' },
+  { type: 'price_alert', label: 'Price alerts' },
+] as const
+
+/** reminders are made for reports within this many days */
+export const EARNINGS_WINDOW_DAYS = 7
+
 function actorName(n: AppNotification) {
   return n.actor?.name || (n.actor?.username ? `@${n.actor.username}` : 'Someone')
 }
@@ -35,6 +65,11 @@ export function describe(n: AppNotification) {
       const at = d.price ? ` at ${money(d.price)}` : ''
       return { who, text: `${verb} ${shares(d.shares)} ${d.ticker}${at}` }
     }
+    case 'earnings':
+      return {
+        who: d.ticker ?? '',
+        text: `reports earnings ${d.date ? earningsWhen(d.date) : 'soon'}`,
+      }
     case 'price_alert':
       return {
         who: d.ticker ?? '',
@@ -54,6 +89,7 @@ export function targetPath(n: AppNotification) {
     case 'friend_trade':
       return n.actor ? profilePath(n.actor) : '/network'
     case 'price_alert':
+    case 'earnings':
       return stockPath(n.data.ticker)
     default:
       return null

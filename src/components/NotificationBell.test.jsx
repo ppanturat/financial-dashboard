@@ -5,7 +5,7 @@ import { Routes, Route, useLocation } from 'react-router'
 import { renderApp } from '../test/renderApp'
 
 // minimal Supabase stand-in: notifications come from `db.rows`; writes are recorded
-const db = vi.hoisted(() => ({ rows: [], writes: [] }))
+const db = vi.hoisted(() => ({ rows: [], writes: [], muted: [] }))
 vi.mock('../lib/supabaseClient', () => {
   const builder = (table) => {
     let op = 'select'
@@ -19,8 +19,15 @@ vi.mock('../lib/supabaseClient', () => {
       in: () => q,
       update: (p) => ((op = 'update'), (patch = p), q),
       delete: () => ((op = 'delete'), q),
+      upsert: (p) => ((op = 'upsert'), (patch = p), q),
+      maybeSingle: () =>
+        Promise.resolve({
+          data: table === 'notification_settings' ? { muted_types: db.muted } : null,
+          error: null,
+        }),
       then: (resolve, reject) => {
         if (op !== 'select') db.writes.push([op, table, patch])
+        if (op === 'upsert') db.muted = patch.muted_types
         if (op === 'update') db.rows = db.rows.map((r) => ({ ...r, ...patch }))
         if (op === 'delete') db.rows = []
         return Promise.resolve({ data: op === 'select' ? db.rows : null, error: null }).then(
@@ -66,6 +73,7 @@ afterEach(cleanup)
 
 beforeEach(() => {
   db.writes = []
+  db.muted = []
   db.rows = [
     {
       id: 2,
@@ -131,5 +139,19 @@ describe('NotificationBell', () => {
     setup()
     fireEvent.click(await screen.findByRole('button', { name: 'Notifications' }))
     expect(await screen.findByText("You're all caught up.")).toBeTruthy()
+  })
+
+  it('mutes a notification type from the settings view', async () => {
+    db.muted = ['earnings']
+    setup()
+    fireEvent.click(await screen.findByRole('button', { name: /2 unread/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Notification settings' }))
+    const trades = await screen.findByRole('switch', { name: /Friends' trades/ })
+    const earnings = screen.getByRole('switch', { name: /Earnings reminders/ })
+    await waitFor(() => expect(earnings.checked).toBe(false))
+    expect(trades.checked).toBe(true)
+    fireEvent.click(trades)
+    await waitFor(() => expect(db.muted).toEqual(['earnings', 'friend_trade']))
+    expect(trades.checked).toBe(false)
   })
 })
