@@ -103,6 +103,14 @@ values ('FRIEND-' || upper(substr(md5(random()::text), 1, 8)), 1, 'for Mint')
 returning code;
 ```
 
+## Demo and seed users
+
+`scripts/seed_demo.py` creates users through the Auth admin API and marks them in `auth.users.raw_app_meta_data` (only the service-role key can set this): `{"seed": true}` for every seeded user, plus `"demo": true` for the shared demo login. Migration `20261215020000_demo_account.sql` adds:
+
+- `public.is_seed_user(uid)` and `public.is_demo_user()` helpers (the second reads the JWT's `app_metadata`).
+- Restrictive policies so seed users and real users can't see each other's profiles or send each other follow requests. The demo world and the real one never mix.
+- For the demo user: no profile delete (restrictive policy), no changes to `username`/`name`/`display_name`/`avatar_url` (trigger `guard_demo_profile`), no Storage uploads, and no changes to email, phone or password (trigger `guard_demo_auth_user` on `auth.users`; Supabase Auth's update fails, sign-ins still work).
+
 ## Row-Level Security (RLS)
 
 RLS is enabled on every table. The general pattern: users have full `ALL` access to rows where `auth.uid() = user_id`, and narrower `SELECT`-only policies grant read access to followers for public content.
@@ -111,6 +119,7 @@ Notable policies:
 
 - **`portfolio_folders`**: owners get full access; other authenticated users can `SELECT` a folder only if `is_public = true` AND there's an `accepted` row in `follow_requests` linking them to the owner.
 - **`portfolio_holdings`**: same pattern, checked via a join back to `portfolio_folders`.
+- **`follow_requests`**: both people can read and delete a request. Only the requester can create one, and only as `pending`; only the target can change `status` (to `accepted` or `rejected`). Clients may update the `status` column only. Before migration `20261215020000_demo_account.sql`, a requester could create or flip their own request to `accepted` and read the target's public portfolio without approval.
 - **`global_metrics`**: `SELECT` and `INSERT` are open to all authenticated users. There is **no UPDATE policy** — an earlier version had `FOR UPDATE TO authenticated USING (true)`, which let any logged-in user overwrite any row in this shared/global table (including tickers other users were actively looking at). Since the table now only holds a ticker column with nothing else worth protecting, the simplest fix was removing the ability to update rows at all rather than trying to scope it.
 
 ## Indexes
