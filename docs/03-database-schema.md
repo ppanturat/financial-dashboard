@@ -160,7 +160,7 @@ idx_follow_requests_lookup       ON follow_requests(requester_user_id, target_us
 idx_profiles_username_unique     ON profiles(lower(username)) WHERE username IS NOT NULL AND username <> ''
 ```
 
-The username index is case-insensitive and partial (excludes null/empty usernames) — it replaced an application-level check-then-insert in `useAuth.js` that was a race condition (two simultaneous signups could both pass the uniqueness check before either finished inserting).
+The username index is case-insensitive and partial (excludes null/empty usernames) — it replaced an application-level check-then-insert in `useAuth` that was a race condition (two simultaneous signups could both pass the uniqueness check before either finished inserting).
 
 ## Resolved issues
 

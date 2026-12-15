@@ -1,68 +1,102 @@
-# Architecture & Infrastructure
+# Architecture
+
+How the pieces fit together. For where each file lives, see the [File Map](./02-file-map.md).
 
 ## The stack
 
 | Layer | Technology | Notes |
 |---|---|---|
-| Frontend framework | React 19 | function components + hooks only, no class components except the top-level error boundary |
-| Build tool | Vite 8 | dev server + production bundler |
-| Styling | Plain CSS (`src/styles/*.css`) + inline `style={{}}` for dynamic/one-off styling | no Tailwind, no CSS-in-JS, no CSS modules |
-| Charts | Recharts | pie, line, bar, area charts throughout |
-| Backend framework | FastAPI (Python) | `backend/` package (one router per area), served through `api/index.py` |
-| Market data | `yfinance` | scrapes/queries Yahoo Finance, no API key needed, no other data provider |
-| Database | Supabase Postgres | also provides authentication |
-| Auth | Supabase Auth | email/password, session stored client-side, RLS enforces access control server-side |
-| Hosting | Vercel | see below |
+| Language | TypeScript (strict) | `allowJs` is on; only the auth files and two constant modules are still `.js`/`.jsx` |
+| UI | React 19 | function components and hooks; one class component (the top-level error boundary in `src/app/main.tsx`) |
+| Build | Vite 8 | dev server and production bundle; each tab is its own lazily loaded chunk |
+| Routing | React Router 7 | the tab and the market ticker live in the URL (see [URLs](#urls)) |
+| Server state | TanStack Query 5 | market data fetching, caching and de-duplication |
+| Styling | Plain CSS (`src/styles/`) plus CSS Modules for the layout and notification components | design tokens in `variables.css`, see [Design System](./04-design-system.md) |
+| Charts | Recharts | price, allocation, growth and dividend charts |
+| Icons | lucide-react | |
+| Backend | FastAPI (Python 3.12) | `backend/` package, one router per area, served through `api/index.py` |
+| Market data | `yfinance` | Yahoo Finance, no API key |
+| Database and auth | Supabase (Postgres + Auth) | Row Level Security on every table; invite-only sign-up through an auth hook |
+| Hosting | Vercel (Hobby plan) | static frontend plus one Python serverless function; see [Deployment](./10-deployment.md) |
 
 ## How a request flows
 
 ```
 Browser (React app)
    │
-   ├── Supabase JS client ──► Supabase (Postgres + Auth)
-   │                          watchlists, portfolios, profiles, follows — all user data
+   ├── supabase-js ─────────► Supabase (Postgres + Auth)
+   │                          watchlists, portfolios, profiles, follows,
+   │                          notifications, price alerts: all user data
    │
-   └── fetch('/api/...') ───► FastAPI backend ──► yfinance ──► Yahoo Finance
-                               live prices, charts, fundamentals, news — all market data
+   └── fetch('/api/...') ───► Vercel CDN ──► FastAPI (api/index.py) ──► yfinance ──► Yahoo Finance
+                              (cached)      prices, charts, fundamentals, news: all market data
 ```
 
-Two completely separate backends, and the frontend talks to both directly:
+There are two separate backends, and the browser talks to both directly:
 
-- **Supabase** owns anything that's *the user's own data*: watchlists, portfolio holdings, profile, follow relationships. The frontend calls Supabase directly via `@supabase/supabase-js` — there's no FastAPI endpoint that touches the database at all. Row-Level Security (RLS) policies in Postgres are the only thing enforcing who can read/write what (see [Database Schema](./03-database-schema.md)).
-- **FastAPI** owns anything that's *market data*: prices, charts, fundamentals, news, valuation. It has no database connection and no persistent state — every request hits `yfinance` fresh. This means the backend is fully stateless and horizontally scalable, at the cost of being slower than a cached lookup and being at the mercy of Yahoo Finance's own rate limits.
+- **Supabase** holds everything that belongs to a user. The frontend calls it through `@supabase/supabase-js` with the user's session. No FastAPI endpoint touches the database. Row Level Security policies are the only access control, so every table has them, and they are tested (see [Testing and CI](./09-testing-and-ci.md)).
+- **FastAPI** serves public market data only. It has no database connection, no auth and no state beyond a short-lived in-memory cache. It is safe to cache at the CDN because the responses are the same for every user.
 
-## Hosting (Vercel)
+## Frontend data flow
 
-`vercel.json` defines the routing:
+- **User data** (Supabase) lives in one hook per slice, for example `useFolders`, `usePortfolio`, `useSocial` and `useNotifications`. `App.tsx` calls them once and passes the results down.
+- **Market data** (FastAPI) goes through TanStack Query. Query keys and shared query options are in `src/features/market/useMarketQueries.ts`. The client in `src/app/queryClient.ts` treats a result as fresh for 60 s, with no refetch on window focus and no retries. Revisiting a ticker within a minute doesn't refetch.
+- **`src/lib/api.ts`** is the only place that calls `fetch`. It points at `http://localhost:8000/api` on `localhost` and at `/api` everywhere else.
+- **Scoring is client-side.** The 0–100 score, the assessment cards, the technical trigger and the three quant models are computed in the browser from the raw numbers the API returns. See [Scoring and Quant Models](./11-scoring-and-quant-models.md).
 
-```json
-{
-  "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/index.py" },
-    { "source": "/((?!api/|assets/).*)", "destination": "/index.html" }
-  ]
-}
+## URLs
+
+Only the active tab, the market ticker and a viewed profile live in the URL (`src/app/routes.ts`). Folders, modals and filters are ordinary React state.
+
+| Path | Shows |
+|---|---|
+| `/` | Market view, first ticker of the first watchlist |
+| `/stock/:ticker` | Market view for one ticker, e.g. `/stock/NVDA` |
+| `/portfolio` | Portfolio |
+| `/network` | Network |
+| `/u/:username` | A followed investor's public portfolio |
+| `/news` | News feed |
+
+Any other path redirects to `/`. `vercel.json` rewrites every non-API path to `index.html`, so these URLs work on reload and as shared links.
+
+## Backend
+
+```
+api/index.py          Vercel entrypoint: adds the repo root to sys.path and re-exports `app`
+backend/main.py       FastAPI app, CORS, router registration
+backend/routers/      market.py, stocks.py, portfolio.py, news.py
+backend/cache.py      CDN cache headers + in-memory TTL cache
+backend/models.py     Pydantic response models (Swagger UI at /docs locally)
+backend/validation.py ticker and query validation
+backend/quant.py      raw inputs for the Altman, Piotroski and Beneish models
+backend/helpers.py    shared helpers (safe floats, sector names)
 ```
 
-- Anything under `/api/*` is routed to `api/index.py`, which Vercel runs as a Python serverless function. That file only imports `app` from the `backend/` package.
-- Everything else falls through to `index.html` — this is what makes client-side routing work (there's no server-side router; `App.tsx` decides what to show based on React state, not URL paths).
-- Static assets (`/assets/*`) are served directly from the Vite build output.
+Helpers stay out of `api/` on purpose: Vercel turns every `.py` file in `api/` into its own serverless function.
 
-In local development this split is simulated by running two separate processes: `npm run dev` (Vite dev server, usually port 5173) and `uvicorn api.index:app --port 8000` (FastAPI). The frontend's `src/lib/api.js` auto-detects which environment it's in and points `BASE` at `http://localhost:8000/api` locally or `/api` in production.
+**Caching.** Good responses carry `Cache-Control: s-maxage=N, stale-while-revalidate=M`, so Vercel's CDN answers repeat requests without running Python. Each function instance also keeps an in-memory TTL cache. Prices stay fresh for 60 s, news for 10 min, technicals for 15 min and fundamentals for 6 h. Errors and fallbacks are never cached. The full table is in the [API Reference](./06-api-reference.md).
+
+## Auth and access
+
+- Email and password sign-in through Supabase Auth.
+- **Invite-only sign-up:** a Postgres "before user created" auth hook rejects sign-ups without a valid code from `invite_codes`. This is enforced server-side, so it can't be bypassed from the browser.
+- **Demo account:** a shared login, created and reset nightly by `scripts/seed_demo.py`. Database triggers and RLS stop it from changing its credentials or profile and keep it apart from real users.
+- See [Database Schema](./03-database-schema.md) for the tables and policies, and [Development](./08-development.md) for how to create invite codes and run the seed.
 
 ## Environment variables
 
-| Variable | Used by | Purpose |
+| Variable | Where | Purpose |
 |---|---|---|
-| `VITE_SUPABASE_URL` | frontend (`src/lib/supabaseClient.ts`) | Supabase project URL |
-| `VITE_SUPABASE_ANON_KEY` | frontend | Supabase anon/public key — safe to expose client-side, RLS does the actual access control |
+| `VITE_SUPABASE_URL` | frontend (Vercel + `.env`) | Supabase project URL |
+| `VITE_SUPABASE_ANON_KEY` | frontend | public anon key; RLS does the access control |
+| `VITE_DEMO_EMAIL`, `VITE_DEMO_PASSWORD` | frontend, optional | show the **Try the demo** button |
+| `ALLOWED_ORIGINS` | backend, optional | extra CORS origins (comma-separated) |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `DEMO_PASSWORD` | seed script and the nightly reset workflow only | never in the frontend or in git |
 
-The backend needs no environment variables — `yfinance` requires no API key. Optional: `ALLOWED_ORIGINS` (comma-separated) to allow extra CORS origins beyond local dev. `python-dotenv` is loaded in `backend/main.py` in case that changes later.
+If the Supabase variables are missing, `src/lib/supabaseClient.ts` falls back to a no-op client. The app then shows a clear sign-in error instead of crashing.
 
-If Supabase env vars are missing, `supabaseClient.ts` falls back to a **noop client** that returns real `Promise.resolve({ data: null, error })` shapes from every method instead of `undefined`/throwing — this means the app doesn't crash when misconfigured, it just fails auth gracefully with a clear error message instead of an infinite loading spinner.
+## What's not in this stack
 
-## What's *not* in this stack
-
-- **No AI/LLM APIs anywhere.** An earlier version of the app had an "AI scan" feature (a component called `AiScanCard`) that called an external AI API — it was removed. `assessmentEngine.js` and `metricsSummary.js` are both explicitly rule-based/deterministic, not AI-generated.
-- **No server-side caching layer.** There used to be a nightly GitHub Actions job (`engine.py` + `.github/workflows/audit.yaml`) that pre-computed metrics into a `global_metrics` table. Both were removed — metrics are now computed live, per-request, in the FastAPI backend.
-- **No test suite.** Verification currently relies on ESLint + `npm run build` (frontend) and `python -m py_compile` (backend) — there are no unit or integration tests.
+- **No AI or LLM calls.** All scoring is deterministic and rule-based.
+- **No server-side rendering.** The audience is the owner and invited friends, so SEO doesn't matter, and a static SPA keeps hosting simple.
+- **No market data in the database.** An old nightly job that filled `global_metrics` was removed. The table remains: adding a ticker to a watchlist still upserts its symbol there, and nothing reads it. Market data is fetched live and cached at the edge.

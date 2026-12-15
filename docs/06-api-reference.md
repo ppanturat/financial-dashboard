@@ -1,6 +1,6 @@
 # API Reference
 
-The FastAPI backend (`backend/`, served through `api/index.py`). All endpoints are `GET`, all params are query/path params (no request bodies anywhere), and every response is JSON. Base path: `/api` in production, `http://localhost:8000/api` in local dev — see `src/lib/api.js`.
+The FastAPI backend (`backend/`, served through `api/index.py`). All endpoints are `GET`, all params are query/path params (no request bodies anywhere), and every response is JSON. Base path: `/api` in production, `http://localhost:8000/api` in local dev — see `src/lib/api.ts`.
 
 Every response has a Pydantic model in `backend/models.py`, so the full schemas are at `/docs` (Swagger UI) when running locally.
 
@@ -31,7 +31,7 @@ The main Market View payload: price chart, key metrics, ETF holdings (if applica
 → `{ quoteType, chart: [{timestamp, price}], metrics: {...}, description, ... }`
 
 ### `GET /api/technicals/{ticker}`
-Last 50 trading days of close price + volume, oldest first. Used exclusively by the frontend's Technical Trigger Module (`evaluateTechnicalSignal` in `assessmentEngine.js`) to compute RSI/SMA/volume signals client-side.
+Last 50 trading days of close price + volume, oldest first. Used exclusively by the frontend's Technical Trigger Module (`evaluateTechnicalSignal` in `src/features/market/assessmentEngine.ts`) to compute RSI/SMA/volume signals client-side.
 → `{ dates: [...], closes: [...], volumes: [...] }`
 
 ### `GET /api/financials/{ticker}`

@@ -1,122 +1,177 @@
 # File Map
 
-What every source file does and how it connects to the rest of the app.
+Where everything lives. The frontend is grouped by feature: each folder under `src/features/` holds that feature's page, components, hooks, pure logic and tests side by side.
 
-## Entry points
+```
+src/
+  app/            entry point, App shell, URL routes, nav items, query client
+  features/
+    market/       Market page: chart, metrics, scores, quant models, watchlists
+    portfolio/    Portfolio page: holdings, trades, charts
+    network/      Network page: profile, follows, activity feed, friend portfolios
+    news/         News page and the Fear & Greed gauge
+    notifications/ bell, price alerts, earnings reminders, settings
+    search/       ticker search
+    auth/         sign in, sign up, password reset
+  components/
+    layout/       Header, Sidebar, BottomNav
+    ui/           small shared pieces: Avatar, ConfirmModal, EmptyState, Logo
+  lib/            API client, Supabase client, formatters, metric definitions
+  types/          shared TypeScript types for API responses and database rows
+  styles/         global CSS (index.css imports the rest in order)
+  test/           test helpers
+backend/          FastAPI package (routers, cache, models, quant inputs)
+api/index.py      Vercel entrypoint for the backend
+e2e/              Playwright smoke tests and README screenshot script
+tests/backend/    pytest API tests with yfinance mocked, JSON snapshots
+supabase/         migrations, pgTAP tests, local CLI config
+scripts/          seed_demo.py (demo account and sample investors)
+docs/             this wiki; screenshots/ holds the README images
+```
 
-| File | Purpose |
-|---|---|
-| `src/main.tsx` | React root. Wraps `<App />` in an error boundary that catches render crashes and shows a fallback instead of a blank white screen. |
-| `src/App.tsx` | The whole app's state and routing lives here. Owns the active tab, active ticker/folder, and wires every hook to every page. Decides which top-level page renders: `AuthPage`, `SetNewPasswordPage`, or the main dashboard (`MarketView` / `PortfolioView` / `SocialView` behind `Sidebar` + `Header`). |
-| `api/index.py` | Vercel entrypoint. Puts the repo root on `sys.path` and exposes `app` from `backend/main.py`. |
+Tests sit next to the file they test (`Foo.tsx` and `Foo.test.jsx`).
 
-## Pages (`src/pages/`)
-
-One file per tab/screen.
-
-| File | Renders when | Talks to |
-|---|---|---|
-| `AuthPage.jsx` | no session | `useAuth` (signIn/signUp/resetPassword) |
-| `SetNewPasswordPage.jsx` | a password-recovery session is active (user clicked the reset-password email link) | `useAuth` (updatePassword) |
-| `MarketView.tsx` | "Market View" tab | `useStockData`, `api.js` (chart/metrics/valuation/technicals), `assessmentEngine.js`, `metricsSummary.js` |
-| `PortfolioView.tsx` | "Portfolio" tab | `usePortfolio`, `api.js` (bulk_prices, dividends) |
-| `SocialView.tsx` | "Network" tab | `useSocial`, `usePortfolio` (for the Portfolios stat/privacy toggle), embeds `NetworkFeed` |
-| `NetworkFeed.tsx` | rendered inside `SocialView`, not a standalone tab | `useSocial`'s `feed`/`feedHoldings` |
-| `GlobalIntelligence.tsx` | "News Feed" tab | `api.js` (market-news) |
-
-## Components (`src/components/`)
-
-| File | Purpose |
-|---|---|
-| `Sidebar.tsx` | left nav, folder list, folder create/rename/delete/import UI. Collapsible (desktop) / off-canvas (mobile). |
-| `Header.tsx` | top bar. Shows ticker tabs + ticker search on Market View, the `InvestorSearchBar` on Network, nothing ("clean") on News Feed. |
-| `SearchBar.tsx` | ticker search dropdown (used by `Header` on Market View) |
-| `InvestorSearchBar.tsx` | investor search dropdown (used by `Header` on Network) — searches `social.profiles` client-side, no debounce needed since the list is already loaded |
-| `MetricsGrid.tsx` | the Key Metrics section — category-pill selector + metric tiles with info tooltips |
-| `MetricsSummaryCard.tsx` | weighted 0–100 score card, one of the two "verdict" cards (see `metricsSummary.js`) |
-| `RuleBasedAssessmentCard.tsx` | narrative sweep + Bear/Bull probability text, the other "verdict" card — shares its score/verdict with `MetricsSummaryCard` via `metricsSummary.js` so they can't disagree |
-| `AdoptionRedFlagCards.tsx` | Adoption Reality Check + Terminal Red Flag Sweep cards, rendered side-by-side via `AssessmentModulesAB` |
-| `TechnicalSignalCard.tsx` | RSI/SMA/volume breakout signal, each criterion with an info tooltip |
-| `ValuationBadge.tsx` | small valuation context strip (fetches `/api/valuation/{ticker}`) |
-| `StockNewsFeed.tsx` | ticker-specific news list, shown under the stock chart |
-| `StockChart.tsx` | the price chart itself (Recharts line/area chart) |
-| `PriceRow.tsx` | ticker chip/row with segment tags (uses `stockSegments.js`) |
-| `HoldingModal.tsx` | add/edit a portfolio holding — ticker search + amount + buy price |
-| `TradeModal.tsx` | buy/sell an existing holding, with a buy/sell toggle inside the modal |
-| `FearGreedBanner.tsx` | market sentiment gauge, reads `/api/macro` |
-| `ConfirmModal.tsx` | generic "are you sure?" confirmation dialog |
-| `EmptyState.tsx` | generic empty-list placeholder |
-
-## Hooks (`src/hooks/`)
-
-Each hook owns one slice of state and the Supabase/API calls for it. `App.tsx` calls all of them at the top level and passes the results down as props.
-
-| File | Owns |
-|---|---|
-| `useAuth.js` | session, sign in/up/out, password reset + recovery-session detection, password update |
-| `useFolders.ts` | Market View watchlist folders + tickers (`folders` / `portfolio_items` tables) |
-| `usePortfolio.ts` | portfolio folders + holdings (`portfolio_folders` / `portfolio_holdings` tables), privacy toggle |
-| `useSocial.ts` | profile, followers/following, follow requests, the public activity feed |
-| `useSearch.ts` | debounced ticker search (calls `/api/search/{query}`) |
-| `useStockData.js` | fetches chart/metrics/description for the active ticker (calls `/api/data/{ticker}`) |
-| `useModal.ts` | small generic open/close modal state helper |
-
-## Lib (`src/lib/`) — pure logic, no React
+## App shell (`src/app/`)
 
 | File | Purpose |
 |---|---|
-| `api.js` | the only place that calls the FastAPI backend. One `get()` helper + one named method per endpoint. `BASE` auto-switches between local dev and production. |
-| `supabaseClient.ts` | creates the Supabase client, or a noop fallback if env vars are missing |
-| `assessmentEngine.js` | rule-based engine: adoption check, terminal red flag sweep, the 5-point fundamental sweep, and the technical trigger (RSI/SMA/volume). No AI — every output is a deterministic threshold on the input metrics. |
-| `metricsSummary.js` | the canonical 0–100 score + verdict, shared by `MetricsSummaryCard` and `RuleBasedAssessmentCard` so they never disagree. Exports `VERDICT_HEX` for consistent verdict coloring. |
-| `stockSegments.js` | ticker → sector/segment tag lookup, used for the colored tag chips on `PriceRow` |
-| `constants.js` | the 18 `METRIC_DEFS` (key, label, category, formatter, thresholds) that drive `MetricsGrid` |
-| `formatters.js` | currency/number/date formatting helpers shared across the app |
+| `main.tsx` | React root: error boundary, router, query client provider. Loaded by `index.html`. |
+| `App.tsx` | Calls every data hook once, decides between `AuthPage`, `SetNewPasswordPage` and the dashboard, and renders the active tab (each tab is lazy-loaded). |
+| `routes.ts` | URL ↔ tab mapping: `/stock/:ticker`, `/portfolio`, `/network`, `/u/:username`, `/news` |
+| `nav.ts` | the four tabs, shared by the sidebar and the bottom tab bar |
+| `queryClient.ts` | TanStack Query defaults (60 s stale time, no focus refetch, no retries) |
+
+## Market (`src/features/market/`)
+
+| File | Purpose |
+|---|---|
+| `MarketPage.tsx` | the Market tab: price row, chart, metrics, score cards, quant models, news |
+| `PriceRow.tsx` | ticker, sector tags, price and change |
+| `StockChart.tsx` | price chart with 1W/1M/6M/1Y |
+| `MetricsGrid.tsx` | Key Metrics: category pills and metric tiles with explanations |
+| `MetricsSummaryCard.tsx` | the 0–100 score and verdict |
+| `RuleBasedAssessmentCard.tsx` | narrative assessment that shares its score with the summary card; ETF analysis for funds |
+| `AdoptionRedFlagCards.tsx` | Adoption Reality Check and Terminal Red Flag cards |
+| `TechnicalSignalCard.tsx` | RSI / SMA / volume technical trigger |
+| `QuantModelsCards.tsx` | Altman Z, Piotroski F and Beneish M cards |
+| `ValuationBadge.tsx` | valuation context strip |
+| `StockNewsFeed.tsx` | ticker news under the chart |
+| `useStockData.ts` | chart, metrics, description and quant inputs for the active ticker |
+| `useMarketQueries.ts` | TanStack Query keys and shared query options (also used by portfolio and network) |
+| `useFolders.ts` | watchlist folders and their tickers (`folders`, `portfolio_items`) |
+| `assessmentEngine.ts` | rule-based checks, technical trigger and the three quant model formulas |
+| `metricsSummary.ts` | the canonical 0–100 score and verdict |
+| `stockSegments.js` | ticker → segment tags for the price row |
+
+The formulas are explained in [Scoring and Quant Models](./11-scoring-and-quant-models.md).
+
+## Portfolio (`src/features/portfolio/`)
+
+| File | Purpose |
+|---|---|
+| `PortfolioPage.tsx` | the Portfolio tab: balance, allocation pie, asset rows, growth and dividend charts. Also exports the pieces reused on a friend's portfolio. |
+| `HoldingModal.tsx` | add or edit a holding, with ticker search |
+| `TradeModal.tsx` | buy or sell an existing holding |
+| `usePortfolio.ts` | portfolio folders, holdings, live prices, privacy toggle (`portfolio_folders`, `portfolio_holdings`) |
+
+## Network (`src/features/network/`)
+
+| File | Purpose |
+|---|---|
+| `NetworkPage.tsx` | the Network tab: profile card, follow requests, lists, edit profile |
+| `NetworkFeed.tsx` | activity from people you follow, with live P&L |
+| `UserPortfolioPage.tsx` | a followed investor's public portfolio (`/u/:username`) |
+| `InvestorSearchBar.tsx` | find people to follow (header search on the Network tab) |
+| `useSocial.ts` | profiles, follows, requests and the feed (`profiles`, `follow_requests`) |
+
+## News (`src/features/news/`)
+
+| File | Purpose |
+|---|---|
+| `NewsPage.tsx` | the News tab: market news ranked into trusted, opinion and other sources |
+| `FearGreedBanner.tsx` | the sentiment gauge from `/api/macro` |
+
+## Notifications (`src/features/notifications/`)
+
+| File | Purpose |
+|---|---|
+| `NotificationBell.tsx` | bell, unread count, panel and settings |
+| `PriceAlerts.tsx` | alert button and chips under the price row |
+| `useNotifications.ts` | the user's notifications and read state, polled every minute |
+| `useNotificationSettings.ts` | which notification types are muted |
+| `usePriceAlerts.ts` | price alerts and the checker that fires them while the app is open |
+| `useEarningsReminders.ts` | creates reminders for upcoming earnings of watched and held tickers |
+| `notifications.ts` | text and date helpers for the bell |
+
+## Search and auth
+
+| File | Purpose |
+|---|---|
+| `search/SearchBar.tsx` | ticker search dropdown in the header |
+| `search/useSearch.ts` | search box state and keyboard navigation |
+| `search/useTickerSearch.ts` | debounced, cached `/api/search` query (also used by `HoldingModal`) |
+| `auth/AuthPage.jsx` | sign in, invite-only sign up, password reset request, **Try the demo** |
+| `auth/SetNewPasswordPage.jsx` | shown during a password-recovery session |
+| `auth/useAuth.js` | session, sign in/up/out, password reset and recovery detection |
+
+## Shared (`src/components/`, `src/lib/`, `src/types/`)
+
+| File | Purpose |
+|---|---|
+| `components/layout/Header.tsx` | top bar: folder name and ticker chips, search, bell |
+| `components/layout/Sidebar.tsx` | wide-screen nav and folder list; a drawer below 1024 px |
+| `components/layout/BottomNav.tsx` | phone tab bar |
+| `components/ui/ConfirmModal.tsx`, `useModal.ts` | the "are you sure?" dialog and its state |
+| `components/ui/Avatar.tsx`, `EmptyState.tsx`, `Logo.tsx` | small shared pieces |
+| `lib/api.ts` | the only `fetch` to the backend, one method per endpoint |
+| `lib/supabaseClient.ts` | Supabase client, or a no-op fallback when env vars are missing |
+| `lib/formatters.ts` | currency, number and THB conversion helpers |
+| `lib/constants.js` | the 18 metric definitions that drive `MetricsGrid`, chart colours |
+| `types/api.ts`, `types/db.ts` | API response and database row types |
+| `test/queryWrapper.jsx`, `test/renderApp.jsx` | render helpers for Vitest |
 
 ## Styles (`src/styles/`)
 
-Loaded via `@import` chain: `src/App.css` imports everything in order (tokens first, feature overrides last). See [Design System](./04-design-system.md) for the actual tokens.
+`index.css` imports the global files in order: tokens first, breakpoints near the end. The layout and notification components use CSS Modules next to their `.tsx` files instead. See [Design System](./04-design-system.md).
 
 | File | Covers |
 |---|---|
-| `variables.css` | design tokens: fonts, colors, spacing, radii (loaded first) |
-| `base.css` | reset + base element styles |
-| `layout.css` | page shell/grid structure |
-| `sidebar.css` | imports `sidebar-v2.css` and `sidebar-additions.css` (collapsed-state styles) |
-| `sidebar-v2.css`, `sidebar-additions.css` | sidebar-specific rules, split across two files for historical reasons |
-| `header.css` | top bar, ticker tabs, ticker chips |
-| `dashboard.css` | metric cards, verdict badges |
-| `components.css` | shared small components (buttons, avatars, badges) |
-| `modals.css` | modal overlay/card chrome |
-| `auth.css` | login/signup/reset-password screens |
-| `responsive.css` | breakpoints (1280 / 960 / 768 / 480 / 360px) |
-| `new-features.css` | trade button colors and other recent additions — a catch-all for newer styles not yet sorted into the files above |
+| `variables.css` | design tokens: fonts, type scale, colours, spacing, radii |
+| `base.css` | reset and base element styles |
+| `layout.css` | page shell |
+| `header.css` | top bar, ticker chips |
+| `dashboard.css` | metric cards, verdicts |
+| `components.css` | buttons, badges and other small shared styles |
+| `modals.css`, `holding-modal.css` | modal chrome |
+| `auth.css` | sign-in screens |
+| `portfolio.css` | portfolio layout |
+| `responsive.css` | breakpoints |
 
-## Backend (`backend/`)
-
-`api/index.py` is only the Vercel entrypoint; the code lives in the `backend/` package at the repo root (outside `api/`, because Vercel turns every `.py` file in `api/` into its own function).
+## Backend (`backend/`, `api/`)
 
 | File | Purpose |
 |---|---|
-| `backend/main.py` | builds the FastAPI app: CORS, yfinance tz-cache location, and `include_router` for each router |
-| `backend/helpers.py` | `SECTOR_MAP` / `normalise_sector` and `sf` (safe rounded float, filters NaN/inf) |
-| `backend/quant.py` | `_build_quant_model_inputs`: raw inputs for Altman Z, Piotroski F and Beneish M from the last two annual statements |
-| `backend/routers/market.py` | `/api/search/{query}`, `/api/macro` (Fear & Greed gauge, `_calc_rsi`) |
-| `backend/routers/stocks.py` | `/api/data/{ticker}`, `/api/etf-holdings/{ticker}`, `/api/technicals/{ticker}`, `/api/financials/{ticker}`, `/api/valuation/{ticker}` |
-| `backend/routers/portfolio.py` | `/api/dividends`, `/api/bulk_prices`, `/api/bulk_sectors` |
-| `backend/routers/news.py` | `/api/news/{ticker}`, `/api/market-news`, plus `_clean_text` / `_parse_news` |
+| `api/index.py` | Vercel entrypoint: puts the repo root on `sys.path`, re-exports `app` |
+| `backend/main.py` | FastAPI app, CORS, routers |
+| `backend/routers/market.py` | `/api/search`, `/api/macro` |
+| `backend/routers/stocks.py` | `/api/data`, `/api/etf-holdings`, `/api/technicals`, `/api/financials`, `/api/valuation` |
+| `backend/routers/portfolio.py` | `/api/dividends`, `/api/bulk_prices`, `/api/bulk_sectors`, `/api/earnings` |
+| `backend/routers/news.py` | `/api/news`, `/api/market-news` |
+| `backend/cache.py` | CDN cache headers and in-memory TTL cache |
+| `backend/models.py` | Pydantic response models |
+| `backend/validation.py` | ticker and query validation |
+| `backend/quant.py` | raw statement inputs for the quant models |
+| `backend/helpers.py` | `sf` (safe float) and sector name normalisation |
 
-See [API Reference](./06-api-reference.md) for what each endpoint returns.
-
-## Root-level files
+## Root
 
 | File | Purpose |
 |---|---|
-| `supabase/migrations/` | the database schema as ordered SQL migrations: tables, RLS policies, triggers, indexes. The source of truth for the schema (see [Database Schema](./03-database-schema.md)). Replaces the old root-level `local.sql`. |
-| `supabase/tests/database/` | pgTAP tests for RLS, run with `supabase test db` locally and by `.github/workflows/db-tests.yml` in CI |
-| `supabase/config.jsonc` | Supabase CLI config for the local stack (`supabase start`) |
-| `scripts/seed_demo.py` | creates or resets the demo login and sample investors with the service-role key (see README, "Demo account") |
-| `.github/workflows/reset-demo.yml` | nightly run of `seed_demo.py` to undo visitors' changes |
-| `vercel.json` | routing config, see [Architecture](./01-architecture.md) |
-| `requirements.txt` | Python dependencies |
-| `package.json` | Node dependencies + npm scripts |
+| `index.html` | Vite entry, loads `src/app/main.tsx` |
+| `package.json` | npm scripts, dependencies and the Prettier config |
+| `vite.config.js`, `tsconfig.json`, `eslint.config.js` | build, TypeScript and lint config |
+| `playwright.config.ts` | e2e config (builds the app, serves it, runs `e2e/`) |
+| `vercel.json` | framework pin (`vite`) and rewrites |
+| `requirements.txt`, `requirements-dev.txt` | Python runtime and dev dependencies (Vercel installs `requirements.txt`) |
+| `pytest.ini`, `ruff.toml` | Python test and format config |
+| `.github/workflows/` | `ci.yml` (every PR), `db-tests.yml` (database changes), `reset-demo.yml` (nightly demo reset) |

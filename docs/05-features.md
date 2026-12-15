@@ -1,58 +1,98 @@
 # Features
 
-Screen-by-screen detail on how each part of the app actually works. For a user-facing version of this, see the [README](../README.md); this page goes one layer deeper into the *why* and *how*.
+What each screen does and how it works underneath. File names are relative to `src/features/`. The formulas behind every score are in [Scoring and Quant Models](./11-scoring-and-quant-models.md).
 
-## Market View
+## Accounts
 
-The research screen. State lives in `useFolders` (which folder/ticker is active) and `useStockData` (fetched chart/metrics/description for the active ticker).
+- **Try the demo:** a button on the sign-in page logs in as a shared demo user with sample watchlists, portfolios and people to follow. It needs no sign-up, and the data resets every night. It only shows when `VITE_DEMO_EMAIL` and `VITE_DEMO_PASSWORD` are set.
+- **Sign-up is invite-only:** register with a name, username, email, password and an invite code from the owner, then confirm the email. A Supabase auth hook checks the code server-side (see [Development → Invite codes](./08-development.md#invite-codes)). Usernames are checked for availability as you type.
+- **Password reset** (`auth/AuthPage.jsx`, `auth/SetNewPasswordPage.jsx`, `auth/useAuth.js`):
+  1. **Forgot password?** sends a reset email through Supabase. **Resend** unlocks after 60 seconds.
+  2. The emailed link opens a *recovery session*. `useAuth` catches the `PASSWORD_RECOVERY` event, and `App.tsx` shows the set-new-password screen instead of the dashboard. Without that check, a recovery session looks like a normal sign-in and the user could never set a new password.
 
-**Key Metrics** (`MetricsGrid.tsx`) — 18 metrics total, defined in `constants.js`, each tagged with a `category` (Financial Health / Profitability / Valuation / Growth / Ownership & Sentiment) and 5 of them flagged `primary`. The UI defaults to a "Key" pill showing the 5 primary metrics; clicking any other category pill swaps the visible set to that category only. This replaced an earlier "show 5, expand to see all 18 stacked" design — the pill approach keeps only one small group on screen at a time instead of ever showing all 18 at once.
+## Market (`/stock/:ticker`)
 
-**Scoring — two cards, one source of truth.** `MetricsSummaryCard` and `RuleBasedAssessmentCard` both display a score and verdict for the same 5 core metrics (war chest ratio, FCF, gross margin, forward P/E, revenue YoY). They used to run two *independent* scoring formulas and could disagree on the same ticker — this was a real bug, fixed by making `metricsSummary.js`'s `generateMetricsSummary()` the single canonical source; `RuleBasedAssessmentCard` now calls it directly for its score/verdict/color, and only adds its own narrative "sweep" bullet points and Bear/Bull probability text on top.
+`market/MarketPage.tsx`, with watchlists from `market/useFolders.ts` and data from `market/useStockData.ts`.
 
-**Technical Trigger** (`TechnicalSignalCard.tsx`) — a separate, purely technical (not fundamental) signal: `evaluateBuySignal(ticker)` returns `true` only if all three hold:
-1. 14-day RSI (Wilder-smoothed) crossed from below 30 to above 30 within the last 3 trading days
-2. current price is above the 50-day SMA
-3. today's volume is at least 110% of the trailing 20-day average
+- **Watchlists:**
+  - Folders of tickers, managed from the sidebar (create, rename, delete).
+  - The active folder's tickers show as chips in the header.
+  - The ticker search adds a symbol to the active folder and opens it.
+- **Price row and chart:** price, day change, sector tags, a **Price alert** button, and a 1W / 1M / 6M / 1Y chart.
+- **Key Metrics** (`market/MetricsGrid.tsx`):
+  - 18 metrics defined in `lib/constants.js`, grouped into Financial Health, Profitability, Valuation, Growth, and Ownership & Sentiment.
+  - The **Key** pill shows the 5 headline metrics.
+  - Each tile has an **i** button that explains the metric and its scale.
+- **Score cards:**
+  - The Metrics Summary (0–100 score and verdict) and the Quantitative Assessment read the same `generateMetricsSummary()`, so they can't disagree.
+  - The Quantitative Assessment adds a narrative sweep and Bull/Bear text on top.
+- **Technical Trigger** (`market/TechnicalSignalCard.tsx`): RSI recovery above 30, price above the 50-day average, and a volume spike. Each condition has its own explanation.
+- **Adoption Reality Check and Terminal Red Flag** (`market/AdoptionRedFlagCards.tsx`) show only when their rule applies.
+- **Quant Models** (`market/QuantModelsCards.tsx`):
+  - Altman Z, Piotroski F (with all 9 tests listed) and Beneish M.
+  - They stay separate from the 0–100 score, because they're categorical models with fixed academic coefficients.
+  - A card is hidden when Yahoo lacks a line item it needs.
+- **ETFs:** the metrics and quant cards are replaced by the fund's top holdings and an ETF profile.
+- **News and profile:** ticker news (`market/StockNewsFeed.tsx`) and a collapsible company description.
 
-Backed by `GET /api/technicals/{ticker}` (50 days of close/volume) and computed client-side in `assessmentEngine.js`. Each of the 3 criteria has its own info tooltip explaining what it measures and what counts as good/bad.
+## Portfolio (`/portfolio`)
 
-**Adoption Reality Check / Terminal Red Flag Sweep** (`AdoptionRedFlagCards.tsx`) — two independent rule-based checks (revenue growth vs R&D spend; cash runway vs FCF burn), rendered side-by-side via `AssessmentModulesAB` with `align-items: stretch` so both cards match height regardless of text length. Either, both, or neither can trigger depending on the ticker.
+`portfolio/PortfolioPage.tsx` and `portfolio/usePortfolio.ts`.
 
-**Fear & Greed gauge** (`FearGreedBanner.tsx`) — a simplified two-factor sentiment index using VOO (S&P 500 ETF) as a market proxy: 60% weight on deviation from the 200-day moving average, 40% weight on 14-day RSI. This is *not* CNN's actual Fear & Greed Index (which uses 7 factors including VIX, put/call ratio, junk bond spreads) — it's a lightweight approximation with the same 0–100 scale and similar labels. The backend computes one authoritative `label` (Extreme Fear → Extreme Greed, plus Neutral-Bullish/Neutral-Bearish for the middle band) and the frontend displays that same label everywhere in the widget — this used to be computed twice (once server-side with override logic, once client-side from raw score buckets) and could show two different zone labels in the same widget; fixed by removing the duplicate client-side computation.
+- **Multiple portfolios:**
+  - Each is a folder in the sidebar.
+  - A watchlist can be imported as a new portfolio; its tickers start at zero shares.
+- **Holdings:**
+  - **+ Add Holding** opens `portfolio/HoldingModal.tsx`: ticker search, shares and average cost.
+  - Each holding is a row you tap to expand: shares, average cost, live price, P&L %, plus **Trade**, **Edit** and **Remove**.
+  - **Trade** (`portfolio/TradeModal.tsx`) has a buy/sell toggle. Buying recalculates the weighted average cost; selling keeps it.
+- **Totals and charts:**
+  - Total balance and P&L.
+  - An allocation donut.
+  - A simulated growth chart (1D–1Y) from cost basis to current value. It's illustrative, not real history.
+  - A dividend income chart from `/api/dividends`, by month or by stock.
+- **Currency:** a USD/THB toggle with a live exchange rate.
+- **Privacy:** each portfolio is public or private, set from the Network tab. Only public portfolios appear to followers.
 
-## Portfolio View
+## Network (`/network`, `/u/:username`)
 
-State lives in `usePortfolio`. Each portfolio folder holds tickers with `amount` (shares) and `buy_price`.
+`network/NetworkPage.tsx` and `network/useSocial.ts`.
 
-**Your Assets** — each holding is a click-to-expand row. Collapsed: ticker, current value, P&L. Expanded: shares, avg cost, live price, P&L%, and three actions — **Trade** (opens `TradeModal`, which has an internal buy/sell toggle — there used to be separate Buy/Sell buttons, but the `side` argument was never actually wired into the modal, so they were functionally identical; consolidated into one button), **Edit**, **Remove**. This replaced an actual `<table>` with a 560px `min-width` inside a horizontally-scrolling wrapper — a genuine mobile usability bug, not just a style preference.
+- **Profile card:**
+  - Avatar, name, username, **Edit Profile**, and four stats: Following, Followers, Portfolios, Public.
+  - Tapping a stat opens that list. The Portfolios list also holds the public/private toggles.
+- **Finding people:** the header search (`network/InvestorSearchBar.tsx`) filters the already-loaded profiles and sends follow requests. Incoming requests are accepted or declined at the top of the page.
+- **Feed** (`network/NetworkFeed.tsx`):
+  - Buys, sells and new portfolios from people you follow.
+  - Each item shows the trade price and the live price with live P&L.
+  - Filters: All, Buys, Sells.
+- **Friend portfolios:** opening someone you follow shows their public portfolio at `/u/:username` (`network/UserPortfolioPage.tsx`), with the same charts as your own. The link can be shared and survives a reload.
 
-**Currency conversion** — USD/THB toggle, live exchange rate fetched and cached, applied to every displayed number via a shared `fmt()` helper.
+## News (`/news`)
 
-**Charts** — allocation pie chart (current holdings, live-priced), a simulated growth chart (cost basis vs current value over a selectable range), and a dividend income chart (calls `GET /api/dividends`).
+- `news/NewsPage.tsx` ranks market news from `/api/market-news` into three groups:
+  - trusted wire services,
+  - analyst and opinion outlets,
+  - everything else.
+- The backend strips the HTML that Yahoo embeds in titles and summaries.
+- **Fear & Greed** (`news/FearGreedBanner.tsx`): a two-factor gauge on VOO. The backend computes the single label, and the widget shows it everywhere.
 
-## Network View
+## Notifications
 
-One merged tab — this used to be two separate tabs ("Network" for the activity feed, "Profile" for follow lists + settings), combined into one page (`SocialView.tsx`) because they were really the same feature split across two clicks.
+The bell in the header (`notifications/NotificationBell.tsx`) shows:
 
-**Profile header** — avatar, name, username, Edit Profile button, and 4 stats. Following/Followers/Portfolios are all click-to-reveal — clicking any of them opens a `ListModal` with that specific list, rather than showing all three lists inline at all times (which was the original, much longer layout). Portfolios opens the same privacy-toggle UI that used to be its own always-visible card.
+- follow requests and acceptances,
+- trades by people you follow, in their public portfolios,
+- triggered price alerts,
+- upcoming earnings for tickers you watch or hold.
 
-**Investor search** moved from an inline card into the top header bar (`InvestorSearchBar.tsx`), in the same visual slot the ticker search occupies on Market View — searches the already-loaded `profiles` list client-side (no debounce needed, unlike ticker search which hits the backend).
+Database triggers create notifications, so a browser can't fake one. The settings panel mutes types, and muted types are never created. See [Database Schema](./03-database-schema.md#notifications).
 
-**Feed** (`NetworkFeed.tsx`) — shows recent buy/sell activity from people you follow. Each item shows the price the trade happened at (top-right, labeled "bought at"/"sold at") and the live price + live P&L (next to each other, in the detail row) — these two used to be swapped (live price was top-right, trade price wasn't shown at all), fixed so users can actually compare entry price against current price.
+- **Price alerts** (`notifications/PriceAlerts.tsx`): "tell me when TICKER goes above/below PRICE". Open alerts are checked against live prices every 5 minutes while the app is open, and each fires once.
+- **Earnings reminders** (`notifications/useEarningsReminders.ts`): every 6 hours while the app is open, upcoming earnings dates from `/api/earnings` create a reminder when a report is within 7 days. Each report reminds only once.
 
-## Authentication
+## Layout and navigation
 
-`AuthPage.jsx` handles sign in, sign up (with email confirmation), and the full password-reset flow:
-
-1. "Forgot password?" on the login form → email input → `onResetPassword` (Supabase `resetPasswordForEmail`)
-2. Confirmation screen with a 60-second countdown before "Resend" is enabled
-3. User clicks the emailed link → Supabase establishes a **recovery session** and fires a `PASSWORD_RECOVERY` auth event
-4. `useAuth.js` listens for that event and flips a `passwordRecovery` flag; `App.tsx` checks this flag *before* rendering the normal dashboard and shows `SetNewPasswordPage.jsx` instead — this step is easy to miss (a recovery session looks like a normal logged-in session otherwise) and was specifically implemented to close that gap
-5. New password + confirm, submit, success screen, back to normal sign-in
-
-## News Feed
-
-`GlobalIntelligence.tsx` shows market-wide news ranked into three tiers (major wire services → analyst/opinion outlets → everything else), backed by `GET /api/market-news`. `StockNewsFeed.tsx` (embedded in Market View) shows ticker-specific news via `GET /api/news/{ticker}`.
-
-Both rely on the backend's `_clean_text()` helper to strip HTML tags/entities from Yahoo's raw news payload before it reaches the frontend — Yahoo's feed embeds real HTML in titles/summaries, and without stripping it the tags render as literal visible text on screen.
+- **Wide screens:** a sidebar with the four tabs and the folder list. It collapses to icons, and the choice is remembered.
+- **Below 1024 px:** a bottom tab bar, with the folder list in a drawer opened from the header.
+- **Navigation:** the tab, ticker and viewed profile are in the URL, so browser back/forward and shared links work. See [Architecture → URLs](./01-architecture.md#urls).
