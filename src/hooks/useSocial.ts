@@ -1,19 +1,20 @@
 import { useEffect, useState } from 'react'
+import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabaseClient'
+import type { FollowRequest, Holding, PortfolioFolder, Profile } from '../types/db'
 
-export function useSocial(session) {
-  const [profiles, setProfiles] = useState([])
-  const [requests, setRequests] = useState([])
-  const [sentRequests, setSentRequests] = useState([])
-  const [feed, setFeed] = useState([]) // public portfolio_folders
-  const [feedHoldings, setFeedHoldings] = useState([]) // holdings for those folders
-  const [profile, setProfile] = useState(null)
-  const [followedUsers, setFollowedUsers] = useState([])
-  const [followers, setFollowers] = useState([])
+export function useSocial(session: Session | null) {
+  const [profiles, setProfiles] = useState<Profile[]>([])
+  const [requests, setRequests] = useState<FollowRequest[]>([])
+  const [sentRequests, setSentRequests] = useState<FollowRequest[]>([])
+  const [feed, setFeed] = useState<PortfolioFolder[]>([]) // public portfolio_folders
+  const [feedHoldings, setFeedHoldings] = useState<Holding[]>([]) // holdings for those folders
+  const [profile, setProfile] = useState<Profile | null>(null)
+  const [followedUsers, setFollowedUsers] = useState<Profile[]>([])
+  const [followers, setFollowers] = useState<Profile[]>([])
 
   const load = async () => {
     if (!session) return
-
     const [
       { data: users },
       { data: reqs },
@@ -114,11 +115,11 @@ export function useSocial(session) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session])
 
-  const sendFollowRequest = async (targetId) => {
+  const sendFollowRequest = async (targetId: string) => {
     const { data } = await supabase
       .from('follow_requests')
       .insert({
-        requester_user_id: session.user.id,
+        requester_user_id: session!.user.id,
         target_user_id: targetId,
         status: 'pending',
       })
@@ -127,20 +128,20 @@ export function useSocial(session) {
     if (data) setSentRequests((prev) => [...prev, data])
   }
 
-  const unfollow = async (targetId) => {
+  const unfollow = async (targetId: string) => {
     await supabase
       .from('follow_requests')
       .delete()
-      .eq('requester_user_id', session.user.id)
+      .eq('requester_user_id', session!.user.id)
       .eq('target_user_id', targetId)
     setFollowedUsers((prev) => prev.filter((u) => u.id !== targetId))
     const removedFolderIds = feed.filter((f) => f.user_id === targetId).map((f) => f.id)
     setFeed((prev) => prev.filter((f) => f.user_id !== targetId))
-    setFeedHoldings((prev) => prev.filter((h) => !removedFolderIds.includes(h.folder_id)))
+    setFeedHoldings((prev) => prev.filter((h) => !removedFolderIds.includes(h.folder_id as number)))
     setSentRequests((prev) => prev.filter((r) => r.target_user_id !== targetId))
   }
 
-  const respondToRequest = async (id, status) => {
+  const respondToRequest = async (id: number, status: 'accepted' | 'rejected') => {
     await supabase.from('follow_requests').update({ status }).eq('id', id)
     setRequests((prev) => prev.filter((r) => r.id !== id))
     if (status === 'accepted') {
@@ -156,11 +157,11 @@ export function useSocial(session) {
     }
   }
 
-  const updateProfile = async (payload) => {
+  const updateProfile = async (payload: Partial<Profile>) => {
     const { data, error } = await supabase
       .from('profiles')
       .update(payload)
-      .eq('id', session.user.id)
+      .eq('id', session!.user.id)
       .select()
       .single()
 
@@ -177,13 +178,13 @@ export function useSocial(session) {
     return data
   }
 
-  const getSentRequestStatus = (targetUserId) => {
+  const getSentRequestStatus = (targetUserId: string) => {
     if (followedUsers.some((u) => u.id === targetUserId)) return 'accepted'
     const req = sentRequests.find((r) => r.target_user_id === targetUserId)
     return req?.status || null
   }
 
-  const filteredProfiles = (searchTerm) =>
+  const filteredProfiles = (searchTerm?: string) =>
     profiles.filter((p) => {
       const q = (searchTerm || '').toLowerCase()
       return p.username?.toLowerCase().includes(q) || p.name?.toLowerCase().includes(q)
