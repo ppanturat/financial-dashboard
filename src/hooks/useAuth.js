@@ -114,18 +114,14 @@ export function useAuth() {
 
   const signUp = async (email, password, name, username, inviteCode) => {
     try {
-      // check username uniqueness first
-      const { data: existing, error: checkError } = await supabase
-        .from('profiles')
-        .select('id')
-        .eq('username', username.toLowerCase().trim())
-        .maybeSingle()
+      // friendly early check. Visitors can't read profiles, so this asks a
+      // database function that only answers yes/no. If the check itself fails,
+      // carry on: the unique index on profiles still blocks a taken username.
+      const { data: available } = await supabase.rpc('is_username_available', {
+        p_username: username.toLowerCase().trim(),
+      })
 
-      if (checkError && checkError.message !== 'Supabase is not configured.') {
-        return { data: null, error: { message: 'Could not verify username. Please try again.' } }
-      }
-
-      if (existing) {
+      if (available === false) {
         return {
           data: null,
           error: { message: 'Username @' + username + ' is already taken. Please choose another.' },

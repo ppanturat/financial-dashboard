@@ -61,7 +61,7 @@ function noopClient() {
     }),
   }
 
-  return { auth, from: queryBuilder, storage }
+  return { auth, from: queryBuilder, storage, rpc: noData }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
