@@ -1,6 +1,21 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabaseClient'
 
+// true = free, false = taken, null = couldn't check (treat as unknown).
+// Visitors can't read profiles, so this asks a database function that only
+// answers yes/no. The unique index on profiles is still the real guard.
+export async function isUsernameAvailable(username) {
+  try {
+    const { data, error } = await supabase.rpc('is_username_available', {
+      p_username: username.toLowerCase().trim(),
+    })
+    if (error || typeof data !== 'boolean') return null
+    return data
+  } catch {
+    return null
+  }
+}
+
 // upserts a row in `profiles` for a newly signed-in user; never throws, runs in the background
 async function ensureProfile(user) {
   if (!user) return
@@ -114,14 +129,8 @@ export function useAuth() {
 
   const signUp = async (email, password, name, username, inviteCode) => {
     try {
-      // friendly early check. Visitors can't read profiles, so this asks a
-      // database function that only answers yes/no. If the check itself fails,
-      // carry on: the unique index on profiles still blocks a taken username.
-      const { data: available } = await supabase.rpc('is_username_available', {
-        p_username: username.toLowerCase().trim(),
-      })
-
-      if (available === false) {
+      // friendly early check; if it can't run, carry on (the DB still blocks duplicates)
+      if ((await isUsernameAvailable(username)) === false) {
         return {
           data: null,
           error: { message: 'Username @' + username + ' is already taken. Please choose another.' },

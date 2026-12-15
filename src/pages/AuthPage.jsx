@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { isUsernameAvailable } from '../hooks/useAuth'
 
 const inputStyle = {
   display: 'block',
@@ -15,14 +16,20 @@ const inputStyle = {
   transition: 'border-color .15s',
 }
 
-function Field({ error, children }) {
+function Field({ error, hint, children }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
       {children}
-      {error && (
+      {error ? (
         <span style={{ fontSize: 12, color: '#ef4444', fontWeight: 500, paddingLeft: 2 }}>
           {error}
         </span>
+      ) : (
+        hint && (
+          <span style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 500, paddingLeft: 2 }}>
+            {hint}
+          </span>
+        )
       )}
     </div>
   )
@@ -157,6 +164,31 @@ export function AuthPage({ onSignIn, onSignUp, onResetPassword }) {
   const [loading, setLoading] = useState(false)
   const [sentEmail, setSentEmail] = useState('')
 
+  // live "username taken" check while typing, debounced so it doesn't fire on
+  // every keystroke. Result is keyed by the username it was checked for, so a
+  // slow answer for an older value never shows against the current one.
+  const [usernameCheck, setUsernameCheck] = useState({ name: '', available: null })
+  const trimmedUsername = regUsername.trim()
+  const usernameLive =
+    view === 'register' && trimmedUsername.length >= 3 && usernameCheck.name === trimmedUsername
+      ? usernameCheck.available
+      : null
+  useEffect(() => {
+    if (view !== 'register' || trimmedUsername.length < 3) return
+    let cancelled = false
+    const id = setTimeout(async () => {
+      const available = await isUsernameAvailable(trimmedUsername)
+      if (!cancelled) setUsernameCheck({ name: trimmedUsername, available })
+    }, 350)
+    return () => {
+      cancelled = true
+      clearTimeout(id)
+    }
+  }, [view, trimmedUsername])
+  const usernameError =
+    regErrors.username ||
+    (usernameLive === false ? `@${trimmedUsername} is already taken` : undefined)
+
   useEffect(() => {
     if (resendIn <= 0) return
     const id = setInterval(() => setResendIn((s) => s - 1), 1000)
@@ -234,6 +266,7 @@ export function AuthPage({ onSignIn, onSignUp, onResetPassword }) {
     else if (regUsername.length < 3) errs.username = 'Username must be at least 3 characters'
     else if (!/^[a-z0-9_]+$/.test(regUsername))
       errs.username = 'Only lowercase letters, numbers and underscores'
+    else if (usernameLive === false) errs.username = `@${trimmedUsername} is already taken`
     if (!regEmail.trim()) errs.email = 'Email is required'
     if (!regPassword) errs.password = 'Password is required'
     else if (regPassword.length < 6) errs.password = 'Password must be at least 6 characters'
@@ -571,7 +604,10 @@ export function AuthPage({ onSignIn, onSignUp, onResetPassword }) {
               />
             </Field>
 
-            <Field error={regErrors.username}>
+            <Field
+              error={usernameError}
+              hint={usernameLive === true ? `@${trimmedUsername} is available` : undefined}
+            >
               <div style={{ position: 'relative' }}>
                 <span
                   style={{
@@ -591,19 +627,19 @@ export function AuthPage({ onSignIn, onSignUp, onResetPassword }) {
                   placeholder="username"
                   autoComplete="username"
                   value={regUsername}
-                  onChange={(e) =>
+                  onChange={(e) => {
                     setRegUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))
-                  }
+                    if (regErrors.username)
+                      setRegErrors((prev) => ({ ...prev, username: undefined }))
+                  }}
                   style={{
                     ...inputStyle,
                     paddingLeft: 30,
-                    borderColor: regErrors.username ? '#fca5a5' : undefined,
+                    borderColor: usernameError ? '#fca5a5' : undefined,
                   }}
                   onFocus={(e) => (e.target.style.borderColor = 'var(--accent)')}
                   onBlur={(e) =>
-                    (e.target.style.borderColor = regErrors.username
-                      ? '#fca5a5'
-                      : 'var(--border-md)')
+                    (e.target.style.borderColor = usernameError ? '#fca5a5' : 'var(--border-md)')
                   }
                 />
               </div>
