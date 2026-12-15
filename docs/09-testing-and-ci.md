@@ -50,7 +50,7 @@ npx playwright install chromium   # once
 npm run e2e
 ```
 
-- `playwright.config.ts` builds the app against a fake Supabase URL, serves it with `vite preview`, and runs `e2e/*.e2e.ts` on a desktop and a Pixel 7 viewport.
+- `e2e/playwright.config.ts` builds the app against a fake Supabase URL, serves it with `vite preview`, and runs `e2e/*.e2e.ts` on a desktop and a Pixel 7 viewport.
 - `e2e/fakeBackend.ts` answers Supabase and `/api` requests at the network layer, reusing the backend snapshots. No keys or accounts are needed.
 - A test fails on any uncaught error or console error.
 - `npm run screenshots` uses the same fake backend with richer sample data to regenerate `docs/screenshots/`. It is skipped in the normal run.

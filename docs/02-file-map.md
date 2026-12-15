@@ -168,13 +168,22 @@ The formulas are explained in [Scoring and Quant Models](./11-scoring-and-quant-
 
 ## Root
 
-| File | Purpose |
-|---|---|
-| `index.html` | Vite entry, loads `src/app/main.tsx` |
-| `package.json` | npm scripts, dependencies and the Prettier config |
-| `vite.config.js`, `tsconfig.json`, `eslint.config.js` | build, TypeScript and lint config |
-| `playwright.config.ts` | e2e config (builds the app, serves it, runs `e2e/`) |
-| `vercel.json` | framework pin (`vite`) and rewrites |
-| `requirements.txt`, `requirements-dev.txt` | Python runtime and dev dependencies (Vercel installs `requirements.txt`) |
-| `pytest.ini`, `ruff.toml` | Python test and format config |
+Only files that a tool requires at the repo root live here. Everything else sits in a folder.
+
+| File | Purpose | Why it must be at the root |
+|---|---|---|
+| `index.html` | Vite entry, loads `src/app/main.tsx` | Vite serves and builds from the folder that holds it |
+| `package.json`, `package-lock.json` | npm scripts, dependencies, Node version (`engines`) and the Prettier config | npm, CI and Vercel read them from the root |
+| `vite.config.js` | Vite + Vitest config | Vite and Vitest look for it in the project root |
+| `tsconfig.json` | TypeScript config | `tsc`, Vite and editors look for it in the root |
+| `eslint.config.js` | ESLint config | ESLint looks for it from the folder it runs in |
+| `vercel.json` | framework pin (`vite`) and rewrites | Vercel reads it from the root |
+| `requirements.txt` | Python runtime dependencies | Vercel installs it for `api/index.py` |
+| `requirements-dev.txt` | dev tools (pytest, ruff, httpx) on top of `requirements.txt` | kept next to `requirements.txt`, which it includes |
+| `ruff.toml` | Python format config | the Python code sits in four folders (`api/`, `backend/`, `scripts/`, `tests/`), so one root config covers them all. A `pyproject.toml` is avoided on purpose: Vercel would read it as the dependency list instead of `requirements.txt` |
+| `.gitignore`, `.prettierignore` | ignore lists | Git and Prettier read them from the root |
+| `README.md`, `LICENSE` | project overview and licence | GitHub shows them from the root |
+
+The e2e config lives in `e2e/playwright.config.ts` (run it with `npm run e2e`). pytest needs no config file: run `pytest` from the root and it finds `tests/`.
+
 | `.github/workflows/` | `ci.yml` (every PR), `db-tests.yml` (database changes), `reset-demo.yml` (nightly demo reset) |

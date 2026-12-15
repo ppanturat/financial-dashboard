@@ -4,7 +4,7 @@ Run the app locally, change the database, and manage invite codes and the demo a
 
 ## Prerequisites
 
-- Node.js 22 (`.nvmrc`)
+- Node.js 22 (pinned in `package.json` under `engines`)
 - Python 3.12
 - A Supabase project, or the local Supabase stack (Docker + the [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started))
 
