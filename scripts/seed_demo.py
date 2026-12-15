@@ -158,6 +158,13 @@ class Supabase:
         prefer = "return=representation" if returning else "return=minimal"
         return self.request("POST", f"/rest/v1/{table}", rows, {"Prefer": prefer})
 
+    def has_table(self, table) -> bool:
+        try:
+            self.request("GET", f"/rest/v1/{table}?limit=0")
+        except SystemExit:
+            return False
+        return True
+
     def delete_where_in(self, table, column, values):
         ids = ",".join(values)
         self.request("DELETE", f"/rest/v1/{table}?{column}=in.({ids})")
@@ -260,6 +267,35 @@ def seed(sb: Supabase, demo_email: str, demo_password: str) -> dict:
         ],
         returning=False,
     )
+
+    # The follows above go in after the holdings, so the database made no
+    # "friend bought" notifications. Give the demo's bell the last week's trades
+    # of the people it follows, dated when they happened. Skipped until the
+    # notifications migration is applied.
+    if sb.has_table("notifications"):
+        followed = {b for a, b, status in FOLLOWS if a == "demo" and status == "accepted"}
+        rows = [
+            {
+                "user_id": ids["demo"],
+                "actor_id": ids[key],
+                "type": "friend_trade",
+                "data": {
+                    "ticker": ticker,
+                    "action": "buy",
+                    "shares": shares,
+                    "price": price,
+                    "portfolio_name": name,
+                },
+                "created_at": (now - timedelta(days=days)).isoformat(),
+            }
+            for key in sorted(followed)
+            for name, (is_public, holdings) in PORTFOLIOS.get(key, {}).items()
+            if is_public
+            for ticker, shares, price, days in holdings
+            if days <= 7
+        ]
+        if rows:
+            sb.insert("notifications", rows, returning=False)
     return ids
 
 
