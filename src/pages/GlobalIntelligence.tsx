@@ -31,10 +31,25 @@ function getSourceTier(source: string) {
 
 function getSourceBadge(source: string) {
   if (TIER1.has(source))
-    return { label: 'Trusted', color: '#1d4ed8', bg: '#eff6ff', border: '#bfdbfe' }
+    return {
+      label: 'Trusted',
+      color: 'var(--blue-strong)',
+      bg: 'var(--blue-bg)',
+      border: 'var(--blue-border)',
+    }
   if (TIER2.has(source))
-    return { label: 'Opinion', color: '#7c3aed', bg: '#f5f3ff', border: '#ddd6fe' }
-  return { label: 'Other', color: '#6b7280', bg: '#f9fafb', border: '#e5e7eb' }
+    return {
+      label: 'Opinion',
+      color: 'var(--purple)',
+      bg: 'var(--purple-bg)',
+      border: 'var(--purple-border)',
+    }
+  return {
+    label: 'Other',
+    color: 'var(--gray)',
+    bg: 'var(--gray-bg)',
+    border: 'var(--gray-border)',
+  }
 }
 
 function resolveSource(source: string | null | undefined, url: string | null | undefined) {
@@ -89,7 +104,7 @@ function SourceBadge({ source }: { source: string }) {
           fontWeight: 700,
           textTransform: 'uppercase',
           letterSpacing: '0.07em',
-          color: badge.color === '#1d4ed8' ? badge.color : '#6b7280',
+          color: badge.color === 'var(--blue-strong)' ? badge.color : 'var(--gray)',
           background: badge.bg,
           border: `1px solid ${badge.border}`,
           borderRadius: 4,
@@ -146,8 +161,8 @@ function NewsCard({ item }: { item: NewsItem }) {
     <article
       style={{
         background: 'var(--surface)',
-        border: `1px solid ${tier === 1 ? '#bfdbfe' : 'var(--border)'}`,
-        borderLeft: tier === 1 ? '3px solid #1d4ed8' : undefined,
+        border: `1px solid ${tier === 1 ? 'var(--blue-border)' : 'var(--border)'}`,
+        borderLeft: tier === 1 ? '3px solid var(--blue-strong)' : undefined,
         borderRadius: 8,
         padding: '13px 15px',
         display: 'flex',
@@ -190,7 +205,7 @@ function NewsCard({ item }: { item: NewsItem }) {
           style={{
             margin: 0,
             fontSize: 'var(--fs-sm)',
-            color: '#6b7280',
+            color: 'var(--gray)',
             lineHeight: 1.6,
             borderLeft: '2px solid var(--border-md)',
             paddingLeft: 9,
@@ -364,11 +379,11 @@ export function GlobalIntelligence() {
         <div
           style={{
             padding: 20,
-            background: '#fef2f2',
-            border: '1px solid #fca5a5',
+            background: 'var(--red-bg)',
+            border: '1px solid var(--red-border-strong)',
             borderRadius: 8,
             fontSize: 'var(--fs-md)',
-            color: '#dc2626',
+            color: 'var(--red)',
             textAlign: 'center',
           }}
         >
@@ -382,13 +397,13 @@ export function GlobalIntelligence() {
             title="Market Headlines"
             subtitle="Reuters · AP · Bloomberg · WSJ · Financial Times"
             items={tier1}
-            accent="#1d4ed8"
+            accent="var(--blue-strong)"
           />
           <NewsSection
             title="Analyst & Opinion"
             subtitle="CNBC · MarketWatch · Barron's · Motley Fool · Seeking Alpha"
             items={tier2}
-            accent="#7c3aed"
+            accent="var(--purple)"
           />
           <NewsSection
             title="Other Sources"

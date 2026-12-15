@@ -239,7 +239,7 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.05);
+  background: var(--shade-5);
   border: 1px solid var(--border-md);
   font-size: var(--fs-md);
   font-weight: 700;
@@ -253,7 +253,7 @@
   transition: background 0.12s;
 }
 .metric-info-btn:hover {
-  background: rgba(0, 0, 0, 0.1);
+  background: var(--shade-10);
   color: var(--text);
 }
 
@@ -287,7 +287,7 @@
      just the pre-JS/no-JS fallback. */
   transform: translateX(-50%);
   margin-top: 6px;
-  background: #111;
+  background: var(--tooltip-bg);
   color: #fff;
   border-radius: 8px;
   padding: 12px 14px;
@@ -540,7 +540,7 @@
   }
 }
 .skeleton {
-  background: rgba(0, 0, 0, 0.07);
+  background: var(--shade-7);
   animation: skeleton-pulse 1.5s ease-in-out infinite;
 }
 

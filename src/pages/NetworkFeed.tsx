@@ -5,6 +5,7 @@ import { Avatar } from '../components/Avatar'
 import { Folder, Users } from 'lucide-react'
 import type { Holding, PortfolioFolder, Profile } from '../types/db'
 import type { useSocial } from '../hooks/useSocial'
+import { alpha } from '../lib/theme'
 
 interface TradeItem {
   id: string
@@ -118,8 +119,8 @@ function buildActivityItems(
 // ── Activity Cards ─────────────────────────────────────────────────────────────
 function TradeCard({ item }: { item: TradeItem }) {
   const isBuy = item.action === 'buy'
-  const accent = isBuy ? '#16a34a' : '#dc2626'
-  const bgAccent = isBuy ? '#f0fdf4' : '#fef2f2'
+  const accent = isBuy ? 'var(--green)' : 'var(--red)'
+  const bgAccent = isBuy ? 'var(--green-bg)' : 'var(--red-bg)'
   const isPnlPos = item.pnl >= 0
 
   return (
@@ -163,7 +164,7 @@ function TradeCard({ item }: { item: TradeItem }) {
               borderRadius: 99,
               background: bgAccent,
               color: accent,
-              border: `1px solid ${accent}33`,
+              border: `1px solid ${alpha(accent, '33')}`,
             }}
           >
             {isBuy ? '↑ BOUGHT' : '↓ SOLD'}
@@ -276,7 +277,7 @@ function TradeCard({ item }: { item: TradeItem }) {
                     fontFamily: 'var(--font-body)',
                     fontSize: 'var(--fs-sm)',
                     fontWeight: 700,
-                    color: isPnlPos ? '#16a34a' : '#dc2626',
+                    color: isPnlPos ? 'var(--green)' : 'var(--red)',
                   }}
                 >
                   {isPnlPos ? '+' : ''}

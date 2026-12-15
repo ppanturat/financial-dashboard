@@ -17,6 +17,7 @@ import {
   TriangleAlert,
   Zap,
 } from 'lucide-react'
+import { alpha, themeColor } from '../lib/theme'
 
 function runFundamentalSweep(metrics: Partial<Metrics> | null | undefined = {}) {
   const sweep: { title: string; type: string; text: string }[] = []
@@ -207,7 +208,9 @@ function runFundamentalSweep(metrics: Partial<Metrics> | null | undefined = {}) 
   const summary = generateMetricsSummary(metrics)
   const score = summary?.score ?? 50
   const verdict = summary?.verdict?.label ?? 'Mixed but Stable'
-  const verdictColor = (summary && VERDICT_HEX[summary.verdict.color]) ?? VERDICT_HEX.neutral
+  const verdictColor = themeColor(
+    (summary && VERDICT_HEX[summary.verdict.color]) ?? VERDICT_HEX.neutral,
+  )
 
   let probabilityText
   if (flagCount > 0) {
@@ -547,23 +550,23 @@ function analyseEtf(ticker: string, holdings: EtfHolding[] | null | undefined) {
     const expensePctStr = (expense * 100).toFixed(2)
     if (expense <= 0.0005) {
       expenseRating = 'Ultra-Low'
-      expenseColor = '#16a34a'
+      expenseColor = 'var(--green)'
       expenseNote = `${expensePctStr}% management fee. This marks an industry-leading cost structure that maximizes capital compounding velocity over a 10-to-30 year timeline. By losing virtually nothing to administrative frictional leakage, your capital retains total transactional efficiency and captures the complete un-diluted index risk premium.`
     } else if (expense <= 0.0015) {
       expenseRating = 'Low'
-      expenseColor = '#22c55e'
+      expenseColor = 'var(--green-light)'
       expenseNote = `${expensePctStr}% management fee. Highly competitive cost-to-exposure structure. Long-term fee friction remains entirely negligible, allowing underlying asset appreciation to drive portfolio compounding without notable performance drag.`
     } else if (expense <= 0.004) {
       expenseRating = 'Moderate'
-      expenseColor = '#ca8a04'
+      expenseColor = 'var(--yellow)'
       expenseNote = `${expensePctStr}% management fee. Acceptable threshold for specialized thematic or sector-targeted funds. However, over multi-decade horizons, this structural leakage requires consistent sector outperformance to compensate for the fee headwind against ultra-low-cost broad market wrappers.`
     } else if (expense <= 0.0075) {
       expenseRating = 'High'
-      expenseColor = '#ea580c'
+      expenseColor = 'var(--orange)'
       expenseNote = `${expensePctStr}% management fee. Highly elevated expense drag. You are surrendering approximately ~$${(expense * 10000).toFixed(0)} for every $10,000 invested annually to fund operations. This creates a persistent structural leak that severely undermines long-term compounding efficiency unless the manager generates major structural alpha.`
     } else {
       expenseRating = 'Very High'
-      expenseColor = '#dc2626'
+      expenseColor = 'var(--red)'
       expenseNote = `${expensePctStr}% management fee. Punishing fee architecture that represents a serious structural flag. This intense friction directly cannibalizes real historical equity returns, forcing the underlying assets to severely beat benchmark alternatives simply to break even after fund overhead.`
     }
   }
@@ -571,19 +574,19 @@ function analyseEtf(ticker: string, holdings: EtfHolding[] | null | undefined) {
   let concentrationRating, concentrationColor, concentrationNote
   if (top1Weight > 0.15) {
     concentrationRating = 'Very High'
-    concentrationColor = '#dc2626'
+    concentrationColor = 'var(--red)'
     concentrationNote = `Extreme structural concentration: a single name commands ${(top1Weight * 100).toFixed(1)}% of the entire fund. This builds a systemic vulnerability, binding your portfolio returns directly to single-firm operational flaws, earnings misses, or regulatory/antitrust volatility. A sudden 20% drawdown in this leading component unilaterally moves the entire fund by ~${(top1Weight * 20).toFixed(1)}%, breaking broad economic diversification.`
   } else if (top1Weight > 0.1) {
     concentrationRating = 'High'
-    concentrationColor = '#ea580c'
+    concentrationColor = 'var(--orange)'
     concentrationNote = `Significant single-stock exposure with the top asset anchoring ${(top1Weight * 100).toFixed(1)}% of capital. With the top 10 assets dominating ${(top10Weight * 100).toFixed(0)}% of the total index, this vehicle acts as a concentrated macro proxy for tech-titan momentum rather than providing true structural market insulation.`
   } else if (top10Weight > 0.55) {
     concentrationRating = 'Moderate'
-    concentrationColor = '#ca8a04'
+    concentrationColor = 'var(--yellow)'
     concentrationNote = `Top 10 components control ${(top10Weight * 100).toFixed(0)}% of aggregated assets. Performance is actively dictated by a select cohort of institutional heavyweights, striking a functional balance between concentrated growth themes and baseline structural asset protection.`
   } else {
     concentrationRating = 'Well-Spread'
-    concentrationColor = '#16a34a'
+    concentrationColor = 'var(--green)'
     concentrationNote = `Genuinely diversified architecture. The top 10 components constitute only ${(top10Weight * 100).toFixed(0)}% of total capital allocations. The individual blast radius of corporate operational failures or sector shocks is thoroughly dampened, offering true broad-market macro insulation.`
   }
 
@@ -602,9 +605,9 @@ function analyseEtf(ticker: string, holdings: EtfHolding[] | null | undefined) {
     broad: {
       label: 'Broad Market',
       icon: Globe,
-      color: '#6366f1',
+      color: 'var(--indigo)',
       riskLevel: 'Medium',
-      riskColor: '#ca8a04',
+      riskColor: 'var(--yellow)',
       tagline: 'Tracks the overall market. Returns mirror broad economic growth.',
       volatility: 'Medium',
       interestRateSensitivity: 'Low',
@@ -613,9 +616,9 @@ function analyseEtf(ticker: string, holdings: EtfHolding[] | null | undefined) {
     growth: {
       label: 'Growth / Tech',
       icon: Rocket,
-      color: '#2563eb',
+      color: 'var(--blue)',
       riskLevel: 'High',
-      riskColor: '#dc2626',
+      riskColor: 'var(--red)',
       tagline:
         'Tech & high-growth tilt. High upside, high beta — amplified swings in both directions.',
       volatility: 'High',
@@ -625,9 +628,9 @@ function analyseEtf(ticker: string, holdings: EtfHolding[] | null | undefined) {
     dividend: {
       label: 'Dividend Income',
       icon: Coins,
-      color: '#16a34a',
+      color: 'var(--green)',
       riskLevel: 'Low-Med',
-      riskColor: '#22c55e',
+      riskColor: 'var(--green-light)',
       tagline: 'Selected for dividend consistency. Lower volatility, steady income stream.',
       volatility: 'Low–Medium',
       interestRateSensitivity: 'Medium',
@@ -636,9 +639,9 @@ function analyseEtf(ticker: string, holdings: EtfHolding[] | null | undefined) {
     intl: {
       label: 'International',
       icon: Earth,
-      color: '#0891b2',
+      color: 'var(--cyan)',
       riskLevel: 'Medium',
-      riskColor: '#ca8a04',
+      riskColor: 'var(--yellow)',
       tagline:
         'Non-US exposure. Adds diversification but introduces currency and geopolitical risk.',
       volatility: 'Medium–High',
@@ -648,9 +651,9 @@ function analyseEtf(ticker: string, holdings: EtfHolding[] | null | undefined) {
     bond: {
       label: 'Fixed Income',
       icon: Landmark,
-      color: '#7c3aed',
+      color: 'var(--purple)',
       riskLevel: 'Low',
-      riskColor: '#16a34a',
+      riskColor: 'var(--green)',
       tagline: 'Returns driven by interest rates, not equity markets. Capital preservation focus.',
       volatility: 'Low',
       interestRateSensitivity: 'Very High',
@@ -659,9 +662,9 @@ function analyseEtf(ticker: string, holdings: EtfHolding[] | null | undefined) {
     health: {
       label: 'Healthcare',
       icon: HeartPulse,
-      color: '#059669',
+      color: 'var(--emerald)',
       riskLevel: 'Medium',
-      riskColor: '#ca8a04',
+      riskColor: 'var(--yellow)',
       tagline:
         'Defensive sector. Lower cyclicality but exposed to drug pricing and regulatory risk.',
       volatility: 'Medium',
@@ -671,9 +674,9 @@ function analyseEtf(ticker: string, holdings: EtfHolding[] | null | undefined) {
     finance: {
       label: 'Financials',
       icon: Building2,
-      color: '#1d4ed8',
+      color: 'var(--blue-strong)',
       riskLevel: 'Med-High',
-      riskColor: '#ea580c',
+      riskColor: 'var(--orange)',
       tagline:
         'Tied to credit cycles and rate spreads. Benefits from rising rates, suffers in recessions.',
       volatility: 'Medium–High',
@@ -683,9 +686,9 @@ function analyseEtf(ticker: string, holdings: EtfHolding[] | null | undefined) {
     energy: {
       label: 'Energy',
       icon: Zap,
-      color: '#b45309',
+      color: 'var(--amber)',
       riskLevel: 'High',
-      riskColor: '#dc2626',
+      riskColor: 'var(--red)',
       tagline:
         'Highly cyclical. Returns dominated by oil/gas price swings and global supply dynamics.',
       volatility: 'High',
@@ -782,7 +785,7 @@ function EtfFullWidthMetric({
         display: 'flex',
         flexDirection: 'column',
         gap: 6,
-        background: 'var(--surface-2, rgba(255,255,255,0.02))',
+        background: 'var(--surface-2)',
         border: '1px solid var(--border)',
         borderTop: `3px solid ${borderColor || 'var(--border)'}`,
         borderRadius: 8,
@@ -835,8 +838,11 @@ function RiskSignal({
   detail: string
   severity: string
 }) {
-  const color = severity === 'warn' ? '#ea580c' : '#6366f1'
-  const bg = severity === 'warn' ? '#ea580c14' : '#6366f114'
+  const color = severity === 'warn' ? 'var(--orange)' : 'var(--indigo)'
+  const bg =
+    severity === 'warn'
+      ? 'color-mix(in srgb, var(--orange) 8%, transparent)'
+      : 'color-mix(in srgb, var(--indigo) 8%, transparent)'
   const Icon = severity === 'warn' ? TriangleAlert : Info
   return (
     <div
@@ -845,7 +851,7 @@ function RiskSignal({
         alignItems: 'flex-start',
         gap: 8,
         background: bg,
-        border: `1px solid ${color}33`,
+        border: `1px solid ${alpha(color, '33')}`,
         borderRadius: 6,
         padding: '10px 12px',
       }}
@@ -871,10 +877,30 @@ function RiskSignal({
 
 function AssessmentBadge({ type }: { type: string }) {
   const badgeMap = {
-    Bull: { bg: '#16a34a14', border: '#16a34a33', color: '#16a34a', icon: TrendingUp },
-    Neutral: { bg: '#ca8a0414', border: '#ca8a0433', color: '#ca8a04', icon: Minus },
-    Bear: { bg: '#ea580c14', border: '#ea580c33', color: '#ea580c', icon: TrendingDown },
-    Flag: { bg: '#dc262614', border: '#dc262633', color: '#dc2626', icon: TriangleAlert },
+    Bull: {
+      bg: 'color-mix(in srgb, var(--green) 8%, transparent)',
+      border: 'color-mix(in srgb, var(--green) 20%, transparent)',
+      color: 'var(--green)',
+      icon: TrendingUp,
+    },
+    Neutral: {
+      bg: 'color-mix(in srgb, var(--yellow) 8%, transparent)',
+      border: 'color-mix(in srgb, var(--yellow) 20%, transparent)',
+      color: 'var(--yellow)',
+      icon: Minus,
+    },
+    Bear: {
+      bg: 'color-mix(in srgb, var(--orange) 8%, transparent)',
+      border: 'color-mix(in srgb, var(--orange) 20%, transparent)',
+      color: 'var(--orange)',
+      icon: TrendingDown,
+    },
+    Flag: {
+      bg: 'color-mix(in srgb, var(--red) 8%, transparent)',
+      border: 'color-mix(in srgb, var(--red) 20%, transparent)',
+      color: 'var(--red)',
+      icon: TriangleAlert,
+    },
   }
 
   const style = badgeMap[type as keyof typeof badgeMap]
@@ -910,12 +936,12 @@ function EtfHoldingsBreakdown({ holdings }: { holdings: EtfHolding[] | null | un
   const topHoldings = holdings.slice(0, 10)
   const maxPct = topHoldings[0]?.weight || 1
   const BAR_COLORS = [
-    '#2563eb',
+    'var(--blue)',
     '#3b82f6',
     '#60a5fa',
     '#93c5fd',
-    '#bfdbfe',
-    '#6366f1',
+    'var(--blue-border)',
+    'var(--indigo)',
     '#818cf8',
     '#a5b4fc',
     '#c7d2fe',
@@ -955,7 +981,7 @@ function EtfHoldingsBreakdown({ holdings }: { holdings: EtfHolding[] | null | un
               style={{
                 flex: 1,
                 height: 8,
-                background: 'var(--surface-2, rgba(255,255,255,0.06))',
+                background: 'var(--surface-2)',
                 borderRadius: 4,
                 overflow: 'hidden',
               }}
@@ -1033,7 +1059,7 @@ function EtfAnalysisCard({
       style={{
         background: 'var(--surface)',
         border: '1px solid var(--border)',
-        borderTop: '3px solid #111',
+        borderTop: '3px solid var(--ink)',
         borderRadius: 'var(--r)',
         padding: '24px',
         boxSizing: 'border-box',
@@ -1055,8 +1081,8 @@ function EtfAnalysisCard({
             style={{
               fontSize: 'var(--fs-2xs)',
               fontWeight: 700,
-              color: '#fff',
-              background: '#111',
+              color: 'var(--on-ink)',
+              background: 'var(--ink)',
               padding: '4px 10px',
               borderRadius: 4,
               textTransform: 'uppercase',
@@ -1082,8 +1108,8 @@ function EtfAnalysisCard({
             padding: '6px 14px',
             borderRadius: 24,
             color: meta.color,
-            background: meta.color + '18',
-            border: `1px solid ${meta.color}44`,
+            background: alpha(meta.color, '18'),
+            border: `1px solid ${alpha(meta.color, '44')}`,
           }}
         >
           <meta.icon size={14} aria-hidden="true" /> {meta.label}
@@ -1175,7 +1201,7 @@ function EtfAnalysisCard({
           fontSize: 'var(--fs-md)',
           color: 'var(--text)',
           lineHeight: 1.6,
-          background: 'var(--surface-2, rgba(255,255,255,0.03))',
+          background: 'var(--surface-2)',
           border: '1px solid var(--border)',
           borderRadius: 8,
           padding: '14px 18px',
@@ -1227,7 +1253,7 @@ export function RuleBasedAssessmentCard({
       style={{
         background: 'var(--surface)',
         border: '1px solid var(--border)',
-        borderTop: '3px solid #111',
+        borderTop: '3px solid var(--ink)',
         borderRadius: 'var(--r)',
         padding: '24px',
         boxSizing: 'border-box',
@@ -1277,8 +1303,8 @@ export function RuleBasedAssessmentCard({
               padding: '6px 14px',
               borderRadius: 24,
               color: verdictColor,
-              background: verdictColor + '18',
-              border: `1px solid ${verdictColor}44`,
+              background: alpha(verdictColor, '18'),
+              border: `1px solid ${alpha(verdictColor, '44')}`,
             }}
           >
             {verdict}
@@ -1317,7 +1343,7 @@ export function RuleBasedAssessmentCard({
       {/* ── Bear vs. Bull Probability Check ── */}
       <div
         style={{
-          background: 'var(--surface-2, rgba(255,255,255,0.02))',
+          background: 'var(--surface-2)',
           border: '1px solid var(--border)',
           borderTop: '3px solid var(--muted)',
           borderRadius: 8,
@@ -1360,7 +1386,7 @@ export function RuleBasedAssessmentCard({
           color: 'var(--text)',
         }}
       >
-        <strong style={{ color: '#000' }}>Final Verdict:</strong> {closer}
+        <strong style={{ color: 'var(--ink)' }}>Final Verdict:</strong> {closer}
       </div>
     </div>
   )

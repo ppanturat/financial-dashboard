@@ -3,6 +3,7 @@ import { SearchBar } from './SearchBar'
 import { InvestorSearchBar } from './InvestorSearchBar'
 import { Menu, X } from 'lucide-react'
 import { NAV } from '../lib/nav'
+import { ThemeToggle } from './ThemeToggle'
 import type { ReactNode } from 'react'
 import type { Tab } from '../lib/routes'
 import type { useSocial } from '../hooks/useSocial'
@@ -117,7 +118,10 @@ export function Header({
         !isClean && <SearchBar {...search} />
       )}
 
-      {bell}
+      <div className="header-actions">
+        <ThemeToggle />
+        {bell}
+      </div>
     </header>
   )
 }

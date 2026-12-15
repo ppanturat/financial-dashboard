@@ -18,6 +18,13 @@
 .hamburger {
   display: none;
 }
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
 @media (max-width: 1023px) {
   .hamburger {
     display: flex;
@@ -98,7 +105,7 @@
 .chip-remove {
   background: none;
   border: none;
-  border-left: 1px solid rgba(0, 0, 0, 0.07);
+  border-left: 1px solid var(--shade-7);
   color: var(--faint);
   font-size: var(--fs-2xs);
   padding: 5px 7px;

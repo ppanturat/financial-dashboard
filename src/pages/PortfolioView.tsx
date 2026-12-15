@@ -434,7 +434,7 @@ export function GrowthChart({
   const pnl = currentValue - costBasis
   const pnlPct = costBasis > 0 ? (pnl / costBasis) * 100 : 0
   const isUp = pnl >= 0
-  const lineColor = isUp ? '#16a34a' : '#dc2626'
+  const lineColor = isUp ? 'var(--green)' : 'var(--red)'
   const gradId = isUp ? 'growthGradGreen' : 'growthGradRed'
   const displayedCost = costBasis * rate
   // Postgres numerics can arrive as strings
@@ -609,7 +609,7 @@ export function DividendChart({ holdings, defaultCurrency, thbRate }: DividendCh
   )
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const accentColor = '#d97706'
+  const accentColor = 'var(--amber-2)'
 
   // fetch dividend data whenever the holdings list changes
   useEffect(() => {

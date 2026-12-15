@@ -68,7 +68,12 @@ interface BadgeProps {
   children: ReactNode
 }
 
-function Badge({ color = '#16a34a', bg = '#f0fdf4', border = '#bbf7d0', children }: BadgeProps) {
+function Badge({
+  color = 'var(--green)',
+  bg = 'var(--green-bg)',
+  border = 'var(--green-border)',
+  children,
+}: BadgeProps) {
   return (
     <span
       style={{
@@ -220,7 +225,7 @@ function EditProfileModal({ profile, userId, onSave, onClose }: EditProfileModal
         position: 'fixed',
         inset: 0,
         zIndex: 200,
-        background: 'rgba(245,244,241,0.88)',
+        background: 'var(--backdrop)',
         backdropFilter: 'blur(8px)',
         display: 'flex',
         alignItems: 'center',
@@ -236,7 +241,7 @@ function EditProfileModal({ profile, userId, onSave, onClose }: EditProfileModal
           padding: '24px 24px 20px',
           width: '100%',
           maxWidth: 400,
-          boxShadow: '0 8px 40px rgba(0,0,0,0.10)',
+          boxShadow: '0 8px 40px var(--shade-10)',
         }}
       >
         <div
@@ -406,9 +411,9 @@ function PrivacyToggle({ isPublic, onClick }: { isPublic: boolean | null; onClic
         fontWeight: 600,
         transition: 'all .15s',
         flexShrink: 0,
-        background: isPublic ? '#f0fdf4' : 'var(--surface-2)',
-        color: isPublic ? '#16a34a' : 'var(--muted)',
-        outline: isPublic ? '1px solid #bbf7d0' : '1px solid var(--border-md)',
+        background: isPublic ? 'var(--green-bg)' : 'var(--surface-2)',
+        color: isPublic ? 'var(--green)' : 'var(--muted)',
+        outline: isPublic ? '1px solid var(--green-border)' : '1px solid var(--border-md)',
       }}
     >
       {isPublic ? <Eye size={13} aria-hidden="true" /> : <Lock size={13} aria-hidden="true" />}
@@ -506,7 +511,7 @@ function ListModal({ title, count, onClose, children }: ListModalProps) {
         position: 'fixed',
         inset: 0,
         zIndex: 200,
-        background: 'rgba(245,244,241,0.88)',
+        background: 'var(--backdrop)',
         backdropFilter: 'blur(8px)',
         display: 'flex',
         alignItems: 'center',
@@ -525,7 +530,7 @@ function ListModal({ title, count, onClose, children }: ListModalProps) {
           maxHeight: '80vh',
           display: 'flex',
           flexDirection: 'column',
-          boxShadow: '0 8px 40px rgba(0,0,0,0.10)',
+          boxShadow: '0 8px 40px var(--shade-10)',
         }}
       >
         <div
@@ -875,7 +880,11 @@ export function SocialView({
                         </Badge>
                       )}
                       {followsBack && (
-                        <Badge color="#7c3aed" bg="#f5f3ff" border="#ddd6fe">
+                        <Badge
+                          color="var(--purple)"
+                          bg="var(--purple-bg)"
+                          border="var(--purple-border)"
+                        >
                           Mutual
                         </Badge>
                       )}
@@ -921,8 +930,8 @@ export function SocialView({
                         transition: 'all .15s',
                       }}
                       onMouseEnter={(e) => {
-                        e.currentTarget.style.borderColor = '#dc2626'
-                        e.currentTarget.style.color = '#dc2626'
+                        e.currentTarget.style.borderColor = 'var(--red)'
+                        e.currentTarget.style.color = 'var(--red)'
                       }}
                       onMouseLeave={(e) => {
                         e.currentTarget.style.borderColor = 'var(--border-md)'
@@ -977,9 +986,9 @@ export function SocialView({
                           fontSize: 'var(--fs-sm)',
                           fontWeight: 600,
                           fontFamily: 'var(--font-body), sans-serif',
-                          background: '#f0fdf4',
-                          color: '#16a34a',
-                          border: '1px solid #bbf7d0',
+                          background: 'var(--green-bg)',
+                          color: 'var(--green)',
+                          border: '1px solid var(--green-border)',
                         }}
                       >
                         Following back
@@ -1066,7 +1075,7 @@ export function SocialView({
                     height: 8,
                     borderRadius: '50%',
                     flexShrink: 0,
-                    background: folder.is_public ? '#16a34a' : 'var(--faint)',
+                    background: folder.is_public ? 'var(--green)' : 'var(--faint)',
                   }}
                 />
                 <div style={{ flex: 1, minWidth: 0 }}>
