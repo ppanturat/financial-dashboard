@@ -212,3 +212,24 @@ def test_rsi_matches_wilder_on_a_hand_computed_series():
         g = gain if g is None else g + a * (gain - g)
         lo = loss if lo is None else lo + a * (loss - lo)
     assert rsi == pytest.approx(100 - 100 / (1 + g / lo), abs=0.01)
+
+
+# ── Yahoo statement layout changes ───────────────────────────────────────────
+
+
+def test_operating_revenue_is_used_when_total_revenue_is_missing():
+    # Yahoo's annual income statements dropped "Total Revenue" (Dec 2026),
+    # which made all three quant models disappear from the Market page
+    fin = FINANCIALS.rename(index={"Total Revenue": "Operating Revenue"})
+    a, p, b = _build_quant_model_inputs(Stock(fin=fin), INFO)
+    assert a["total_revenue"] == 400e9
+    assert p["gross_margin"] == pytest.approx(180e9 / 400e9)
+    assert (b["sales"], b["sales_prior"]) == (400e9, 380e9)
+
+
+def test_total_revenue_is_preferred_when_both_are_present():
+    fin = FINANCIALS.copy()
+    fin.loc["Operating Revenue"] = [390e9, 370e9]
+    a, _, b = _build_quant_model_inputs(Stock(fin=fin), INFO)
+    assert a["total_revenue"] == 400e9
+    assert b["sales_prior"] == 380e9

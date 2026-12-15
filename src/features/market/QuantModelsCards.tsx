@@ -183,9 +183,11 @@ export function QuantModelsCards({
   return (
     <div>
       <div className="section-header" style={{ marginBottom: 12 }}>
-        <span className="section-title">Quant Models</span>
+        <span className="section-title" style={{ fontSize: 'var(--fs-md)' }}>
+          Quant Models
+        </span>
         <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--faint)', fontStyle: 'italic' }}>
-          Altman Z · Piotroski F · Beneish M — academic composite models, informational only
+          Altman Z · Piotroski F · Beneish M
         </span>
       </div>
 

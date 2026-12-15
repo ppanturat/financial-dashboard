@@ -55,6 +55,10 @@ def _val(series, idx):
 # Net income before discontinued items: Piotroski (2000) uses income before
 # extraordinary items and Beneish's TATA uses income from continuing operations.
 NET_INCOME_LABELS = ("Net Income Continuous Operations", "Net Income")
+# Yahoo stopped sending "Total Revenue" in annual income statements in late
+# 2026 (only "Operating Revenue" is left), which made all three models vanish.
+# Keep "Total Revenue" first for statements that still have it.
+REVENUE_LABELS = ("Total Revenue", "Operating Revenue")
 # Long-term debt including capital leases (Compustat DLTT), else plain LTD.
 LTD_LABELS = ("Long Term Debt And Capital Lease Obligation", "Long Term Debt")
 
@@ -110,7 +114,7 @@ def _build_quant_model_inputs(stock, info):
     current_assets_row = _row(bs, "Current Assets")
     current_liab_row = _row(bs, "Current Liabilities")
     ebit_row = _row(fin, "EBIT")
-    revenue_row = _row(fin, "Total Revenue")
+    revenue_row = _row(fin, *REVENUE_LABELS)
     net_income_row = _row_for(fin, NET_INCOME_LABELS, both)
     ocf_row = _row(cf, "Operating Cash Flow", "Total Cash From Operating Activities")
     ltd_row = _ltd_row(bs, both)

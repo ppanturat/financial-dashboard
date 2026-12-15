@@ -1,5 +1,8 @@
 """Single-stock endpoints: chart + metrics, ETF holdings, technicals, statements, valuation."""
 
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
 import pandas as pd
 import yfinance as yf
 from fastapi import APIRouter
@@ -31,6 +34,28 @@ TECHNICALS_DAYS = 250
 
 def _naive(ts: pd.Timestamp) -> pd.Timestamp:
     return ts.tz_localize(None) if ts.tz is not None else ts
+
+
+NEW_YORK = ZoneInfo("America/New_York")
+MARKET_CLOSE_HOUR = 16  # regular session ends 16:00 New York time
+
+
+def _drop_in_progress_bar(hist: pd.DataFrame, now: datetime | None = None) -> pd.DataFrame:
+    """Drop today's daily bar while the US session is still open.
+
+    During trading hours Yahoo's last daily bar holds only the volume traded so
+    far, so comparing it with full-day averages made the volume test fail all
+    day. The technical trigger is a close-of-day signal, so it uses the last
+    completed session until the market closes.
+    """
+    if hist.empty:
+        return hist
+    now = (now or datetime.now(NEW_YORK)).astimezone(NEW_YORK)
+    last = hist.index[-1]
+    last_day = (last.tz_convert(NEW_YORK) if last.tz is not None else last).date()
+    if last_day == now.date() and now.hour < MARKET_CLOSE_HOUR:
+        return hist.iloc[:-1]
+    return hist
 
 
 def _no_error(result) -> bool:
@@ -201,7 +226,9 @@ def get_technicals(ticker: Ticker):
     try:
         stock = yf.Ticker(ticker)
         hist = stock.history(period="1y", interval="1d")
-        hist = hist.dropna(subset=["Close", "Volume"]).tail(TECHNICALS_DAYS)
+        hist = hist.dropna(subset=["Close", "Volume"])
+        # today's half-traded bar would fail the volume test all day
+        hist = _drop_in_progress_bar(hist).tail(TECHNICALS_DAYS)
 
         return {
             "dates": [d.strftime("%Y-%m-%d") for d in hist.index],

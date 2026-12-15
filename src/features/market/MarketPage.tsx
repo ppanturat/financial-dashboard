@@ -15,6 +15,7 @@ import { AssessmentModulesAB } from './AdoptionRedFlagCards'
 import { TechnicalSignalCard } from './TechnicalSignalCard'
 import { QuantModelsCards } from './QuantModelsCards'
 import { runAdoptionCheck, runTerminalRedFlagSweep } from './assessmentEngine'
+import { MarketSection, SectionNav, type SectionLink } from './MarketSections'
 
 interface MarketPageProps {
   activeTicker: string
@@ -33,6 +34,20 @@ export function MarketPage({ activeTicker, foldersLoading, session }: MarketPage
 
   if (!activeTicker) return <EmptyState loading={foldersLoading} />
 
+  // ETFs have no valuation, technical or risk-model cards
+  const sections: SectionLink[] = [
+    { id: 'overview', label: 'Overview' },
+    { id: 'metrics', label: isEtf ? 'Holdings' : 'Key metrics' },
+    { id: 'assessment', label: 'Assessment' },
+    ...(isEtf
+      ? []
+      : [
+          { id: 'signals', label: 'Valuation & technicals' },
+          { id: 'risk', label: 'Risk & quant models' },
+        ]),
+    { id: 'news', label: 'News' },
+  ]
+
   return (
     <>
       <PriceRow
@@ -46,96 +61,130 @@ export function MarketPage({ activeTicker, foldersLoading, session }: MarketPage
 
       <PriceAlerts ticker={activeTicker} currentPrice={stock.currentPrice} session={session} />
 
-      <StockChart
-        chartData={stock.chartData}
-        graphColor={stock.graphColor}
-        timeframe={timeframe}
-        loading={stock.loadingData}
-      />
+      <SectionNav sections={sections} />
 
-      {stock.description && (
-        <div className="desc-card">
-          <button
-            onClick={() => setProfileOpen((o) => !o)}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              width: '100%',
-              background: 'none',
-              border: 'none',
-              cursor: 'pointer',
-              padding: 0,
-              textAlign: 'left',
-            }}
-          >
-            <h3 className="desc-title" style={{ margin: 0 }}>
-              Company Profile
-            </h3>
-            <span
+      <MarketSection id="overview">
+        <StockChart
+          chartData={stock.chartData}
+          graphColor={stock.graphColor}
+          timeframe={timeframe}
+          loading={stock.loadingData}
+        />
+
+        {stock.description && (
+          <div className="desc-card">
+            <button
+              onClick={() => setProfileOpen((o) => !o)}
               style={{
-                fontSize: 'var(--fs-md)',
-                color: 'var(--faint)',
-                transform: profileOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-                transition: 'transform .2s',
-                display: 'inline-block',
-                lineHeight: 1,
-                paddingLeft: 8,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                width: '100%',
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
+                padding: 0,
+                textAlign: 'left',
               }}
             >
-              ▼
-            </span>
-          </button>
-          <p
-            className="desc-text"
-            style={{
-              marginTop: 10,
-              marginBottom: 0,
-              display: profileOpen ? 'block' : '-webkit-box',
-              WebkitLineClamp: profileOpen ? undefined : 2,
-              WebkitBoxOrient: profileOpen ? undefined : 'vertical',
-              overflow: profileOpen ? 'visible' : 'hidden',
-              color: profileOpen ? 'inherit' : 'var(--muted)',
-            }}
-          >
-            {stock.description}
-          </p>
-        </div>
+              <h3 className="desc-title" style={{ margin: 0 }}>
+                Company Profile
+              </h3>
+              <span
+                style={{
+                  fontSize: 'var(--fs-md)',
+                  color: 'var(--faint)',
+                  transform: profileOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                  transition: 'transform .2s',
+                  display: 'inline-block',
+                  lineHeight: 1,
+                  paddingLeft: 8,
+                }}
+              >
+                ▼
+              </span>
+            </button>
+            <p
+              className="desc-text"
+              style={{
+                marginTop: 10,
+                marginBottom: 0,
+                display: profileOpen ? 'block' : '-webkit-box',
+                WebkitLineClamp: profileOpen ? undefined : 2,
+                WebkitBoxOrient: profileOpen ? undefined : 'vertical',
+                overflow: profileOpen ? 'visible' : 'hidden',
+                color: profileOpen ? 'inherit' : 'var(--muted)',
+              }}
+            >
+              {stock.description}
+            </p>
+          </div>
+        )}
+      </MarketSection>
+
+      <MarketSection id="metrics">
+        <MetricsGrid metrics={stock.metrics} isEtf={isEtf} loading={stock.loadingData} />
+      </MarketSection>
+
+      {/* the headline 0-100 score first, then the bull/bear case behind it */}
+      <MarketSection
+        id="assessment"
+        title="Assessment"
+        subtitle={
+          isEtf
+            ? 'Cost, concentration and diversification of the fund'
+            : 'Rule-based 0–100 score and the bull vs. bear case'
+        }
+      >
+        <MetricsSummaryCard
+          metrics={stock.metrics}
+          ticker={activeTicker}
+          isEtf={isEtf}
+          loading={stock.loadingData}
+        />
+        <RuleBasedAssessmentCard
+          ticker={activeTicker}
+          metrics={stock.metrics}
+          isEtf={isEtf}
+          etfHoldings={stock.etfHoldings}
+          loading={stock.loadingData}
+        />
+      </MarketSection>
+
+      {!isEtf && (
+        <MarketSection
+          id="signals"
+          title="Valuation & technicals"
+          subtitle="Is the price stretched, and is momentum turning?"
+          columns
+        >
+          <ValuationBadge ticker={activeTicker} />
+          <TechnicalSignalCard ticker={activeTicker} isEtf={isEtf} />
+        </MarketSection>
       )}
 
-      <MetricsGrid metrics={stock.metrics} isEtf={isEtf} loading={stock.loadingData} />
+      {!isEtf && (
+        <MarketSection
+          id="risk"
+          title="Risk & quant models"
+          subtitle="Red-flag checks and academic composite models, informational only"
+        >
+          <AssessmentModulesAB adoption={adoptionResult} redFlag={redFlagResult} />
+          {/* Altman Z / Piotroski F / Beneish M: standalone, not blended into
+              the 0-100 weighted score (see assessmentEngine.ts) */}
+          <QuantModelsCards
+            altmanInputs={stock.altmanInputs}
+            piotroskiInputs={stock.piotroskiInputs}
+            beneishInputs={stock.beneishInputs}
+            isEtf={isEtf}
+            loading={stock.loadingData}
+          />
+        </MarketSection>
+      )}
 
-      <MetricsSummaryCard
-        metrics={stock.metrics}
-        ticker={activeTicker}
-        isEtf={isEtf}
-        loading={stock.loadingData}
-      />
-
-      {!isEtf && <ValuationBadge ticker={activeTicker} />}
-      {!isEtf && <TechnicalSignalCard ticker={activeTicker} isEtf={isEtf} />}
-
-      <AssessmentModulesAB adoption={adoptionResult} redFlag={redFlagResult} />
-
-      {/* Altman Z / Piotroski F / Beneish M — standalone, not blended into
-          the 0-100 weighted score above (see assessmentEngine.js) */}
-      <QuantModelsCards
-        altmanInputs={stock.altmanInputs}
-        piotroskiInputs={stock.piotroskiInputs}
-        beneishInputs={stock.beneishInputs}
-        isEtf={isEtf}
-        loading={stock.loadingData}
-      />
-
-      <RuleBasedAssessmentCard
-        ticker={activeTicker}
-        metrics={stock.metrics}
-        isEtf={isEtf}
-        etfHoldings={stock.etfHoldings}
-        loading={stock.loadingData}
-      />
-
-      <StockNewsFeed ticker={activeTicker} />
+      <MarketSection id="news">
+        <StockNewsFeed ticker={activeTicker} />
+      </MarketSection>
     </>
   )
 }

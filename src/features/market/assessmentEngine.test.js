@@ -354,13 +354,30 @@ describe('evaluateTechnicalSignal', () => {
   it('returns the empty result when history is too short', async () => {
     api.technicals.mockResolvedValue({ closes: [1, 2, 3], volumes: [1, 2, 3] })
     const r = await evaluateTechnicalSignal('AAA')
+    expect(r.available).toBe(false)
     expect(r.signal).toBe(false)
     expect(r.rsi).toBeNull()
+  })
+
+  it('skips days with a missing close instead of counting them as 0', async () => {
+    const closes = Array.from({ length: 60 }, (_, i) => 100 + i)
+    closes[30] = null
+    const volumes = Array(60).fill(1000)
+    const dates = closes.map((_, i) => `2026-10-${String((i % 28) + 1).padStart(2, '0')}`)
+    api.technicals.mockResolvedValue({ closes, volumes, dates })
+
+    const r = await evaluateTechnicalSignal('AAA')
+    expect(r.available).toBe(true)
+    // the 50 real closes before the last are 110..159 minus the dropped 130
+    const kept = closes.filter((c) => c != null).slice(-50)
+    expect(r.sma50).toBeCloseTo(kept.reduce((a, b) => a + b, 0) / 50)
+    expect(r.asOf).toBe(dates[59])
   })
 
   it('returns the empty result when the API fails', async () => {
     api.technicals.mockRejectedValue(new Error('boom'))
     const r = await evaluateTechnicalSignal('AAA')
+    expect(r.available).toBe(false)
     expect(r.signal).toBe(false)
     expect(r.currentPrice).toBeNull()
   })

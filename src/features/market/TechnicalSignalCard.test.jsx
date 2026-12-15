@@ -9,6 +9,8 @@ import { evaluateTechnicalSignal } from './assessmentEngine'
 import { TechnicalSignalCard } from './TechnicalSignalCard'
 
 const signal = (rsi) => ({
+  available: true,
+  asOf: '2026-12-14',
   rsiCrossedUp: false,
   aboveSMA50: true,
   volumeSpike: false,
@@ -62,5 +64,24 @@ describe('TechnicalSignalCard loading', () => {
     await waitFor(() => expect(container.innerHTML).toBe(''))
     await act(async () => releaseNvda(signal(61.2)))
     await waitFor(() => expect(container.textContent).toContain('61.2'))
+  })
+})
+
+describe('TechnicalSignalCard states', () => {
+  afterEach(cleanup)
+
+  it('says when there is not enough data instead of showing three failed checks', async () => {
+    evaluateTechnicalSignal.mockResolvedValue({ ...signal(null), available: false, asOf: null })
+    const { container } = show({ ticker: 'NEW', isEtf: false })
+    await waitFor(() => expect(container.textContent).toContain('No Data'))
+    expect(container.textContent).toContain('Not enough daily price history')
+    expect(container.textContent).not.toContain('RSI crossed')
+  })
+
+  it('names the session the signal is based on', async () => {
+    evaluateTechnicalSignal.mockResolvedValue(signal(42.5))
+    const { container } = show({ ticker: 'AAPL', isEtf: false })
+    await waitFor(() => expect(container.textContent).toContain('42.5'))
+    expect(container.textContent).toMatch(/Based on daily closes through .*2026/)
   })
 })
