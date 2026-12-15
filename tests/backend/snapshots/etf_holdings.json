@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Beta",
+    "ticker": "BBB",
+    "weight": 0.12
+  },
+  {
+    "name": "Gamma",
+    "ticker": "CCC",
+    "weight": 0.08
+  },
+  {
+    "name": "Alpha",
+    "ticker": "AAA",
+    "weight": 0.05
+  }
+]

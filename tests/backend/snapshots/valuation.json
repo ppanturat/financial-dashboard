@@ -1,0 +1,4 @@
+{
+  "error": "Cannot compare tz-naive and tz-aware datetime-like objects",
+  "ticker": "AAPL"
+}
