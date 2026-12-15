@@ -1,3 +1,5 @@
+from datetime import date
+
 """deterministic stand-in for yfinance.Ticker, so API tests never hit the network."""
 
 import numpy as np
@@ -156,6 +158,12 @@ class FakeTicker:
     @property
     def fast_info(self):
         return {"last_price": 231.25}
+
+    @property
+    def calendar(self):
+        if self.is_etf:
+            return {}
+        return {"Earnings Date": [date(2099, 1, 28), date(2020, 1, 30)]}
 
     @property
     def news(self):

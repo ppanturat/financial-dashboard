@@ -1,6 +1,7 @@
-"""Batch endpoints the Portfolio tab uses: prices, dividends and sectors for many tickers."""
+"""Batch endpoints for many tickers: prices, dividends, sectors and next earnings dates."""
 
 from collections.abc import Callable
+from datetime import UTC, date, datetime
 from typing import Any
 
 import yfinance as yf
@@ -8,7 +9,7 @@ from fastapi import APIRouter, Response
 
 from ..cache import FUNDAMENTALS, PRICES, cache_get, cache_set, cdn_header
 from ..helpers import normalise_sector, sf
-from ..models import BulkPricesResponse, BulkSectorsResponse, DividendsResponse
+from ..models import BulkPricesResponse, BulkSectorsResponse, DividendsResponse, EarningsResponse
 from ..validation import TickerList, parse_tickers
 
 router = APIRouter(prefix="/api")
@@ -92,6 +93,21 @@ def _sector(t: str) -> dict:
     return {"quoteType": qt, "sector": sector}
 
 
+def _earnings(t: str) -> dict:
+    """The first scheduled earnings date from today on, or None (ETFs have none)."""
+    calendar = yf.Ticker(t).calendar or {}
+    dates = calendar.get("Earnings Date") or []
+    if not isinstance(dates, list | tuple):
+        dates = [dates]
+    today = datetime.now(UTC).date()
+    upcoming = sorted(
+        d.date() if isinstance(d, datetime) else d
+        for d in dates
+        if isinstance(d, date) and (d.date() if isinstance(d, datetime) else d) >= today
+    )
+    return {"date": upcoming[0].isoformat() if upcoming else None}
+
+
 @router.get("/dividends", response_model=DividendsResponse, response_model_exclude_unset=True)
 def get_dividends(tickers: TickerList, response: Response):
     return _bulk(tickers, response, "dividend", FUNDAMENTALS, _dividend, {"dps": 0.0, "yield": 0.0})
@@ -112,3 +128,8 @@ def get_bulk_sectors(tickers: TickerList, response: Response):
         _sector,
         {"quoteType": "EQUITY", "sector": None},
     )
+
+
+@router.get("/earnings", response_model=EarningsResponse, response_model_exclude_unset=True)
+def get_earnings(tickers: TickerList, response: Response):
+    return _bulk(tickers, response, "earnings", FUNDAMENTALS, _earnings, {"date": None})

@@ -1,0 +1,11 @@
+{
+  "AAPL": {
+    "date": "2099-01-28"
+  },
+  "BROKEN": {
+    "date": null
+  },
+  "VOO": {
+    "date": null
+  }
+}
