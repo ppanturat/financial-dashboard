@@ -83,3 +83,10 @@
 .app-footer a:hover {
   color: var(--text-main, #111);
 }
+
+/* keep very wide screens readable: page content stops growing at 1280px */
+.content > * {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+}

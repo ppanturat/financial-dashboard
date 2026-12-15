@@ -74,6 +74,13 @@
   flex-shrink: 0;
 }
 
+.header-page-title {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+}
+
 .ticker-tabs {
   display: flex;
   gap: 4px;
