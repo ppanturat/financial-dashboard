@@ -13,7 +13,9 @@
   padding: 0 20px;
   flex-shrink: 0;
   position: relative;
-  z-index: 20;
+  /* above .mkt-nav, so the ticker dropdown and search results aren't hidden
+     behind the section chips when the page is scrolled */
+  z-index: var(--z-header);
 }
 .hamburger {
   display: none;
