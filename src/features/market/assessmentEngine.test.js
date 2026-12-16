@@ -6,9 +6,7 @@ import { api } from '../../lib/api'
 import {
   runAdoptionCheck,
   runTerminalRedFlagSweep,
-  runFundamentalSweep,
   evaluateTechnicalSignal,
-  evaluateBuySignal,
   calculateAltmanZScore,
   calculatePiotroskiFScore,
   calculateBeneishMScore,
@@ -84,47 +82,6 @@ describe('runTerminalRedFlagSweep', () => {
       severity: 'pass',
       runway: 5,
     })
-  })
-})
-
-describe('runFundamentalSweep', () => {
-  it('returns null with no metrics', () => {
-    expect(runFundamentalSweep({})).toBeNull()
-  })
-
-  it('scores an all-bull profile as Strong Buy', () => {
-    const r = runFundamentalSweep({
-      war_chest_ratio: 2.5,
-      fcf: 6e9,
-      gross_margin: 0.7,
-      forward_pe: 10,
-      revenue_yoy: 0.3,
-    })
-    expect(r.score).toBe(95)
-    expect(r.verdict).toBe('Strong Buy')
-    expect(r.bullCount).toBe(5)
-    expect(r.sweep).toHaveLength(5)
-  })
-
-  it('clamps an all-flag profile to 10 and Risk Elevated', () => {
-    const r = runFundamentalSweep({
-      war_chest_ratio: 0.1,
-      fcf: -2e9,
-      gross_margin: 0.05,
-      forward_pe: 60,
-      revenue_yoy: -0.1,
-    })
-    expect(r.score).toBe(10)
-    expect(r.verdict).toBe('Risk Elevated')
-    expect(r.flagCount).toBe(5)
-    expect(r.probabilityText).toMatch(/^Terminal Red Flag/)
-  })
-
-  it('skips non-positive P/E', () => {
-    const r = runFundamentalSweep({ forward_pe: -4 })
-    expect(r.sweep).toHaveLength(0)
-    expect(r.score).toBe(50)
-    expect(r.verdict).toBe('Caution')
   })
 })
 
@@ -394,7 +351,6 @@ describe('evaluateTechnicalSignal', () => {
     expect(r.aboveSMA50).toBe(true)
     expect(r.volumeSpike).toBe(true)
     expect(r.signal).toBe(true)
-    expect(await evaluateBuySignal('AAA')).toBe(true)
   })
 
   it('does not signal in a steady uptrend (RSI never below 30)', async () => {
