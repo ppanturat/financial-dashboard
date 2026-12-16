@@ -1,5 +1,6 @@
 import { generateMetricsSummary, type ScoreResult } from './metricsSummary'
 import type { Metrics } from '../../types/api'
+import { CardInfo } from './CardInfo'
 
 // score ring — svg circle that fills based on 0–100 score
 function ScoreRing({ score, color }: { score: number; color: string }) {
@@ -111,6 +112,9 @@ export function MetricsSummaryCard({ metrics, ticker, isEtf, loading }: MetricsS
         {summary.items.map((item) => (
           <DimensionRow key={item.key} label={item.label} result={item.result} />
         ))}
+      </div>
+      <div style={{ marginTop: 14 }}>
+        <CardInfo id="summary" />
       </div>
     </div>
   )

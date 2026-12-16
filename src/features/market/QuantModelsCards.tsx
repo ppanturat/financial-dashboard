@@ -11,6 +11,8 @@ import {
   calculatePiotroskiFScore,
   calculateBeneishMScore,
 } from './assessmentEngine'
+import { CardInfo } from './CardInfo'
+import type { ReactNode } from 'react'
 import { Check, X } from 'lucide-react'
 import type { PiotroskiTest } from './assessmentEngine'
 import type { AltmanInputs, BeneishInputs, PiotroskiInputs } from '../../types/api'
@@ -24,6 +26,7 @@ interface QuantCardProps {
   mainLabel: string
   text: string
   footnote: string
+  info?: ReactNode
 }
 
 function QuantCard({
@@ -34,6 +37,7 @@ function QuantCard({
   mainLabel,
   text,
   footnote,
+  info,
 }: QuantCardProps) {
   const color = themeColor(rawColor)
   return (
@@ -118,6 +122,7 @@ function QuantCard({
           {footnote}
         </p>
       )}
+      {info}
     </div>
   )
 }
@@ -208,6 +213,7 @@ export function QuantModelsCards({
             mainLabel={z.label}
             text={z.text}
             footnote="Z > 2.99 Safe · 1.81–2.99 Grey · < 1.81 Distress"
+            info={<CardInfo id="altman" />}
           />
         )}
 
@@ -220,6 +226,7 @@ export function QuantModelsCards({
             mainLabel={f.tier}
             text={f.text}
             footnote="8–9 Strong · 4–5 Average · 0–2 Weak"
+            info={<CardInfo id="piotroski" />}
           />
         )}
 
@@ -232,6 +239,7 @@ export function QuantModelsCards({
             mainLabel={m.flagged ? 'Flagged' : 'Clean'}
             text={m.text}
             footnote="M > -1.78 statistically flags elevated manipulation risk"
+            info={<CardInfo id="beneish" />}
           />
         )}
       </div>

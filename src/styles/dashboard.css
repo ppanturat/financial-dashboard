@@ -671,3 +671,58 @@ article p {
 .metric-card.red .metric-rating {
   color: var(--red-text);
 }
+
+/* "What is this?" row on Market cards (CardInfo.tsx); opens in the page flow */
+.card-info {
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+  min-width: 0;
+}
+.card-info summary {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  cursor: pointer;
+  color: var(--muted);
+  font-weight: 600;
+  list-style: none;
+  user-select: none;
+}
+.card-info summary::-webkit-details-marker {
+  display: none;
+}
+.card-info summary:hover {
+  color: var(--text);
+}
+.card-info-lens,
+.mkt-lens {
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-style: normal;
+}
+.card-info dl {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.card-info dt {
+  font-weight: 700;
+  color: var(--text);
+}
+.card-info dd {
+  margin: 0 0 6px;
+}
+.card-info dd:last-child {
+  margin-bottom: 0;
+}

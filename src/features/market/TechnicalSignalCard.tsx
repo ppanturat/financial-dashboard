@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { CardInfo } from './CardInfo'
 import { evaluateTechnicalSignal } from './assessmentEngine'
 import { Check, X } from 'lucide-react'
 
@@ -308,6 +309,9 @@ export function TechnicalSignalCard({ ticker, isEtf }: { ticker: string; isEtf: 
           )}
         </>
       )}
+      <div style={{ marginTop: 16 }}>
+        <CardInfo id="technical" />
+      </div>
     </div>
   )
 }

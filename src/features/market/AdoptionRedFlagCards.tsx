@@ -1,5 +1,6 @@
 import { CircleAlert, CircleCheck, OctagonAlert, TriangleAlert } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { CardInfo } from './CardInfo'
 import type { CheckResult, RedFlagResult } from './assessmentEngine'
 // border-top accent only — border-left floats visibly in flex gaps between cards
 const SEVERITY = {
@@ -94,7 +95,11 @@ function AlertCard({ severity, title, text, children }: AlertCardProps) {
 
 export function AdoptionCheckCard({ result }: { result: CheckResult | null }) {
   if (!result) return null
-  return <AlertCard severity={result.severity} title={result.title} text={result.text} />
+  return (
+    <AlertCard severity={result.severity} title={result.title} text={result.text}>
+      <CardInfo id="adoption" />
+    </AlertCard>
+  )
 }
 
 function formatRunway(runway: number | null) {
@@ -142,6 +147,7 @@ export function TerminalRedFlagCard({ result }: { result: RedFlagResult | null }
           </span>
         </div>
       )}
+      <CardInfo id="redFlag" />
     </AlertCard>
   )
 }
