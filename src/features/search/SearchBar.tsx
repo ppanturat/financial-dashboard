@@ -1,4 +1,4 @@
-import type { KeyboardEvent, Ref } from 'react'
+import { useSyncExternalStore, type KeyboardEvent, type Ref } from 'react'
 import { Search, X } from 'lucide-react'
 import type { SearchQuote } from '../../types/api'
 
@@ -15,6 +15,16 @@ export interface SearchBarProps {
   searchRef?: Ref<HTMLDivElement>
 }
 
+// the full placeholder is cut off in the narrow phone header
+const NARROW = '(max-width: 768px)'
+const subscribe = (cb: () => void) => {
+  const mq = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia(NARROW) : null
+  mq?.addEventListener?.('change', cb)
+  return () => mq?.removeEventListener?.('change', cb)
+}
+const isNarrow = () =>
+  typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia(NARROW).matches
+
 export function SearchBar({
   query,
   results,
@@ -27,6 +37,7 @@ export function SearchBar({
   onClear,
   searchRef,
 }: SearchBarProps) {
+  const narrow = useSyncExternalStore(subscribe, isNarrow, () => false)
   return (
     <div className="search-wrap" ref={searchRef}>
       <div className="search-box">
@@ -35,7 +46,8 @@ export function SearchBar({
         </span>
         <input
           type="text"
-          placeholder="Search Ticker..."
+          placeholder={narrow ? 'Search' : 'Search Ticker...'}
+          aria-label="Search ticker"
           value={query}
           onChange={(e) => onQueryChange(e.target.value)}
           onFocus={onFocus}
