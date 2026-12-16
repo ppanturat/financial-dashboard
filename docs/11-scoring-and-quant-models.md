@@ -6,6 +6,19 @@ Every score in the app is a fixed, deterministic rule over numbers from Yahoo Fi
 
 `metricsSummary.ts` → `generateMetricsSummary()`. The Metrics Summary card and the Quantitative Assessment card both read it, so they always agree.
 
+### One source of truth: `ratings.ts`
+
+Every good/bad judgment on a metric comes from the bands in `ratings.ts` (`rate(key, value)`). Each band gives a label, a tone and, for the five scored metrics, the sub-score below. The tone decides the colour everywhere:
+
+| Tone | Metric tile | Metrics Summary | Bull vs. Bear point |
+|---|---|---|---|
+| good | green | green | Bull |
+| ok | plain | plain | Neutral |
+| watch | yellow | yellow | Bear |
+| bad | red | red | Risk (major risk) |
+
+The tile tooltips' scale text is generated from the same bands (`scaleFor(key)`), and `ratings.test.jsx` checks that the tile, the Summary and the Bull vs. Bear box agree for a value in every band. Trailing P/E uses the forward P/E bands; P/B and institutional ownership are shown but not rated.
+
 Five metrics each map to a 0–100 sub-score through fixed bands. The score is their weighted average, using only the metrics that are available.
 
 | Metric | Weight | Bands (value → sub-score) |
@@ -27,7 +40,13 @@ Five metrics each map to a 0–100 sub-score through fixed bands. The score is t
 | High Risk | any | all 3 |
 | Below Average | otherwise | |
 
-The exact band labels and wording are in the source; the tests in `metricsSummary.test.js` pin the boundaries.
+A metric rated **bad** (major risk) also caps the verdict: a score of 70 or more with a major risk shows **Mixed but Stable**, not a green verdict, and the text names the metric. The Bear vs. Bull box takes its colour from the verdict (green → bull, neutral → mixed, yellow/red → bear), so the two can't disagree.
+
+### Different lenses
+
+The Valuation badge (P/E against the stock's own history), the Technical trigger (short-term momentum) and the quant models look at different things from the score, so they can legitimately disagree with it. Each section shows a lens tag, and every card has a "What is this?" row (`cardInfo.ts`) saying what it measures, when to use it and what it can't tell you.
+
+The exact band labels and wording are in the source; the tests in `metricsSummary.test.js` and `ratings.test.jsx` pin the boundaries.
 
 ## Rule-based checks (`assessmentEngine.ts`)
 
