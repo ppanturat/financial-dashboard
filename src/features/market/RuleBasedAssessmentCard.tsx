@@ -1,6 +1,8 @@
 // quantitative assessment engine
 
-import { generateMetricsSummary, isLossMaking, VERDICT_HEX } from './metricsSummary'
+import { generateMetricsSummary, VERDICT_HEX } from './metricsSummary'
+import { CardInfo } from './CardInfo'
+import type { Tone } from './ratings'
 import type { EtfHolding, Metrics } from '../../types/api'
 import {
   Building2,
@@ -39,7 +41,7 @@ const STANCE_STYLE: Record<Stance, { bg: string; border: string; accent: string;
       bg: 'var(--surface-2)',
       border: 'var(--border)',
       accent: 'var(--muted)',
-      label: 'Evenly matched',
+      label: 'Mixed',
     },
   }
 
@@ -48,27 +50,26 @@ const listTitles = (items: { title: string }[]) => {
   return t.length < 2 ? (t[0] ?? '') : `${t.slice(0, -1).join(', ')} and ${t[t.length - 1]}`
 }
 
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
+
 /**
  * The closing line of the card. It sums up the bull/bear points above (which
  * the Metrics Summary card doesn't show) instead of repeating that card's text.
  */
-function buildFinalVerdict(
-  sweep: { title: string; type: string }[],
-  stance: Stance,
-  score: number,
-): string {
+function buildFinalVerdict(sweep: SweepItem[], stance: Stance, score: number): string {
   const bulls = sweep.filter((s) => s.type === 'Bull')
-  const bears = sweep.filter((s) => s.type === 'Bear' || s.type === 'Flag')
-  const flags = sweep.filter((s) => s.type === 'Flag')
+  const bears = sweep.filter((s) => s.type === 'Bear' || s.type === 'Risk')
+  const risks = sweep.filter((s) => s.type === 'Risk')
   const neutrals = sweep.length - bulls.length - bears.length
   const tally = `Score ${score}/100 from ${bulls.length} bull, ${bears.length} bear and ${neutrals} neutral point${neutrals === 1 ? '' : 's'}.`
 
   const parts = [tally]
   if (bulls.length) parts.push(`The upside rests on ${listTitles(bulls)}.`)
-  if (bears.length) parts.push(`The main risks are ${listTitles(bears)}.`)
-  if (flags.length) {
+  if (bears.length)
+    parts.push(`The main risk${bears.length > 1 ? 's are' : ' is'} ${listTitles(bears)}.`)
+  if (risks.length) {
     parts.push(
-      `${listTitles(flags).replace(/^./, (c) => c.toUpperCase())} ${flags.length > 1 ? 'are' : 'is'} a red flag: resolve that before anything else.`,
+      `${listTitles(risks).replace(/^./, (c) => c.toUpperCase())} ${risks.length > 1 ? 'are' : 'is'} a major risk: weigh that before anything else.`,
     )
   } else if (stance === 'bull') {
     parts.push('On balance the strengths outweigh the risks; keep an eye on the weaker points.')
@@ -80,223 +81,104 @@ function buildFinalVerdict(
   return parts.join(' ')
 }
 
+type SweepType = 'Bull' | 'Neutral' | 'Bear' | 'Risk'
+interface SweepItem {
+  title: string
+  type: SweepType
+  text: string
+}
+
+/** each tone of the shared ratings maps to exactly one bull/bear point */
+const TONE_TO_TYPE: Record<Tone, SweepType> = {
+  good: 'Bull',
+  ok: 'Neutral',
+  watch: 'Bear',
+  bad: 'Risk',
+}
+
+const SWEEP_TITLES: Partial<Record<keyof Metrics, string>> = {
+  war_chest_ratio: 'Liquidity & Solvency',
+  fcf: 'Capital Generation',
+  gross_margin: 'Unit Economics',
+  forward_pe: 'Valuation Profile',
+  revenue_yoy: 'Growth Velocity',
+}
+
+// what each tone means for the investment case, per metric
+const SWEEP_TEXT: Record<string, Record<Tone, string>> = {
+  war_chest_ratio: {
+    good: 'Cash covers debt, so the company is insulated from credit-market stress and keeps room to invest.',
+    ok: 'Cash nearly covers debt. No near-term pressure, but less room to manoeuvre if conditions tighten.',
+    watch: 'The cash buffer is thin against debt, which limits options in a tight credit market.',
+    bad: 'Cash covers well under half of debt, raising refinancing risk or the chance of a dilutive raise.',
+  },
+  fcf: {
+    good: 'The business generates its own cash and does not depend on outside funding.',
+    ok: 'Cash flow is roughly breakeven: self-sustaining, but with little surplus.',
+    watch:
+      'The company is burning cash. That can work for a growing business, but it needs execution or reserves.',
+    bad: 'Heavy cash burn makes the company dependent on raising new money.',
+  },
+  gross_margin: {
+    good: 'Margins point to real pricing power and room to absorb cost increases.',
+    ok: 'Margins are typical for manufacturing or retail: workable, but no strong moat.',
+    watch: 'Thin margins leave little room for error if input costs rise.',
+    bad: 'Margins are too thin, or negative, to support overheads over time.',
+  },
+  forward_pe: {
+    good: 'The price leaves a margin of safety if earnings hold up.',
+    ok: 'The valuation is in a normal range: the market expects steady delivery, not perfection.',
+    watch: 'The valuation already assumes strong growth, so a miss could hit the price.',
+    bad: 'The valuation is stretched, or there are no profits to value, so the price rests on future results.',
+  },
+  revenue_yoy: {
+    good: 'Revenue is growing at a healthy pace, a clear demand signal.',
+    ok: 'Growth is steady but modest. Watch for any slowdown.',
+    watch: 'Revenue is close to flat, which can mean a saturated market or lost share.',
+    bad: 'Revenue is shrinking, a sign of falling demand that has to be reversed.',
+  },
+}
+
 function runFundamentalSweep(metrics: Partial<Metrics> | null | undefined = {}) {
-  const sweep: { title: string; type: string; text: string }[] = []
-  let flagCount = 0,
-    bullCount = 0,
-    bearCount = 0
-
-  const wcr = metrics?.war_chest_ratio
-  const fcf = metrics?.fcf
-  const gm = metrics?.gross_margin
-  const pe = metrics?.forward_pe
-  const rev = metrics?.revenue_yoy
-
-  if (wcr == null && fcf == null && gm == null && pe == null && rev == null) return null
-
-  // 1. balance sheet liquidity (war chest ratio)
-  if (wcr != null) {
-    if (wcr >= 2) {
-      bullCount++
-      sweep.push({
-        title: 'Liquidity & Solvency',
-        type: 'Bull',
-        text: `Passes the balance sheet sweep with distinction, showcasing an elite cash-to-debt ratio of ${wcr === 999 ? '∞' : wcr.toFixed(2)}x. Maintaining a massive net-cash position insulates the firm entirely from corporate credit market freezes and maximizes capital velocity.`,
-      })
-    } else if (wcr >= 1) {
-      sweep.push({
-        title: 'Liquidity & Solvency',
-        type: 'Neutral',
-        text: `The capital structure resides on solid footing, with liquid cash reserves fully offsetting aggregate debt obligations (${wcr.toFixed(2)}x ratio). This creates a highly stable, neutral foundation that buffers core corporate operations.`,
-      })
-    } else if (wcr >= 0.5) {
-      bearCount++
-      sweep.push({
-        title: 'Liquidity & Solvency',
-        type: 'Bear',
-        text: `The capital stack reveals notable operational leverage, with cash covering only ${(wcr * 100).toFixed(0)}% of debt liabilities. This narrow buffer poses no immediate distress but significantly restricts strategic optionality in a tight macroeconomic environment.`,
-      })
-    } else {
-      flagCount++
-      sweep.push({
-        title: 'Liquidity & Solvency',
-        type: 'Flag',
-        text: `Cash reserves offset a meager ${(wcr * 100).toFixed(0)}% of total debt obligations. This aggressive structural leverage shifts the probability check heavily to the downside, exposing the equity to acute debt rollover risks or highly dilutive emergency offerings.`,
-      })
-    }
-  }
-
-  // 2. free cash flow architecture
-  if (fcf != null) {
-    const b = fcf / 1e9
-    if (fcf > 5e9) {
-      bullCount++
-      sweep.push({
-        title: 'Capital Generation',
-        type: 'Bull',
-        text: `Free cash flow functions as an elite structural compounding engine, printing an exceptional $${b.toFixed(1)}B on an annualized basis. This establishes an impregnable economic moat, rendering the business entirely self-funding.`,
-      })
-    } else if (fcf > 0) {
-      sweep.push({
-        title: 'Capital Generation',
-        type: 'Neutral',
-        text: `Core business operations are net-positive and self-sustaining, delivering a healthy $${b.toFixed(2)}B in free cash flow. This confirms that current customer acquisition models yield surplus capital after operational maintenance.`,
-      })
-    } else if (fcf > -1e9) {
-      bearCount++
-      sweep.push({
-        title: 'Capital Generation',
-        type: 'Bear',
-        text: `Free cash flow registers an operational deficit of $${Math.abs(b).toFixed(2)}B. While aggressive cash burn can be acceptable for infrastructure plays scaling backlogs, this structure demands near-flawless execution to avoid becoming a capital trap.`,
-      })
-    } else {
-      flagCount++
-      sweep.push({
-        title: 'Capital Generation',
-        type: 'Flag',
-        text: `The enterprise is enduring a severe, systemic capital drain, burning through a massive $${Math.abs(b).toFixed(1)}B in FCF annually. Without a definitive path to operating leverage, this magnitude of cash destruction forces perpetual dependence on external equity.`,
-      })
-    }
-  }
-
-  // 3. unit economics & margins
-  if (gm != null) {
-    const pct = (gm * 100).toFixed(1)
-    if (gm > 0.6) {
-      bullCount++
-      sweep.push({
-        title: 'Unit Economics',
-        type: 'Bull',
-        text: `A stellar gross margin of ${pct}% confirms dominant pricing power. This profile creates a massive financial cushion capable of absorbing sudden upstream cost spikes or intense inflationary pressures without degrading bottom-line profitability.`,
-      })
-    } else if (gm > 0.3) {
-      sweep.push({
-        title: 'Unit Economics',
-        type: 'Neutral',
-        text: `The gross margin of ${pct}% demonstrates a stable and healthy spread between gross revenues and primary cost of goods sold, indicating robust baseline efficiency.`,
-      })
-    } else if (gm > 0.1) {
-      bearCount++
-      sweep.push({
-        title: 'Unit Economics',
-        type: 'Bear',
-        text: `Operating on compressed gross margins of ${pct}% leaves the company with zero margin for error. A lack of structural pricing power makes the business acutely vulnerable to minor escalations in raw input costs.`,
-      })
-    } else {
-      flagCount++
-      sweep.push({
-        title: 'Unit Economics',
-        type: 'Flag',
-        text: `The severely depressed gross margin of ${pct}% exposes structurally broken unit economics. The company cannot generate enough gross spread to support its fixed overhead and debt service over a sustainable horizon.`,
-      })
-    }
-  }
-
-  // 4. valuation multiples (forward P/E)
-  if (pe != null && pe > 0) {
-    if (pe < 15) {
-      bullCount++
-      sweep.push({
-        title: 'Valuation Profile',
-        type: 'Bull',
-        text: `At a forward P/E of ${pe.toFixed(1)}x, the current market pricing factors in a deep structural margin of safety, offering highly asymmetric upside if earnings stabilize or stage a modest recovery.`,
-      })
-    } else if (pe < 30) {
-      sweep.push({
-        title: 'Valuation Profile',
-        type: 'Neutral',
-        text: `The forward P/E of ${pe.toFixed(1)}x reflects a thoroughly reasonable and grounded valuation. The market is assigning a standard equity growth premium without embedding hyper-extended operational targets.`,
-      })
-    } else if (pe < 50) {
-      bearCount++
-      sweep.push({
-        title: 'Valuation Profile',
-        type: 'Bear',
-        text: `Trading at an elevated forward P/E of ${pe.toFixed(1)}x, the equity embeds steep growth expectations. Any minor earnings deceleration at these valuation heights will trigger rapid multiple compression.`,
-      })
-    } else {
-      flagCount++
-      sweep.push({
-        title: 'Valuation Profile',
-        type: 'Flag',
-        text: `A hyper-extended forward P/E of ${pe.toFixed(1)}x prices in absolute operational perfection. The stock completely lacks a fundamental valuation floor, rendering it profoundly vulnerable to macro shocks or momentum unwinds.`,
-      })
-    }
-  }
-
-  if (pe == null && isLossMaking(metrics)) {
-    bearCount++
-    sweep.push({
-      title: 'Valuation Profile',
-      type: 'Bear',
-      text: `The company is currently unprofitable (net margin ${((metrics?.net_margin ?? 0) * 100).toFixed(1)}%), so there is no meaningful P/E to anchor the valuation. The price rests entirely on future profitability that has yet to materialise.`,
-    })
-  }
-
-  // 5. growth velocity (revenue YoY)
-  if (rev != null) {
-    const pct = (rev * 100).toFixed(1)
-    if (rev > 0.25) {
-      bullCount++
-      sweep.push({
-        title: 'Growth Velocity',
-        type: 'Bull',
-        text: `Top-line revenue expansion of ${pct}% YoY places the firm in hypergrowth territory. Demand is accelerating linearly, proving that the business is scaling market share rapidly.`,
-      })
-    } else if (rev > 0.08) {
-      sweep.push({
-        title: 'Growth Velocity',
-        type: 'Neutral',
-        text: `A reliable year-over-year revenue expansion of ${pct}% points to stable product-market fit and structured, programmatic execution across core regional segments.`,
-      })
-    } else if (rev >= 0) {
-      bearCount++
-      sweep.push({
-        title: 'Growth Velocity',
-        type: 'Bear',
-        text: `Revenue growth has decelerated to a modest ${pct}% YoY. This top-line stagnation signals that the addressable market may be approaching near-term saturation or encountering fierce competitive headwinds.`,
-      })
-    } else {
-      flagCount++
-      sweep.push({
-        title: 'Growth Velocity',
-        type: 'Flag',
-        text: `Revenue contracted by ${Math.abs(Number(pct))}% YoY. Active demand destruction or structural market share erosion represents a severe fundamental decay that must be decisively reversed.`,
-      })
-    }
-  }
-
   const summary = generateMetricsSummary(metrics)
-  const score = summary?.score ?? 50
-  const verdict = summary?.verdict?.label ?? 'Mixed but Stable'
-  const verdictColor = themeColor(
-    (summary && VERDICT_HEX[summary.verdict.color]) ?? VERDICT_HEX.neutral,
-  )
+  if (!summary || summary.items.every((i) => !i.result)) return null
 
-  // which side the probability check lands on: colours the box (green bull,
-  // red bear, grey when evenly matched)
-  let probabilityText
-  let stance: Stance
-  if (flagCount > 0) {
-    stance = 'bear'
-    probabilityText = `Terminal Red Flag detected. The Bear case heavily outweighs Bull probabilities due to acute structural constraints. Strict capital protection is advised.`
-  } else if (bullCount > bearCount * 2) {
-    stance = 'bull'
-    probabilityText = `The Bull case probability is highly dominant. The fundamental architecture presents robust, self-sustaining upside with heavily insulated downside risk.`
-  } else if (bullCount > bearCount) {
-    stance = 'bull'
-    probabilityText = `The Bull case probability remains favorable. Operational strengths outnumber identified risks, supporting a constructive outlook.`
-  } else if (bearCount > bullCount) {
-    stance = 'bear'
-    probabilityText = `The Bear case probability is currently elevated. Material downside risks and operational constraints demand strict neutrality and defensive sizing.`
-  } else {
-    stance = 'neutral'
-    probabilityText = `Bear and Bull probabilities are evenly matched. The asset presents a strictly neutral risk/reward profile requiring patient observation.`
-  }
+  const sweep: SweepItem[] = summary.items
+    .filter((i) => i.result)
+    .map((i) => {
+      const r = i.result!
+      return {
+        title: SWEEP_TITLES[i.key] ?? i.label,
+        type: TONE_TO_TYPE[r.tone],
+        // the Metrics Summary already shows each note; here, what it means for the case
+        text: `${r.label}. ${SWEEP_TEXT[i.key]?.[r.tone] ?? ''}`.trim(),
+      }
+    })
+
+  const { score, verdict } = summary
+  const verdictColor = themeColor(VERDICT_HEX[verdict.color] ?? VERDICT_HEX.neutral)
+
+  // the box follows the verdict, so its colour can never contradict the badge
+  const stance: Stance =
+    verdict.color === 'green' ? 'bull' : verdict.color === 'neutral' ? 'neutral' : 'bear'
+  const bulls = sweep.filter((s) => s.type === 'Bull').length
+  const bears = sweep.filter((s) => s.type === 'Bear').length
+  const risks = sweep.filter((s) => s.type === 'Risk')
+  const riskWords = risks.length
+    ? `${plural(risks.length, 'major risk')} (${listTitles(risks)})`
+    : 'no major risks'
+  const tally = `${plural(bulls, 'strength')}, ${plural(bears, 'weak spot')} and ${riskWords}`
+  let probabilityText: string
+  if (stance === 'bull') probabilityText = `The bull case leads: ${tally}.`
+  else if (stance === 'bear') probabilityText = `The bear case leads: ${tally}.`
+  else if (risks.length)
+    probabilityText = `Mixed: ${tally}. The strengths lift the score, but a major risk keeps the verdict from turning positive.`
+  else
+    probabilityText = `Mixed: ${tally}. Once each point is weighted, neither side has a clear edge.`
 
   const closer = buildFinalVerdict(sweep, stance, score)
 
-  return { sweep, probabilityText, stance, verdict, score, verdictColor, closer }
+  return { sweep, probabilityText, stance, verdict: verdict.label, score, verdictColor, closer }
 }
 
 // ETF analysis engine
@@ -950,19 +832,20 @@ function AssessmentBadge({ type }: { type: string }) {
       color: 'var(--green)',
       icon: TrendingUp,
     },
+    // same colours as the metric tiles: grey neutral, yellow weak spot, red major risk
     Neutral: {
-      bg: 'color-mix(in srgb, var(--yellow) 8%, transparent)',
-      border: 'color-mix(in srgb, var(--yellow) 20%, transparent)',
-      color: 'var(--yellow)',
+      bg: 'var(--surface-2)',
+      border: 'var(--border)',
+      color: 'var(--muted)',
       icon: Minus,
     },
     Bear: {
-      bg: 'color-mix(in srgb, var(--orange) 8%, transparent)',
-      border: 'color-mix(in srgb, var(--orange) 20%, transparent)',
-      color: 'var(--orange)',
+      bg: 'color-mix(in srgb, var(--yellow) 8%, transparent)',
+      border: 'color-mix(in srgb, var(--yellow) 20%, transparent)',
+      color: 'var(--yellow)',
       icon: TrendingDown,
     },
-    Flag: {
+    Risk: {
       bg: 'color-mix(in srgb, var(--red) 8%, transparent)',
       border: 'color-mix(in srgb, var(--red) 20%, transparent)',
       color: 'var(--red)',
@@ -1482,6 +1365,9 @@ export function RuleBasedAssessmentCard({
         }}
       >
         <strong style={{ color: 'var(--ink)' }}>Final Verdict:</strong> {closer}
+      </div>
+      <div style={{ marginTop: 16 }}>
+        <CardInfo id="bullBear" />
       </div>
     </div>
   )

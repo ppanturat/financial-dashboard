@@ -113,8 +113,9 @@ test('market view groups its cards into sections you can jump to', async ({ page
   await expect(page.getByText('Technical Trigger')).toBeInViewport()
   await expect(page.getByText(/Based on daily closes through/)).toBeVisible()
 
-  // the sample stock has more bear than bull points: the box is red
-  await expect(page.getByTestId('probability-check')).toHaveAttribute('data-stance', 'bear')
+  // the sample stock scores "Mixed but Stable": the box follows that verdict
+  // instead of turning red on its own count of bear points
+  await expect(page.getByTestId('probability-check')).toHaveAttribute('data-stance', 'neutral')
   expect(errors).toEqual([])
 })
 

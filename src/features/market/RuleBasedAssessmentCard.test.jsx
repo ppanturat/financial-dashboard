@@ -29,10 +29,20 @@ describe('Bear vs. Bull Probability Check colour', () => {
     expect(el.textContent).toContain('Bear case leads')
   })
 
-  it('stays neutral grey when both sides are even', () => {
-    const el = box({ war_chest_ratio: 1.5 })
+  it('stays neutral grey, never green, when a strong profile has a major risk', () => {
+    // strong business, extreme valuation: the score is high but the box must
+    // not be green next to a major risk (and the verdict badge agrees)
+    const el = box({
+      war_chest_ratio: 15,
+      fcf: 2e9,
+      gross_margin: 0.8,
+      forward_pe: 180,
+      revenue_yoy: 0.48,
+    })
     expect(el.dataset.stance).toBe('neutral')
     expect(el.style.background).toBe('var(--surface-2)')
+    expect(el.textContent).toContain('1 major risk (valuation profile)')
+    expect(el.textContent).not.toContain('Terminal Red Flag')
   })
 })
 
@@ -53,15 +63,15 @@ describe('Final Verdict', () => {
       gross_margin: 0.45,
       revenue_yoy: 0.06,
     })
-    expect(text).toMatch(/Score \d+\/100 from 1 bull, 2 bear and 1 neutral point\./)
-    expect(text).toContain('The upside rests on capital generation.')
-    expect(text).toContain('The main risks are liquidity & solvency and growth velocity.')
-    expect(text).toContain('the risks outweigh the strengths')
+    expect(text).toMatch(/Score \d+\/100 from 2 bull, 1 bear and 1 neutral point\./)
+    expect(text).toContain('The upside rests on capital generation and unit economics.')
+    expect(text).toContain('The main risk is liquidity & solvency.')
+    expect(text).toContain('evenly matched')
     expect(text).not.toContain('pricing power')
   })
 
-  it('calls out a red flag first', () => {
+  it('calls out a major risk first', () => {
     const text = verdictOf({ fcf: -5e9 })
-    expect(text).toContain('is a red flag')
+    expect(text).toContain('Capital generation is a major risk')
   })
 })
