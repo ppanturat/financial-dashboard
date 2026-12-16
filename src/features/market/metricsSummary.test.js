@@ -108,3 +108,19 @@ describe('loss-making companies', () => {
     expect(s.score).toBe(78)
   })
 })
+
+describe('verdict narrative', () => {
+  it('reads as two plain sentences', () => {
+    const { text } = generateMetricsSummary({
+      war_chest_ratio: 15,
+      fcf: 2e9,
+      gross_margin: 0.8,
+      forward_pe: 180,
+      revenue_yoy: 0.48,
+    }).verdict
+    expect(text).toMatch(
+      /^A gross margin of 80\.0% shows strong pricing power, cash generation is strong and the balance sheet carries manageable debt\. Revenue is growing at a healthy pace, but the valuation demands flawless execution\. /,
+    )
+    expect(text).not.toMatch(/, [A-Z]|\. [a-z]/)
+  })
+})

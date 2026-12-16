@@ -106,39 +106,38 @@ function buildVerdict(score: number, scores: MaybeScore[]): Verdict {
 
   const [warChest, fcf, margin, pe, growth] = scores
 
-  // build contextual phrases from available data
-  const parts = []
-
+  // two plain sentences: what the business looks like, then growth and price
+  const pct = margin?.note.match(/^-?[\d.]+%/)?.[0]
+  const business: string[] = []
   if (margin?.color === 'green')
-    parts.push(
-      `With a ${margin.note.split('—')[0].trim().toLowerCase()}, the business demonstrates strong pricing power`,
-    )
+    business.push(`a gross margin of ${pct ?? 'this size'} shows strong pricing power`)
   else if (margin?.color === 'red')
-    parts.push(`Margin pressure is a concern — ${margin.note.toLowerCase()}`)
+    business.push(`a gross margin of ${pct ?? 'this size'} leaves little room for error`)
+  if (fcf?.color === 'green') business.push(`cash generation is ${fcf.label.toLowerCase()}`)
+  else if (fcf?.color === 'red') business.push('cash burn is a risk to long-term solvency')
+  if (warChest?.color === 'green') business.push('the balance sheet carries manageable debt')
+  else if (warChest?.color === 'red') business.push('the balance sheet is under leverage pressure')
 
-  if (fcf?.color === 'green') parts.push(`cash generation is robust (${fcf.label.toLowerCase()})`)
-  else if (fcf?.color === 'red') parts.push(`cash burn poses a risk to long-term solvency`)
-
-  if (warChest?.color === 'green') parts.push(`and the balance sheet carries manageable debt`)
-  else if (warChest?.color === 'red')
-    parts.push(`though the balance sheet is under notable leverage pressure`)
-
-  if (growth?.color === 'green') parts.push(`Revenue is expanding at a healthy pace`)
-  else if (growth?.color === 'red') parts.push(`Revenue momentum has weakened`)
-
-  if (pe?.color === 'green') parts.push(`with a valuation that still leaves room for upside`)
-  else if (pe?.color === 'red') parts.push(`while the valuation demands flawless execution`)
+  const outlook: { text: string; good: boolean }[] = []
+  if (growth?.color === 'green')
+    outlook.push({ text: 'revenue is growing at a healthy pace', good: true })
+  else if (growth?.color === 'red')
+    outlook.push({ text: 'revenue momentum has weakened', good: false })
+  if (pe?.color === 'green')
+    outlook.push({ text: 'the valuation still leaves room for upside', good: true })
+  else if (pe?.color === 'red')
+    outlook.push({ text: 'the valuation demands flawless execution', good: false })
   else if (pe?.color === 'yellow')
-    parts.push(`though the market has priced in significant future growth`)
+    outlook.push({ text: 'the market has already priced in strong growth', good: false })
 
-  let narrative = ''
-  if (parts.length >= 3) {
-    narrative =
-      parts[0] + ', ' + parts.slice(1, -1).join(', ') + '. ' + parts[parts.length - 1] + '.'
-    narrative = narrative.charAt(0).toUpperCase() + narrative.slice(1)
-  } else if (parts.length > 0) {
-    narrative = parts.join('. ') + '.'
+  const sentence = (s: string) => `${s.charAt(0).toUpperCase()}${s.slice(1)}.`
+  const sentences: string[] = []
+  if (business.length) sentences.push(sentence(listWords(business)))
+  if (outlook.length) {
+    const join = outlook.length === 2 && outlook[0].good !== outlook[1].good ? ', but ' : ' and '
+    sentences.push(sentence(outlook.map((o) => o.text).join(join)))
   }
+  const narrative = sentences.join(' ')
 
   // score-aligned verdict thresholds, same scale used everywhere — a red balance
   // sheet alone shouldn't kill a company with world-class FCF/margin/growth
