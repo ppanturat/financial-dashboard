@@ -1,5 +1,8 @@
 // shared verdict color keyword -> hex (matches CSS vars in variables.css)
 import type { Metrics } from '../../types/api'
+import { rate, TONE_COLOR, type RatedKey, type Tone } from './ratings'
+
+export { isLossMaking } from './ratings'
 
 export type VerdictColor = 'green' | 'yellow' | 'red' | 'neutral'
 export type ResultColor = 'green' | 'yellow' | 'red' | ''
@@ -8,6 +11,7 @@ export interface ScoreResult {
   score: number
   label: string
   color: ResultColor
+  tone: Tone
   note: string
 }
 
@@ -32,288 +36,10 @@ export const VERDICT_HEX: Record<VerdictColor, string> = {
   neutral: '#6b6a65',
 }
 
-function scoreWarChest(v: number | null | undefined): MaybeScore {
-  if (v == null) return null
-  if (v >= 3)
-    return {
-      score: 95,
-      label: 'Exceptional',
-      color: 'green',
-      note: 'Cash reserves dwarf total debt — near-zero financial distress risk.',
-    }
-  if (v >= 1.5)
-    return {
-      score: 80,
-      label: 'Strong',
-      color: 'green',
-      note: 'Cash comfortably exceeds debt obligations.',
-    }
-  if (v >= 1)
-    return {
-      score: 65,
-      label: 'Healthy',
-      color: 'green',
-      note: 'Cash covers debt. Balance sheet is in good shape.',
-    }
-  if (v >= 0.7)
-    return {
-      score: 50,
-      label: 'Adequate',
-      color: '',
-      note: 'Cash slightly below debt — manageable but worth watching.',
-    }
-  if (v >= 0.5)
-    return {
-      score: 35,
-      label: 'Thin',
-      color: 'yellow',
-      note: 'Limited cash buffer relative to debt load. Tightening conditions could pressure liquidity.',
-    }
-  if (v >= 0.2)
-    return {
-      score: 20,
-      label: 'Stressed',
-      color: 'red',
-      note: 'Cash covers less than half of debt. Refinancing risk is elevated.',
-    }
-  return {
-    score: 8,
-    label: 'Critical',
-    color: 'red',
-    note: 'Dangerously low cash-to-debt. High risk of financial distress or dilutive capital raise.',
-  }
-}
-
-function scoreFcf(v: number | null | undefined): MaybeScore {
-  if (v == null) return null
-  const b = v / 1e9
-  if (b >= 20)
-    return {
-      score: 98,
-      label: 'Exceptional',
-      color: 'green',
-      note: `FCF of $${b.toFixed(1)}B — massive capital generation machine.`,
-    }
-  if (b >= 5)
-    return {
-      score: 88,
-      label: 'Very Strong',
-      color: 'green',
-      note: `FCF of $${b.toFixed(1)}B — company self-funds growth with ease.`,
-    }
-  if (b >= 1)
-    return {
-      score: 75,
-      label: 'Strong',
-      color: 'green',
-      note: `FCF of $${b.toFixed(1)}B — healthy cash generation supporting operations and returns.`,
-    }
-  if (b >= 0.1)
-    return {
-      score: 60,
-      label: 'Positive',
-      color: 'green',
-      note: `Positive FCF — operations generating more cash than they consume.`,
-    }
-  if (b >= 0)
-    return {
-      score: 45,
-      label: 'Breakeven',
-      color: '',
-      note: 'Near-zero FCF — barely covering operational cash needs.',
-    }
-  if (b >= -0.5)
-    return {
-      score: 30,
-      label: 'Burning',
-      color: 'yellow',
-      note: `Negative FCF of $${Math.abs(b).toFixed(2)}B — burning cash. Sustainable only with strong growth or reserves.`,
-    }
-  if (b >= -2)
-    return {
-      score: 15,
-      label: 'High Burn',
-      color: 'red',
-      note: `Significant cash burn of $${Math.abs(b).toFixed(1)}B — survival depends on continued funding.`,
-    }
-  return {
-    score: 5,
-    label: 'Severe Burn',
-    color: 'red',
-    note: `Extreme cash burn of $${Math.abs(b).toFixed(1)}B — existential risk without immediate capital.`,
-  }
-}
-
-function scoreGrossMargin(v: number | null | undefined): MaybeScore {
-  if (v == null) return null
-  const pct = v * 100
-  if (pct >= 70)
-    return {
-      score: 95,
-      label: 'World-Class',
-      color: 'green',
-      note: `${pct.toFixed(1)}% gross margin — software/luxury-tier pricing power.`,
-    }
-  if (pct >= 50)
-    return {
-      score: 82,
-      label: 'Excellent',
-      color: 'green',
-      note: `${pct.toFixed(1)}% gross margin — strong pricing power and low unit costs.`,
-    }
-  if (pct >= 35)
-    return {
-      score: 65,
-      label: 'Good',
-      color: 'green',
-      note: `${pct.toFixed(1)}% gross margin — solid for most sectors.`,
-    }
-  if (pct >= 20)
-    return {
-      score: 48,
-      label: 'Average',
-      color: '',
-      note: `${pct.toFixed(1)}% gross margin — typical for manufacturing or retail.`,
-    }
-  if (pct >= 10)
-    return {
-      score: 30,
-      label: 'Thin',
-      color: 'yellow',
-      note: `${pct.toFixed(1)}% gross margin — minimal pricing power. Cost discipline is critical.`,
-    }
-  if (pct >= 0)
-    return {
-      score: 15,
-      label: 'Razor-Thin',
-      color: 'red',
-      note: `${pct.toFixed(1)}% gross margin — nearly no room for error on costs.`,
-    }
-  return {
-    score: 5,
-    label: 'Negative',
-    color: 'red',
-    note: `Negative gross margin — selling below cost. Unsustainable without rapid improvement.`,
-  }
-}
-
-function scoreForwardPE(v: number | null | undefined): MaybeScore {
-  if (v == null) return null
-  if (v <= 0)
-    return {
-      score: 20,
-      label: 'Loss-Making',
-      color: 'red',
-      note: 'Negative earnings — no meaningful P/E. Profitability is the core challenge.',
-    }
-  if (v < 10)
-    return {
-      score: 88,
-      label: 'Deep Value',
-      color: 'green',
-      note: `P/E of ${v.toFixed(1)}× — priced at a significant discount to historical norms.`,
-    }
-  if (v < 15)
-    return {
-      score: 80,
-      label: 'Cheap',
-      color: 'green',
-      note: `P/E of ${v.toFixed(1)}× — below market average. Potential value opportunity.`,
-    }
-  if (v < 20)
-    return {
-      score: 68,
-      label: 'Fair',
-      color: '',
-      note: `P/E of ${v.toFixed(1)}× — in line with broad market average.`,
-    }
-  if (v < 30)
-    return {
-      score: 55,
-      label: 'Moderate',
-      color: '',
-      note: `P/E of ${v.toFixed(1)}× — modest premium. Requires consistent earnings delivery.`,
-    }
-  if (v < 40)
-    return {
-      score: 40,
-      label: 'Premium',
-      color: 'yellow',
-      note: `P/E of ${v.toFixed(1)}× — richly valued. Market expects strong growth execution.`,
-    }
-  if (v < 60)
-    return {
-      score: 25,
-      label: 'Expensive',
-      color: 'red',
-      note: `P/E of ${v.toFixed(1)}× — expensive. Any miss in expectations could cause significant drawdown.`,
-    }
-  return {
-    score: 10,
-    label: 'Extreme',
-    color: 'red',
-    note: `P/E of ${v.toFixed(1)}× — priced for perfection. High risk of multiple compression.`,
-  }
-}
-
-function scoreRevenueYoY(v: number | null | undefined): MaybeScore {
-  if (v == null) return null
-  const pct = v * 100
-  if (pct >= 50)
-    return {
-      score: 98,
-      label: 'Hypergrowth',
-      color: 'green',
-      note: `${pct.toFixed(1)}% YoY growth — hypergrowth stage. Execution and margin trajectory are key.`,
-    }
-  if (pct >= 25)
-    return {
-      score: 88,
-      label: 'Very High',
-      color: 'green',
-      note: `${pct.toFixed(1)}% YoY growth — well above market rate. Strong demand signal.`,
-    }
-  if (pct >= 15)
-    return {
-      score: 75,
-      label: 'High',
-      color: 'green',
-      note: `${pct.toFixed(1)}% YoY growth — outpacing most peers.`,
-    }
-  if (pct >= 8)
-    return {
-      score: 60,
-      label: 'Healthy',
-      color: 'green',
-      note: `${pct.toFixed(1)}% YoY growth — solid, above-inflation growth.`,
-    }
-  if (pct >= 3)
-    return {
-      score: 48,
-      label: 'Modest',
-      color: '',
-      note: `${pct.toFixed(1)}% YoY growth — steady but low. Watch for deceleration.`,
-    }
-  if (pct >= 0)
-    return {
-      score: 35,
-      label: 'Flat',
-      color: 'yellow',
-      note: `${pct.toFixed(1)}% YoY growth — near stagnation. Pricing power or market share may be eroding.`,
-    }
-  if (pct >= -10)
-    return {
-      score: 20,
-      label: 'Declining',
-      color: 'red',
-      note: `${pct.toFixed(1)}% YoY — revenue contracting. Structural or cyclical headwind present.`,
-    }
-  return {
-    score: 8,
-    label: 'Collapsing',
-    color: 'red',
-    note: `${pct.toFixed(1)}% YoY — severe revenue contraction. Business model under serious threat.`,
-  }
+function score(key: RatedKey & keyof Metrics, metrics: Partial<Metrics>): MaybeScore {
+  const r = rate(key, metrics[key] as number | null | undefined, metrics)
+  if (!r) return null
+  return { score: r.score, label: r.label, color: TONE_COLOR[r.tone], tone: r.tone, note: r.note }
 }
 
 // fcf and gross margin are most predictive for long-term health; balance sheet
@@ -360,6 +86,11 @@ function computeWeightedScore(
   if (!totalWeight) return 0
   return Math.round(weightedSum / totalWeight)
 }
+
+const ITEM_LABELS = ['Balance Sheet', 'Cash Generation', 'Profitability', 'Valuation', 'Growth']
+
+const listWords = (w: string[]) =>
+  w.length < 2 ? (w[0] ?? '') : `${w.slice(0, -1).join(', ')} and ${w[w.length - 1]}`
 
 // builds a paragraph-style verdict from scores
 function buildVerdict(score: number, scores: MaybeScore[]): Verdict {
@@ -417,6 +148,15 @@ function buildVerdict(score: number, scores: MaybeScore[]): Verdict {
     margin?.color === 'red',
   ].filter(Boolean).length
 
+  // a major risk anywhere keeps the verdict off green, so the headline can't
+  // say "Positive" while the Bull vs. Bear box lists a major risk
+  const majorRisks = ITEM_LABELS.filter((_, i) => scores[i]?.tone === 'bad')
+  if (score >= 70 && majorRisks.length && criticalRedFlags <= 1)
+    return {
+      label: 'Mixed but Stable',
+      color: 'neutral',
+      text: `${narrative} The score of ${score}/100 is strong, but ${listWords(majorRisks).toLowerCase()} ${majorRisks.length > 1 ? 'are' : 'is'} rated a major risk, which holds the verdict at mixed rather than positive.`,
+    }
   if (score >= 80 && criticalRedFlags === 0)
     return {
       label: 'Strong Buy Signal',
@@ -454,27 +194,16 @@ function buildVerdict(score: number, scores: MaybeScore[]): Verdict {
   }
 }
 
-/**
- * Yahoo leaves out a negative P/E, so a company losing money would otherwise
- * just have no valuation score and be averaged over its other four metrics.
- * With no forward P/E and a negative net margin, treat it as loss-making.
- */
-export function isLossMaking(metrics: Partial<Metrics> | null | undefined): boolean {
-  if (!metrics) return false
-  const nm = metrics.net_margin
-  return metrics.forward_pe == null && nm != null && nm < 0
-}
-
 export function generateMetricsSummary(
   metrics: Partial<Metrics> | null | undefined,
 ): MetricsSummary | null {
   if (!metrics) return null
 
-  const warChest = scoreWarChest(metrics.war_chest_ratio)
-  const fcf = scoreFcf(metrics.fcf)
-  const margin = scoreGrossMargin(metrics.gross_margin)
-  const pe = scoreForwardPE(isLossMaking(metrics) ? -1 : metrics.forward_pe)
-  const growth = scoreRevenueYoY(metrics.revenue_yoy)
+  const warChest = score('war_chest_ratio', metrics)
+  const fcf = score('fcf', metrics)
+  const margin = score('gross_margin', metrics)
+  const pe = score('forward_pe', metrics)
+  const growth = score('revenue_yoy', metrics)
 
   const scores = [warChest, fcf, margin, pe, growth]
   const avgScore = computeWeightedScore(warChest, fcf, margin, pe, growth)
@@ -485,11 +214,11 @@ export function generateMetricsSummary(
     score: avgScore,
     verdict,
     items: [
-      { key: 'war_chest_ratio', label: 'Balance Sheet', result: warChest },
-      { key: 'fcf', label: 'Cash Generation', result: fcf },
-      { key: 'gross_margin', label: 'Profitability', result: margin },
-      { key: 'forward_pe', label: 'Valuation', result: pe },
-      { key: 'revenue_yoy', label: 'Growth', result: growth },
+      { key: 'war_chest_ratio', label: ITEM_LABELS[0], result: warChest },
+      { key: 'fcf', label: ITEM_LABELS[1], result: fcf },
+      { key: 'gross_margin', label: ITEM_LABELS[2], result: margin },
+      { key: 'forward_pe', label: ITEM_LABELS[3], result: pe },
+      { key: 'revenue_yoy', label: ITEM_LABELS[4], result: growth },
     ],
   }
 }

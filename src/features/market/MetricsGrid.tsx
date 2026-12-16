@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { METRIC_DEFS } from '../../lib/constants'
-import { fmt, getMetricColor } from '../../lib/formatters'
+import { fmt } from '../../lib/formatters'
+import { rate, scaleFor, TONE_COLOR, type Tone } from './ratings'
 import type { Metrics } from '../../types/api'
 
 type MetricDef = (typeof METRIC_DEFS)[number]
@@ -9,20 +10,24 @@ type MetricValue = Metrics[keyof Metrics] | undefined
 interface MetricCardProps {
   def: MetricDef
   value: MetricValue
+  metrics: Partial<Metrics> | null
   isEtf: boolean
   loading: boolean
   tooltipOpen: string | null
   onToggleTip: (key: string) => void
 }
 
-// scale bar for tooltip
-function ScaleBar({ scale }: { scale?: string }) {
-  if (!scale) return null
-  // parse the scale string into segments
-  const segments = scale
-    .split('·')
-    .map((s) => s.trim())
-    .filter(Boolean)
+const TONE_DOT: Record<Tone, string> = {
+  good: 'var(--green)',
+  ok: 'rgba(255,255,255,0.35)',
+  watch: 'var(--yellow)',
+  bad: 'var(--red)',
+}
+
+// the tooltip's scale, built from the same bands that colour the tile
+function ScaleBar({ metricKey, current }: { metricKey: string; current?: string }) {
+  const steps = scaleFor(metricKey)
+  if (!steps.length) return null
   return (
     <div style={{ marginTop: 10 }}>
       <div
@@ -37,20 +42,34 @@ function ScaleBar({ scale }: { scale?: string }) {
       >
         Scale
       </div>
-      {segments.map((seg, i) => (
+      {steps.map((st) => (
         <div
-          key={i}
+          key={st.range + st.label}
           style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 6,
             fontSize: 'var(--fs-sm)',
-            color: 'rgba(255,255,255,0.65)',
+            color: st.label === current ? '#fff' : 'rgba(255,255,255,0.65)',
+            fontWeight: st.label === current ? 700 : 400,
             fontFamily: 'var(--font-body)',
             lineHeight: 1.5,
             marginBottom: 2,
-            paddingLeft: 8,
-            borderLeft: `2px solid rgba(255,255,255,${0.1 + (i / segments.length) * 0.3})`,
           }}
         >
-          {seg}
+          <span
+            aria-hidden
+            style={{
+              width: 7,
+              height: 7,
+              borderRadius: '50%',
+              background: TONE_DOT[st.tone],
+              flexShrink: 0,
+            }}
+          />
+          <span>
+            {st.range} · {st.label}
+          </span>
         </div>
       ))}
     </div>
@@ -58,8 +77,18 @@ function ScaleBar({ scale }: { scale?: string }) {
 }
 
 // single metric card
-function MetricCard({ def, value, isEtf, loading, tooltipOpen, onToggleTip }: MetricCardProps) {
-  const color = isEtf ? '' : getMetricColor(value, def.colorType)
+function MetricCard({
+  def,
+  value,
+  metrics,
+  isEtf,
+  loading,
+  tooltipOpen,
+  onToggleTip,
+}: MetricCardProps) {
+  // same rating the Metrics Summary and the Bull vs. Bear box use
+  const rating = isEtf || loading ? null : rate(def.key, value as number | null, metrics)
+  const color = rating ? TONE_COLOR[rating.tone] : ''
   const cardElRef = useRef<HTMLDivElement>(null)
   const isTooltipOpen = tooltipOpen === def.key
 
@@ -169,6 +198,7 @@ function MetricCard({ def, value, isEtf, loading, tooltipOpen, onToggleTip }: Me
           fmt(value, def.type)
         )}
       </div>
+      {rating && <div className="metric-rating">{rating.label}</div>}
 
       {/* Tooltip */}
       {isTooltipOpen && (
@@ -220,7 +250,20 @@ function MetricCard({ def, value, isEtf, loading, tooltipOpen, onToggleTip }: Me
           >
             {def.meaning}
           </p>
-          <ScaleBar scale={def.scale} />
+          {def.useWhen && (
+            <p
+              style={{
+                margin: '8px 0 0',
+                fontSize: 'var(--fs-sm)',
+                lineHeight: 1.55,
+                color: 'rgba(255,255,255,0.88)',
+              }}
+            >
+              <strong style={{ color: '#fff' }}>Use it when </strong>
+              {def.useWhen}
+            </p>
+          )}
+          <ScaleBar metricKey={def.key} current={rating?.label} />
         </div>
       )}
     </div>
@@ -321,6 +364,7 @@ export function MetricsGrid({ metrics, isEtf, loading }: MetricsGridProps) {
             key={def.key}
             def={def}
             value={metrics?.[def.key as keyof Metrics]}
+            metrics={metrics}
             isEtf={isEtf}
             loading={loading}
             tooltipOpen={tooltipOpen}

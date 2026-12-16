@@ -27,32 +27,6 @@ export const fmt = (num: number | 'SELF_FUNDING' | null | undefined, type?: FmtT
   return String(num)
 }
 
-export const getMetricColor = (
-  val: number | 'SELF_FUNDING' | null | undefined,
-  type: string,
-): string => {
-  if (val == null) return ''
-  // callers only pass 'SELF_FUNDING' together with type 'runway'
-  const n = val as number
-  if (type === 'warChest') return n < 0.5 ? 'red' : n < 1.0 ? 'yellow' : 'green'
-  if (type === 'fcf' || type === 'margin') return n > 0 ? 'green' : 'red'
-  if (type === 'pe') return n > 40 ? 'red' : n < 15 ? 'green' : ''
-  // each of these follows the scale text on its tile (src/lib/constants.js)
-  if (type === 'leverage')
-    return n < 0 ? '' : n > 3 ? 'red' : n > 1.5 ? 'yellow' : n < 0.5 ? 'green' : ''
-  if (type === 'currentRatio') return n < 1 ? 'red' : n < 1.5 ? 'yellow' : 'green'
-  if (type === 'ps') return n > 20 ? 'red' : n < 2 ? 'green' : ''
-  if (type === 'shortRatio') return n > 10 ? 'red' : ''
-  if (type === 'insider') return n >= 0.05 ? 'green' : ''
-  if (type === 'runway') {
-    // same 1.5yr / 3yr thresholds runTerminalRedFlagSweep uses for
-    // danger/caution/pass, expressed here in years to match the raw value
-    if (val === 'SELF_FUNDING') return 'green'
-    return val < 1.5 ? 'red' : val < 3 ? 'yellow' : 'green'
-  }
-  return ''
-}
-
 /**
  * Derives the Cash Runway metric (in years, or the sentinel 'SELF_FUNDING')
  * from the raw metrics payload, the same way runTerminalRedFlagSweep does

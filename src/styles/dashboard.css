@@ -654,3 +654,20 @@ article p {
     --mkt-nav-top: -16px;
   }
 }
+
+/* the tile's rating word, from the same bands as the Metrics Summary */
+.metric-rating {
+  margin-top: 6px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--muted);
+}
+.metric-card.green .metric-rating {
+  color: var(--green-text);
+}
+.metric-card.yellow .metric-rating {
+  color: var(--yellow-text);
+}
+.metric-card.red .metric-rating {
+  color: var(--red-text);
+}
