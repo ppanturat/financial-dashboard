@@ -654,3 +654,39 @@ article p {
     --mkt-nav-top: -16px;
   }
 }
+
+/* ── technical trigger info box ─────────────────── */
+/* anchored to the whole criterion row (not the tiny ⓘ button), so it always
+   fits inside the card: never wider than the row or 360px, never off-screen */
+.tech-criterion {
+  position: relative;
+}
+.tech-info-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  max-width: 360px;
+  z-index: 15; /* above neighbouring cards, below the sticky section nav */
+  background: var(--tooltip-bg);
+  color: var(--tooltip-text);
+  border-radius: 10px;
+  padding: 12px 14px;
+  box-shadow: var(--tooltip-shadow);
+  pointer-events: none;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.tech-info-pop p {
+  margin: 0;
+}
+.tech-info-pop p + p {
+  margin-top: 6px;
+}
+.tech-info-good {
+  color: var(--tooltip-good);
+}
+.tech-info-bad {
+  color: var(--tooltip-bad);
+}
