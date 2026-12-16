@@ -111,6 +111,15 @@
   --text-3: #6b6a65; /* captions */
   --on-accent: #fff;
   --tooltip-bg: #111;
+  /* text on the dark tooltip surface (the same in both themes) */
+  --tooltip-text: #fff;
+  --tooltip-good: #86efac;
+  --tooltip-bad: #fca5a5;
+  --tooltip-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+  /* stacking order: the header (and its dropdowns) must sit above the sticky
+     section nav that scrolls under it on the Market view */
+  --z-sticky: 20;
+  --z-header: 30;
   --shade-4: rgba(0, 0, 0, 0.04);
   --shade-5: rgba(0, 0, 0, 0.05);
   --shade-6: rgba(0, 0, 0, 0.06);
@@ -190,6 +199,10 @@
   --text-3: #a3acbb;
   --on-accent: #fff;
   --tooltip-bg: #273043;
+  --tooltip-text: #fff;
+  --tooltip-good: #86efac;
+  --tooltip-bad: #fca5a5;
+  --tooltip-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
   --shade-4: rgba(255, 255, 255, 0.04);
   --shade-5: rgba(255, 255, 255, 0.05);
   --shade-6: rgba(255, 255, 255, 0.07);

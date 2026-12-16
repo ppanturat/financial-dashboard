@@ -35,7 +35,7 @@ function InfoTip({
 }) {
   const info = INFO[id]
   return (
-    <span style={{ position: 'relative', display: 'inline-flex' }}>
+    <span style={{ display: 'inline-flex' }}>
       <button
         onClick={(e) => {
           e.stopPropagation()
@@ -63,32 +63,14 @@ function InfoTip({
       </button>
 
       {open && (
-        <div
-          style={{
-            position: 'absolute',
-            top: 'calc(100% + 8px)',
-            left: 0,
-            zIndex: 200,
-            background: 'var(--tooltip-bg)',
-            color: '#fff',
-            borderRadius: 10,
-            padding: '12px 14px',
-            width: 240,
-            boxShadow: '0 8px 32px rgba(0,0,0,0.35)',
-            pointerEvents: 'none',
-          }}
-        >
-          <div style={{ fontSize: 'var(--fs-sm)', lineHeight: 1.5, marginBottom: 8 }}>
-            {info.what}
-          </div>
-          <div
-            style={{ fontSize: 'var(--fs-sm)', lineHeight: 1.5, color: '#86efac', marginBottom: 4 }}
-          >
+        <div className="tech-info-pop" role="tooltip">
+          <p>{info.what}</p>
+          <p className="tech-info-good">
             <strong>Good:</strong> {info.good}
-          </div>
-          <div style={{ fontSize: 'var(--fs-sm)', lineHeight: 1.5, color: '#fca5a5' }}>
+          </p>
+          <p className="tech-info-bad">
             <strong>Bad:</strong> {info.bad}
-          </div>
+          </p>
         </div>
       )}
     </span>
@@ -106,7 +88,7 @@ interface CriterionRowProps {
 
 function CriterionRow({ id, pass, label, detail, tooltipOpen, onToggleTip }: CriterionRowProps) {
   return (
-    <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+    <div className="tech-criterion" style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
       <span
         style={{
           width: 20,
