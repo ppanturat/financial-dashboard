@@ -59,8 +59,10 @@ Tests sit next to the file they test (`Foo.tsx` and `Foo.test.jsx`).
 | `useStockData.ts` | chart, metrics, description and quant inputs for the active ticker |
 | `useMarketQueries.ts` | TanStack Query keys and shared query options (also used by portfolio and network) |
 | `useFolders.ts` | watchlist folders and their tickers (`folders`, `portfolio_items`) |
-| `assessmentEngine.ts` | rule-based checks, technical trigger and the three quant model formulas |
+| `assessmentEngine.ts` | adoption and runway checks, technical trigger and the three quant model formulas |
 | `metricsSummary.ts` | the canonical 0–100 score and verdict |
+| `ratings.ts` | the bands that rate every metric (tile colour, Summary, Bull vs. Bear, tooltip scale) |
+| `cardInfo.ts`, `CardInfo.tsx` | "What is this?" text and row on each Market card |
 | `stockSegments.js` | ticker → segment tags for the price row |
 
 The formulas are explained in [Scoring and Quant Models](./11-scoring-and-quant-models.md).

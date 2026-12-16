@@ -130,10 +130,11 @@ export function MarketPage({ activeTicker, foldersLoading, session }: MarketPage
       <MarketSection
         id="assessment"
         title="Assessment"
+        lens={isEtf ? undefined : 'Headline · Fundamentals'}
         subtitle={
           isEtf
             ? 'Cost, concentration and diversification of the fund'
-            : 'Rule-based 0–100 score and the bull vs. bear case'
+            : 'The 0–100 score sums up the key metrics above, rated by the same rules as their colours'
         }
       >
         <MetricsSummaryCard
@@ -155,7 +156,8 @@ export function MarketPage({ activeTicker, foldersLoading, session }: MarketPage
         <MarketSection
           id="signals"
           title="Valuation & technicals"
-          subtitle="Is the price stretched, and is momentum turning?"
+          lens="Price & momentum"
+          subtitle="Looks at the price, not the business, so it can disagree with the score"
           columns
         >
           <ValuationBadge ticker={activeTicker} />
@@ -167,7 +169,8 @@ export function MarketPage({ activeTicker, foldersLoading, session }: MarketPage
         <MarketSection
           id="risk"
           title="Risk & quant models"
-          subtitle="Red-flag checks and academic composite models, informational only"
+          lens="Separate models"
+          subtitle="Each uses its own rules and is not part of the score, so it can disagree with it"
         >
           <AssessmentModulesAB adoption={adoptionResult} redFlag={redFlagResult} />
           {/* Altman Z / Piotroski F / Beneish M: standalone, not blended into

@@ -11,18 +11,28 @@ interface MarketSectionProps {
   id: string
   title?: string
   subtitle?: string
+  /** what the section looks at, e.g. "Fundamentals"; explains why sections can disagree */
+  lens?: string
   /** lays the section's cards out side by side on wide screens */
   columns?: boolean
   children: ReactNode
 }
 
 /** A titled group of cards. Hidden by CSS when none of its cards render. */
-export function MarketSection({ id, title, subtitle, columns, children }: MarketSectionProps) {
+export function MarketSection({
+  id,
+  title,
+  subtitle,
+  lens,
+  columns,
+  children,
+}: MarketSectionProps) {
   return (
     <section id={`mkt-${id}`} className="mkt-section" aria-label={title ?? id}>
       {title && (
         <div className="mkt-section-head">
           <h2 className="mkt-section-title">{title}</h2>
+          {lens && <span className="mkt-lens">{lens}</span>}
           {subtitle && <span className="mkt-section-sub">{subtitle}</span>}
         </div>
       )}

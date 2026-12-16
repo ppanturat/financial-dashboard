@@ -1,5 +1,6 @@
 // border-top accent only — border-left bleeds as a visible line in flex gaps
 import { useValuation } from './useMarketQueries'
+import { CardInfo } from './CardInfo'
 import { alpha } from '../../lib/theme'
 
 const FLAG_CONFIG = {
@@ -20,10 +21,11 @@ const FLAG_CONFIG = {
     detail:
       'Trading well above its historical P/E median — elevated expectations embedded in price.',
   },
+  // neutral grey, like a neutral metric tile: fair value is not a warning
   'Fair Value': {
-    color: 'var(--yellow)',
-    bg: 'var(--yellow-bg)',
-    border: 'var(--yellow-border-strong)',
+    color: 'var(--muted)',
+    bg: 'var(--surface-2)',
+    border: 'var(--border-md)',
     icon: '≈',
     label: 'Fair Value',
     detail: 'Current P/E is broadly in line with its historical median — balanced risk/reward.',
@@ -164,6 +166,7 @@ export function ValuationBadge({ ticker }: { ticker: string }) {
       <p style={{ margin: 0, fontSize: 'var(--fs-sm)', color: 'var(--text-3)', lineHeight: 1.5 }}>
         {cfg.detail}
       </p>
+      <CardInfo id="valuation" />
     </div>
   )
 }

@@ -5,14 +5,13 @@
  * exports:
  *   runAdoptionCheck(metrics)        -> module A result or null
  *   runTerminalRedFlagSweep(metrics) -> module B result or null
- *   runFundamentalSweep(metrics)     -> full 5-point sweep
- *   evaluateBuySignal(ticker)        -> module C (technical trigger), async boolean
+ *   evaluateTechnicalSignal(ticker)  -> module C (technical trigger)
  *   calculateAltmanZScore(inputs)      -> Altman Z bankruptcy-risk model
  *   calculatePiotroskiFScore(inputs)   -> Piotroski F fundamental-strength model
  *   calculateBeneishMScore(inputs)     -> Beneish M earnings-manipulation model
  *
  * NOTE on the three quant models below: they are deliberately kept OUT of
- * runFundamentalSweep()'s 0-100 weighted score. That score blends continuous
+ * the 0-100 weighted score (metricsSummary.ts). That score blends continuous
  * metrics (margins, P/E, growth) using a linear weighted average — Z/F/M are
  * categorical/binary composite models with their own internal weighting and
  * threshold semantics (a Z-Score "Grey Zone" isn't a percentage point on the
@@ -35,28 +34,6 @@ export interface CheckResult {
 
 export interface RedFlagResult extends CheckResult {
   runway: number | null
-}
-
-export type SweepType = 'Bull' | 'Bear' | 'Neutral' | 'Flag'
-export type SweepVerdict = 'Strong Buy' | 'Bullish' | 'Neutral' | 'Caution' | 'Risk Elevated'
-
-export interface SweepItem {
-  title: string
-  type: SweepType
-  text: string
-}
-
-export interface FundamentalSweep {
-  sweep: SweepItem[]
-  probabilityText: string
-  verdict: SweepVerdict
-  score: number
-  verdictColor: string
-  closer: string
-  bullCount: number
-  bearCount: number
-  flagCount: number
-  neutralCount: number
 }
 
 export interface TechnicalSignal {
@@ -283,276 +260,6 @@ export function runTerminalRedFlagSweep(metrics: MetricsInput = {}): RedFlagResu
   }
 }
 
-// full fundamental sweep
-
-/** runs all 5 core sweep checks (liquidity, FCF, margins, valuation, growth); null if no metrics available */
-export function runFundamentalSweep(
-  metrics: MetricsInput | null | undefined = {},
-): FundamentalSweep | null {
-  const wcr = metrics?.war_chest_ratio
-  const fcf = metrics?.fcf
-  const gm = metrics?.gross_margin
-  const pe = metrics?.forward_pe
-  const rev = metrics?.revenue_yoy
-
-  if (wcr == null && fcf == null && gm == null && pe == null && rev == null) return null
-
-  const sweep: SweepItem[] = []
-  let flagCount = 0,
-    bullCount = 0,
-    bearCount = 0,
-    neutralCount = 0
-
-  // 1. balance sheet liquidity
-  if (wcr != null) {
-    if (wcr >= 2) {
-      bullCount++
-      sweep.push({
-        title: 'Liquidity & Solvency',
-        type: 'Bull',
-        text: `Passes the balance sheet sweep with distinction, showcasing an elite cash-to-debt ratio of ${wcr === 999 ? '∞' : wcr.toFixed(2)}x. Maintaining a massive net-cash position insulates the firm entirely from corporate credit market freezes and maximizes capital velocity.`,
-      })
-    } else if (wcr >= 1) {
-      neutralCount++
-      sweep.push({
-        title: 'Liquidity & Solvency',
-        type: 'Neutral',
-        text: `The capital structure resides on solid footing, with liquid cash reserves fully offsetting aggregate debt obligations (${wcr.toFixed(2)}x ratio). This creates a highly stable, neutral foundation that buffers core corporate operations.`,
-      })
-    } else if (wcr >= 0.5) {
-      bearCount++
-      sweep.push({
-        title: 'Liquidity & Solvency',
-        type: 'Bear',
-        text: `The capital stack reveals notable operational leverage, with cash covering only ${(wcr * 100).toFixed(0)}% of debt liabilities. This narrow buffer poses no immediate distress but significantly restricts strategic optionality in a tight macroeconomic environment.`,
-      })
-    } else {
-      flagCount++
-      sweep.push({
-        title: 'Liquidity & Solvency',
-        type: 'Flag',
-        text: `Cash reserves offset a meager ${(wcr * 100).toFixed(0)}% of total debt obligations. This aggressive structural leverage shifts the probability check heavily to the downside, exposing the equity to acute debt rollover risks or highly dilutive emergency offerings.`,
-      })
-    }
-  }
-
-  // 2. free cash flow
-  if (fcf != null) {
-    if (fcf > 5e9) {
-      bullCount++
-      sweep.push({
-        title: 'Capital Generation',
-        type: 'Bull',
-        text: `Free cash flow functions as an elite structural compounding engine, printing an exceptional ${fmtDollars(fcf)} on an annualized basis. This establishes an impregnable economic moat, rendering the business entirely self-funding.`,
-      })
-    } else if (fcf > 0) {
-      neutralCount++
-      sweep.push({
-        title: 'Capital Generation',
-        type: 'Neutral',
-        text: `Core business operations are net-positive and self-sustaining, delivering a healthy ${fmtDollars(fcf)} in free cash flow. This confirms that current customer acquisition models yield surplus capital after operational maintenance.`,
-      })
-    } else if (fcf > -1e9) {
-      bearCount++
-      sweep.push({
-        title: 'Capital Generation',
-        type: 'Bear',
-        text: `Free cash flow registers an operational deficit of ${fmtDollars(Math.abs(fcf))}. While aggressive cash burn can be acceptable for infrastructure plays scaling backlogs, this structure demands near-flawless execution to avoid becoming a capital trap.`,
-      })
-    } else {
-      flagCount++
-      sweep.push({
-        title: 'Capital Generation',
-        type: 'Flag',
-        text: `The enterprise is enduring a severe, systemic capital drain, burning through a massive ${fmtDollars(Math.abs(fcf))} in FCF annually. Without a definitive path to operating leverage, this magnitude of cash destruction forces perpetual dependence on external equity.`,
-      })
-    }
-  }
-
-  // 3. unit economics
-  if (gm != null) {
-    const pct = (gm * 100).toFixed(1)
-    if (gm > 0.6) {
-      bullCount++
-      sweep.push({
-        title: 'Unit Economics',
-        type: 'Bull',
-        text: `A stellar gross margin of ${pct}% confirms dominant pricing power. This profile creates a massive financial cushion capable of absorbing sudden upstream cost spikes or intense inflationary pressures without degrading bottom-line profitability.`,
-      })
-    } else if (gm > 0.3) {
-      neutralCount++
-      sweep.push({
-        title: 'Unit Economics',
-        type: 'Neutral',
-        text: `The gross margin of ${pct}% demonstrates a stable and healthy spread between gross revenues and primary cost of goods sold, indicating robust baseline efficiency.`,
-      })
-    } else if (gm > 0.1) {
-      bearCount++
-      sweep.push({
-        title: 'Unit Economics',
-        type: 'Bear',
-        text: `Operating on compressed gross margins of ${pct}% leaves the company with zero margin for error. A lack of structural pricing power makes the business acutely vulnerable to minor escalations in raw input costs.`,
-      })
-    } else {
-      flagCount++
-      sweep.push({
-        title: 'Unit Economics',
-        type: 'Flag',
-        text: `The severely depressed gross margin of ${pct}% exposes structurally broken unit economics. The company cannot generate enough gross spread to support its fixed overhead and debt service over a sustainable horizon.`,
-      })
-    }
-  }
-
-  // 4. valuation
-  if (pe != null && pe > 0) {
-    if (pe < 15) {
-      bullCount++
-      sweep.push({
-        title: 'Valuation Profile',
-        type: 'Bull',
-        text: `At a forward P/E of ${pe.toFixed(1)}x, the current market pricing factors in a deep structural margin of safety, offering highly asymmetric upside if earnings stabilize or stage a modest recovery.`,
-      })
-    } else if (pe < 30) {
-      neutralCount++
-      sweep.push({
-        title: 'Valuation Profile',
-        type: 'Neutral',
-        text: `The forward P/E of ${pe.toFixed(1)}x reflects a thoroughly reasonable and grounded valuation. The market is assigning a standard equity growth premium without embedding hyper-extended operational targets.`,
-      })
-    } else if (pe < 50) {
-      bearCount++
-      sweep.push({
-        title: 'Valuation Profile',
-        type: 'Bear',
-        text: `Trading at an elevated forward P/E of ${pe.toFixed(1)}x, the equity embeds steep growth expectations. Any minor earnings deceleration at these valuation heights will trigger rapid multiple compression.`,
-      })
-    } else {
-      flagCount++
-      sweep.push({
-        title: 'Valuation Profile',
-        type: 'Flag',
-        text: `A hyper-extended forward P/E of ${pe.toFixed(1)}x prices in absolute operational perfection. The stock completely lacks a fundamental valuation floor, rendering it profoundly vulnerable to macro shocks or momentum unwinds.`,
-      })
-    }
-  }
-
-  // 5. growth velocity
-  if (rev != null) {
-    const pct = (rev * 100).toFixed(1)
-    if (rev > 0.25) {
-      bullCount++
-      sweep.push({
-        title: 'Growth Velocity',
-        type: 'Bull',
-        text: `Top-line revenue expansion of ${pct}% YoY places the firm in hypergrowth territory. Demand is accelerating linearly, proving that the business is scaling market share rapidly.`,
-      })
-    } else if (rev > 0.08) {
-      neutralCount++
-      sweep.push({
-        title: 'Growth Velocity',
-        type: 'Neutral',
-        text: `A reliable year-over-year revenue expansion of ${pct}% points to stable product-market fit and structured, programmatic execution across core regional segments.`,
-      })
-    } else if (rev >= 0) {
-      bearCount++
-      sweep.push({
-        title: 'Growth Velocity',
-        type: 'Bear',
-        text: `Revenue growth has decelerated to a modest ${pct}% YoY. This top-line stagnation signals that the addressable market may be approaching near-term saturation or encountering fierce competitive headwinds.`,
-      })
-    } else {
-      flagCount++
-      sweep.push({
-        title: 'Growth Velocity',
-        type: 'Flag',
-        text: `Revenue contracted by ${Math.abs(Number(pct))}% YoY. Active demand destruction or structural market share erosion represents a severe fundamental decay that must be decisively reversed.`,
-      })
-    }
-  }
-
-  // score calculation
-  const fcfWeight = fcf != null ? (fcf > 5e9 ? 2 : fcf > 0 ? 1 : fcf > -1e9 ? -1 : -2) : 0
-  const gmWeight = gm != null ? (gm > 0.6 ? 2 : gm > 0.3 ? 1 : gm > 0.1 ? -1 : -2) : 0
-  const wcrWeight = wcr != null ? (wcr >= 2 ? 2 : wcr >= 1 ? 1 : wcr >= 0.5 ? -1 : -2) : 0
-  const peWeight = pe != null && pe > 0 ? (pe < 15 ? 2 : pe < 30 ? 1 : pe < 50 ? -1 : -2) : 0
-  const revWeight = rev != null ? (rev > 0.25 ? 2 : rev > 0.08 ? 1 : rev >= 0 ? 0 : -2) : 0
-
-  const weightedNet = fcfWeight * 1.5 + gmWeight * 1.5 + wcrWeight + peWeight + revWeight
-  // max achievable weightedNet: fcfWeight(2×1.5=3) + gmWeight(2×1.5=3) +
-  // wcrWeight(2) + peWeight(2) + revWeight(2) = 12.0 — was previously
-  // hardcoded to 13.0, understating a "perfect" stock's score. Recalculate
-  // this if any new weighted factors are added to the sweep above.
-  const weightedMax = 12.0
-  const rawScore = Math.round(50 + (weightedNet / weightedMax) * 45)
-  const score = Math.min(97, Math.max(10, rawScore))
-
-  let verdict: SweepVerdict, verdictColor: string
-  if (score >= 80) {
-    verdict = 'Strong Buy'
-    verdictColor = '#16a34a'
-  } else if (score >= 68) {
-    verdict = 'Bullish'
-    verdictColor = '#22c55e'
-  } else if (score >= 52) {
-    verdict = 'Neutral'
-    verdictColor = '#ca8a04'
-  } else if (score >= 38) {
-    verdict = 'Caution'
-    verdictColor = '#ea580c'
-  } else {
-    verdict = 'Risk Elevated'
-    verdictColor = '#dc2626'
-  }
-
-  let probabilityText
-  if (flagCount > 0) {
-    probabilityText =
-      'Terminal Red Flag detected. The Bear case heavily outweighs Bull probabilities due to acute structural constraints. Strict capital protection is advised.'
-  } else if (bullCount > bearCount * 2) {
-    probabilityText =
-      'The Bull case probability is highly dominant. The fundamental architecture presents robust, self-sustaining upside with heavily insulated downside risk.'
-  } else if (bullCount > bearCount) {
-    probabilityText =
-      'The Bull case probability remains favorable. Operational strengths outnumber identified risks, supporting a constructive outlook.'
-  } else if (bearCount > bullCount) {
-    probabilityText =
-      'The Bear case probability is currently elevated. Material downside risks and operational constraints demand strict neutrality and defensive sizing.'
-  } else {
-    probabilityText =
-      'Bear and Bull probabilities are evenly matched. The asset presents a strictly neutral risk/reward profile requiring patient observation.'
-  }
-
-  const closers: Record<SweepVerdict, string> = {
-    'Strong Buy':
-      'The quantitative rules confirm an elite fundamental asset exhibiting high capital velocity, robust structural protection, and zero systemic flags.',
-    Bullish:
-      'The core quantitative metrics support a constructive growth outlook, though position sizes should account for standard baseline market risks.',
-    Neutral:
-      'Genuine core strengths are actively offset by explicit valuation or cash burn constraints, justifying a highly patient, non-directional accumulation approach.',
-    Caution:
-      'Risk indicators are multiplying across structural lines. Capital preservation dictates waiting for a deeper valuation discount or an explicit operational catalyst.',
-    'Risk Elevated':
-      'Systemic financial stressors are compounding simultaneously. The mathematical risk of sudden capital impairment heavily outweighs technical upside under current constraints.',
-  }
-
-  return {
-    sweep,
-    probabilityText,
-    verdict,
-    score,
-    verdictColor,
-    closer: closers[verdict],
-    bullCount,
-    bearCount,
-    flagCount,
-    neutralCount,
-  }
-}
-
-// module C: technical trigger (RSI / SMA / volume breakout) — needs daily
-// price/volume history, so it fetches its own data via GET /api/technicals/{ticker}
-
-/** simple moving average over the trailing `period` values */
 function calculateSMA(values: number[], period: number): number | null {
   if (values.length < period) return null
   const slice = values.slice(-period)
@@ -657,16 +364,6 @@ export async function evaluateTechnicalSignal(ticker: string): Promise<Technical
     console.error(`[TechnicalTriggerModule] evaluateTechnicalSignal failed for ${ticker}:`, err)
     return empty
   }
-}
-
-/**
- * returns true only if all 3 hold: 14-day rsi crossed 30 from below within
- * the last 3 days, price above 50-day sma, and volume >= 110% of the
- * trailing 20-day average.
- */
-export async function evaluateBuySignal(ticker: string): Promise<boolean> {
-  const result = await evaluateTechnicalSignal(ticker)
-  return result.signal
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
