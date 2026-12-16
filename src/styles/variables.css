@@ -111,6 +111,10 @@
   --text-3: #6b6a65; /* captions */
   --on-accent: #fff;
   --tooltip-bg: #111;
+  /* stacking order: the header (and its dropdowns) must sit above the sticky
+     section nav that scrolls under it on the Market view */
+  --z-sticky: 20;
+  --z-header: 30;
   --shade-4: rgba(0, 0, 0, 0.04);
   --shade-5: rgba(0, 0, 0, 0.05);
   --shade-6: rgba(0, 0, 0, 0.06);

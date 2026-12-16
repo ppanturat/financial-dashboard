@@ -561,7 +561,7 @@ article p {
 .mkt-nav {
   position: sticky;
   top: var(--mkt-nav-top, -24px);
-  z-index: 20;
+  z-index: var(--z-sticky);
   display: flex;
   gap: 6px;
   overflow-x: auto;
